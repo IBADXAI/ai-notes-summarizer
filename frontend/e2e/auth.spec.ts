@@ -7,6 +7,7 @@ test('registration, private dashboard, login and logout', async ({ page, context
   const passwordInput = page.getByLabel('Password', { exact: true })
   const login = page.getByRole('button', { name: 'Log in' })
   const logout = page.getByRole('button', { name: 'Log out' })
+  const history = page.getByRole('tab', { name: /Saved Notes History/ })
 
   await page.goto('/dashboard')
   await expect(page).toHaveURL(/\/login$/)
@@ -19,15 +20,18 @@ test('registration, private dashboard, login and logout', async ({ page, context
   await page.getByRole('button', { name: 'Hide password' }).click()
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
+  await history.click()
   await expect(page.getByText('No summaries yet')).toBeVisible()
   await page.reload()
   await expect(page.getByText('Welcome, Alex Morgan')).toBeVisible()
+  await history.click()
   await expect(page.getByText('No summaries yet')).toBeVisible()
   const saved = await page.request.post('/api/summaries', {
     data: { title: 'Project meeting', content: 'Review the prototype on Friday.' },
   })
   expect(saved.status()).toBe(201)
   await page.reload()
+  await history.click()
   await expect(page.getByRole('heading', { name: 'Project meeting' })).toBeVisible()
   await expect(page.getByText('Review the prototype on Friday.')).toBeVisible()
 
@@ -46,6 +50,7 @@ test('registration, private dashboard, login and logout', async ({ page, context
   expect(session?.expires).toBeGreaterThan(Date.now() / 1000 + 29 * 86400)
   await page.goto('/signup')
   await expect(page).toHaveURL(/\/dashboard$/)
+  await history.click()
   await expect(page.getByRole('heading', { name: 'Project meeting' })).toBeVisible()
   await logout.click()
   await expect(page).toHaveURL(/\/login$/)

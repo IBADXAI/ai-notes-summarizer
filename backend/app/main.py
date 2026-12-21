@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi_offline import FastAPIOffline
 from sqlalchemy import text
 
 from . import auth, documents, summaries, summarizer
@@ -22,7 +23,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    api = FastAPI(title="AI Notes Summarizer", version="0.1.0", lifespan=lifespan)
+    api = FastAPIOffline(
+        title="AI Notes Summarizer",
+        version="0.1.0",
+        lifespan=lifespan,
+        swagger_ui_parameters={"validatorUrl": None},
+    )
 
     @api.middleware("http")
     async def same_origin(request: Request, call_next):
@@ -33,6 +39,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return JSONResponse({"detail": "Cross-origin request denied."}, status_code=403)
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
+        if request.url.path in {"/docs", "/redoc"}:
+            # ReDoc tries to load a remote logo even with its bundle installed locally.
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                "style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:"
+            )
         return response
 
     @api.exception_handler(RequestValidationError)

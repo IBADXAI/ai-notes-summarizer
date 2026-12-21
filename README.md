@@ -2,7 +2,23 @@
 
 A local full-stack app for private note summaries. Sign in to upload documents or paste notes, review cleaned text, and view saved summaries on a light or dark dashboard.
 
-The workspace cleans source text and generates summaries locally. It uses the installed Ollama model when available and includes a pure-Python offline option. Generated results stay in the current workspace. Summaries explicitly saved through the separate API appear on the dashboard after a refresh.
+The workspace cleans source text and generates summaries locally. It uses the installed Ollama model when available and includes a pure-Python offline option. Save notes to a private, searchable history or export them directly as PDF, DOCX, or TXT.
+
+## Parts 1–7 and architecture
+
+| Part | Implementation | Where to start |
+| --- | --- | --- |
+| 1. Benchmark | Stream two public test splits, clean the source and reference pairs, then sample across lengths | [Dataset methodology](#dataset-methodology) |
+| 2. Accounts and storage | FastAPI, bcrypt, JWT sessions, SQLAlchemy and private SQLite history | [Configuration and sessions](#configuration-and-sessions) and [Data ownership](#data-ownership) |
+| 3. Dashboard | Protected React and TypeScript workspace, Vite, Tailwind CSS, light and dark themes | [Start the installed project](#start-the-installed-project) |
+| 4. Ingestion | Upload a PDF, DOCX or TXT or paste text, normalize and preview the result | [Document workspace](#document-workspace) |
+| 5. Summarization | Local Ollama or offline TF-IDF, overlapping chunks, source passages, terms and takeaways | [Local summarization](#local-summarization-and-zero-extra-cost-policy) |
+| 6. Review, export and evaluation | Search and reopen notes, review the factuality notice, download and score summaries | [Saved notes and exports](#saved-notes-and-exports) and [Quality evaluation](#quality-evaluation) |
+| 7. Verification and delivery | Automated checks, run instructions and cost audit | [Verification](#verification) and [Zero-extra-cost audit](#zero-extra-cost-audit) |
+
+The browser sends same-origin `/api` requests through Vite to FastAPI. The API verifies the session against SQLite, extracts text in memory and passes the cleaned source to the local summarizer. The workspace keeps the draft until you change the source or leave the page. Saving creates an owner-scoped row. Export streams a file back to the browser.
+
+The evaluation scripts run separately. They only use the public benchmark and an isolated API instance. Neither the app nor its database needs the dataset, pandas or Hugging Face to run.
 
 ## Start the installed project
 
@@ -27,7 +43,7 @@ Open [the app](http://127.0.0.1:5173), select **Sign up**, enter a name, email, 
 | Local service | Address |
 | --- | --- |
 | React app | [http://127.0.0.1:5173](http://127.0.0.1:5173) |
-| FastAPI interactive documentation | [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) |
+| Interactive API documentation | [Swagger UI](http://127.0.0.1:8000/docs) and [ReDoc](http://127.0.0.1:8000/redoc) |
 | API and database health check | [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health) |
 | API through Vite | [http://127.0.0.1:5173/api/health](http://127.0.0.1:5173/api/health) |
 
@@ -41,7 +57,7 @@ Use the same hostname throughout. Browsers treat `localhost` and `127.0.0.1` as 
 4. Choose a **Summary Length** and **Summary Style**, then click **Generate Summary**. The default is **Medium** with **Bullet Points**. Longer documents can take several minutes on a CPU.
 5. Review **Generated Summary** and **Key Terms & Important Points**. Use **Copy** to copy the summary. Changing the source, length, or style clears the previous result.
 
-The app processes each request without adding the original file or extracted text to SQLite. **Clear** removes the current source and its preview. Saving a summary is a separate API operation.
+Uploading or generating alone does not save the document. **Clear** removes the current source and preview. Saved notes stay in history until you delete them.
 
 | Input | Extraction |
 | --- | --- |
@@ -51,9 +67,25 @@ The app processes each request without adding the original file or extracted tex
 
 The cleaner normalizes Unicode to NFC, collapses horizontal whitespace, removes stray control and replacement characters, and converts line endings to LF. Page breaks become blank lines. Runs of blank lines collapse to one. Word counts use whitespace-separated tokens. Character counts include spaces and newlines and measure Unicode code points in the cleaned text. The extracted text limit is 10,485,760 characters.
 
+## Saved notes and exports
+
+1. Check the **AI Limitations & Factuality Notice** on each generated or reopened summary. Verify names, numbers, and claims against the original material before using a summary for study or citation.
+2. Edit the **Summary title**. It starts with the uploaded filename or a short excerpt from pasted text. Select **Save Summary** to add it to **Saved Notes History**.
+3. Select the **Saved Notes History** tab. Search by title, filename, snippet, summary, key term, or takeaway. **Open** displays the saved result without rerunning the model. Expand the source details to review the excerpt. The trash button asks for confirmation before permanent deletion. Return to **Workspace** to continue your draft. You can also use the arrow keys when a tab has focus.
+4. Use **PDF**, **DOCX**, or **TXT** on either an unsaved result or a reopened note. Downloads contain the title, summary, terms and definitions, takeaways, and a verification reminder. They omit the source snippet and account information.
+
+The local SQLite database stores the first 500 characters of cleaned text alongside the summary, source metadata, generation settings, and timestamps. The original file stays on your device. For a short source the snippet can contain all of its text. Export uses ReportLab, python-docx, and UTF-8 text encoding in memory. No conversion service or API key is involved.
+
 ## Local summarization and zero-extra-cost policy
 
-Run the API and web app as usual. If Ollama is already installed, `ollama list` shows the available models. The default is `qwen2.5:7b`. You can select an installed model in `backend/.env` and restart the API. Set `OLLAMA_ENABLED=false` for the deterministic Python path without model requests.
+### Optional local model setup
+
+1. Install the free Ollama runtime on the same machine. Start the desktop app or run `ollama serve` in its own terminal if the local service is stopped.
+2. Run `ollama list`. If the model is missing and you want to use it, `ollama pull qwen2.5:7b` downloads the local weights once. This optional public download needs a network connection and several GB of free disk space. Skip it to use the built-in engine.
+3. Set `OLLAMA_ENABLED=true` and `OLLAMA_MODEL=qwen2.5:7b` in `backend/.env`, or use another installed local GGUF model. Restart the API and generate a summary. The engine badge identifies which path actually ran.
+4. To run without any model server, set `OLLAMA_ENABLED=false` and restart the API. The Python engine requires no weights or external service.
+
+### How generation works
 
 - The model client connects directly to `127.0.0.1:11434` using Python's standard library. It checks installed model metadata at `/api/show` before sending notes to `/api/generate`. It accepts simple local GGUF model names and tags. Cloud tags, remote aliases, URLs, HTTP redirects, and proxy settings cannot redirect notes to a cloud provider.
 - The app uses no commercial LLM credentials or billable API. It never pulls a model. A missing model, unavailable server, timeout, or malformed response triggers local extraction from the original document, even if a previous chunk succeeded.
@@ -121,6 +153,7 @@ AI Major/
 │   │   ├── summarizer.py      Authenticated generation, chunking, and synthesis
 │   │   ├── ollama.py          Loopback model verification and structured inference
 │   │   ├── extractive.py      TF-IDF, key terms, and supporting excerpts
+│   │   ├── exports.py         In-memory PDF, DOCX, and TXT downloads
 │   │   └── summaries.py       Owner-scoped summary operations
 │   ├── tests/                 Auth, data isolation, and document tests
 │   ├── .env.example           Configuration template
@@ -131,7 +164,10 @@ AI Major/
 │   │   ├── AuthPage.tsx       Login and signup forms
 │   │   ├── Dashboard.tsx      Protected dashboard and saved summaries
 │   │   ├── DocumentWorkspace.tsx  File drop area, editor, and preview
-│   │   ├── SummaryWorkspace.tsx   Controls, progress, summaries, and key information
+│   │   ├── SummaryWorkspace.tsx   Controls, progress, and generation
+│   │   ├── SummaryView.tsx    Results, verification notice, save, and export
+│   │   ├── SavedHistory.tsx   Search, reopen, and confirm deletion
+│   │   ├── useSavedNotes.ts   User-scoped history requests
 │   │   ├── useTextPreview.ts  Uploads and cancellation of superseded requests
 │   │   ├── Brand.tsx          App identity and theme switch
 │   │   ├── api.ts             Typed JSON requests and errors
@@ -140,6 +176,16 @@ AI Major/
 │   ├── e2e/                   Playwright browser tests
 │   ├── vite.config.ts         React, Tailwind, and API proxy
 │   └── package-lock.json      Reproducible npm install
+├── evaluation/
+│   ├── build_benchmark.py     Public test split streaming, cleaning and sampling
+│   ├── requirements.txt       Builder dependencies only
+│   ├── evaluate_summaries.py  Offline API evaluation, ROUGE and report generation
+│   ├── test_evaluation.py     Metric and benchmark integrity tests
+│   ├── data/
+│   │   ├── benchmark.json     300 source and reference pairs
+│   │   ├── dataset_stats.json Provenance, sampling method and checksum
+│   │   └── predictions.json   Five generated summaries and scores
+│   └── evaluation_report.md   Automated scores, human rubric and edge checks
 └── .gitignore
 ```
 
@@ -169,10 +215,10 @@ Settings come from `backend/.env` or the process environment. Environment variab
 | Table | Main fields |
 | --- | --- |
 | `users` | `id`, unique `email`, optional `name`, `password_hash`, `created_at` |
-| `summaries` | `id`, indexed `user_id`, `title`, `content`, `created_at`, `updated_at` |
+| `summaries` | `id`, indexed `user_id`, title, content, source metadata and snippet, terms, takeaways, engine, chunk count, compression, length, style, and UTC timestamps |
 | `login_sessions` | random session `id`, `user_id`, `expires_at` |
 
-Both foreign keys reference `users.id` with cascading deletion. Summary creation takes the owner from the authenticated session. The API rejects a caller-supplied `user_id`. List queries filter by owner. Reads, updates, and deletes match both the requested ID and the signed-in user. A missing summary and a summary owned by another account return the same `404`.
+Both foreign keys reference `users.id` with cascading deletion. Summary creation takes the owner from the authenticated session. The API rejects a caller-supplied `user_id`. List queries filter by owner. Reads, updates, exports, and deletes match both the requested ID and the signed-in user. A missing summary and a summary owned by another account return the same `404`.
 
 ## API reference
 
@@ -189,7 +235,9 @@ Send JSON bodies with `Content-Type: application/json` for authentication and su
 | POST | `/api/documents/upload` | Accepts one multipart field named `file`. Returns a cleaned text preview for a signed-in user |
 | POST | `/api/summarize` | Generates a local summary and key information for the signed-in user |
 | GET | `/api/summaries` | Lists the current user's summaries in order of latest update |
-| POST | `/api/summaries` | Saves a supplied `title` and `content` with status `201` |
+| POST | `/api/summaries` | Saves a title, content, and optional note details with status `201` |
+| POST | `/api/summaries/export/{format}` | Downloads a supplied draft without creating a history entry |
+| GET | `/api/summaries/{id}/export/{format}` | Downloads an owned note. Formats are `pdf`, `docx`, and `txt` |
 | GET | `/api/summaries/{id}` | Reads an owned summary |
 | PATCH | `/api/summaries/{id}` | Changes `title`, `content`, or both |
 | DELETE | `/api/summaries/{id}` | Deletes an owned summary and returns `204` |
@@ -237,20 +285,79 @@ Only `text` is required. The optional `title` provides a topic hint of up to 200
 
 All summary endpoints require authentication. Titles allow 1–200 characters and content allows 1–100,000 characters after trimming. Timestamps use UTC. Errors return a JSON `detail` message. Invalid credentials or a missing session return `401`, duplicate registration returns `409`, and invalid input returns `422`.
 
-To try the summary API after signing in, use **POST /api/summaries** in [the API docs](http://127.0.0.1:8000/docs) with this sample body. Refresh the dashboard to see the entry.
+The save and draft export endpoints accept the same JSON. Supply `title` and `content`. The field `summary` is also accepted in place of `content`, so you can include the fields returned by `POST /api/summarize`. For uploads, include `source_type: "file"`, `filename`, and `file_size` in bytes. Optional counts are `source_word_count` and `source_character_count`. Here is an example for pasted text.
 
 ```json
 {
   "title": "Project meeting",
-  "content": "Review the first prototype on Friday and collect feedback from the team."
+  "content": "- Review the first prototype on Friday.",
+  "source_type": "paste",
+  "source_snippet": "Review the first prototype on Friday. Collect feedback from the team.",
+  "key_terms": [{"term": "prototype", "definition": "The first version to review on Friday."}],
+  "key_takeaways": ["Collect feedback from the team."],
+  "engine_used": "extractive",
+  "chunk_count": 1,
+  "compression_ratio": 0.5,
+  "length": "short",
+  "style": "bullet_points"
 }
 ```
+
+## Dataset methodology
+
+[benchmark.json](evaluation/data/benchmark.json) contains **300 test records in 2,932,065 UTF-8 bytes**. Each record has a stable ID, repository name, test split, cleaned source, source word count and a separate reference. SciTLDR records also include a paper ID. [dataset_stats.json](evaluation/data/dataset_stats.json) records the exact revisions, source URLs, fields, licenses, filters, counts, length ranges, sampling seed and SHA-256 checksum.
+
+| Public test split | Input and reference | Scanned | Eligible | Selected | Selected input words |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [SciTLDR](https://huggingface.co/datasets/allenai/scitldr) · `Abstract` | Join `source` sentences in order and use the first nonempty `target` | 618 | 614 | 200 | 67–292 |
+| [arXiv summarization](https://huggingface.co/datasets/ccdv/arxiv-summarization) · `document` | `article` and `abstract` | 6,440 | 3,882 | 100 | 2,492–6,792 |
+
+1. [build_benchmark.py](evaluation/build_benchmark.py) reads the pinned public Parquet test files through Hugging Face `datasets` with `streaming=True` and `token=False`. The SciTLDR Parquet conversion lets the builder read the data without executing a remote dataset script. It scans both test splits, which transfers more than the final JSON size.
+2. The builder decodes HTML entities, normalizes Unicode and whitespace, removes control characters and separator noise, and labels missing formulas and citations. It drops duplicate sources, identical input and reference pairs, and references shorter than five words. It keeps complete cleaned inputs. SciTLDR pairs require at least 40 source words and at most 3,200 combined UTF-8 bytes. arXiv pairs require at least 2,400 source words and at most 41,000 combined bytes.
+3. Pandas sorts each eligible set by word count and ID and samples without replacement across four equally populated length bands using seed 42. Each band contributes 50 SciTLDR and 25 arXiv records. This exercises both short and multi-chunk generation while keeping the file below 5 MB. The size limits exclude very long papers, and scientific articles cover only part of the range of student notes.
+
+[SciTLDR metadata](https://huggingface.co/datasets/allenai/scitldr/blob/main/dataset_infos.json) lists Apache-2.0, although the Hub tag is unknown. The [arXiv dataset card](https://huggingface.co/datasets/ccdv/arxiv-summarization/blob/main/README.md) does not specify a dataset license. Check the rights for the source papers before redistributing the subset.
+
+### Rebuild the subset only when needed
+
+The included JSON supports fully offline evaluation. Rebuilding requires internet access for free public data downloads. From the project root, use a separate environment so the app does not need the dataset packages.
+
+```powershell
+python -m venv evaluation\.venv
+evaluation\.venv\Scripts\python.exe -m pip install -r evaluation\requirements.txt
+evaluation\.venv\Scripts\python.exe evaluation\build_benchmark.py
+```
+
+On macOS or Linux use `python3 -m venv evaluation/.venv` and replace `evaluation\.venv\Scripts\python.exe` with `evaluation/.venv/bin/python`. The builder disables implicit Hub credentials and telemetry. Its local cache is ignored by Git.
+
+## Quality evaluation
+
+After installing the backend development requirements, run the following at the project root. No running server, Ollama installation, Hub account or builder environment is needed.
+
+```powershell
+backend\.venv\Scripts\python.exe evaluation\evaluate_summaries.py
+backend\.venv\Scripts\python.exe -m pytest -q evaluation
+```
+
+On macOS or Linux run `backend/.venv/bin/python evaluation/evaluate_summaries.py` followed by `backend/.venv/bin/python -m pytest -q evaluation`.
+
+[evaluate_summaries.py](evaluation/evaluate_summaries.py) verifies the benchmark checksum, creates an isolated temporary SQLite database, registers a test user and calls the actual authenticated FastAPI route in process. It passes only the source and generation options. Three SciTLDR abstracts and two arXiv papers are chosen by length before scoring. The run fixes the engine to local Python extraction, with **Medium** length and **Bullet Points**. No reference is sent to the summarizer.
+
+| Five-sample macro mean | ROUGE-1 F1 | ROUGE-2 F1 | ROUGE-L F1 | Source words retained | Reduction |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Local extractive | 0.2516 | 0.0876 | 0.1566 | 37.34% | 62.66% |
+
+The helper calculates F1 from clipped unigram and bigram counts and the longest common subsequence. It uses lowercase ASCII alphanumeric tokens, skips placeholder markers and applies no stemming. Each document has equal weight. The two long inputs needed four and five chunks. All six API checks passed, including a short source, a long source, an empty file, corrupt PDF and DOCX files and an unsupported extension.
+
+Read the [evaluation report](evaluation/evaluation_report.md) for individual scores, API results and the human checklist. Compare the [generated summaries](evaluation/data/predictions.json) with their sources by ID. Copy the checklist before rerunning because the script regenerates the report. Human scores remain blank until review. Five documents provide a small regression check. ROUGE measures wording overlap and cannot establish factuality or indicate how Ollama performs.
 
 ## Verification
 
 Run these commands from the project root in PowerShell.
 
 ```powershell
+backend\.venv\Scripts\python.exe evaluation\evaluate_summaries.py
+backend\.venv\Scripts\python.exe -m pytest -q evaluation
 Set-Location backend
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m pip check
@@ -262,8 +369,21 @@ npm.cmd run test:e2e
 - Pytest uses isolated SQLite files. It covers authentication, ownership, document extraction, single and multi-chunk summaries, fallback behavior, and rejection of non-local model requests.
 - The build checks TypeScript and produces `frontend/dist/`.
 - Playwright builds the app and starts an isolated API on port 8001 and a preview on port 5174. Tests use `backend/playwright.db` and fresh accounts. They cover the account flow, redirects, theme switch, drag and drop, paste, copying cleaned text, upload errors, and mobile scrolling. By default Playwright runs local Chrome. To use its bundled Chromium, run `npx playwright install chromium` and set `PW_CHANNEL=chromium` in the test environment.
-- Browser tests force the offline engine, verify both summary styles, watch for requests outside loopback, and check loading, failure, and retry behavior.
+- Browser tests force the offline engine, verify both summary styles, watch for requests outside loopback, and exercise saving, searching, reopening, downloading, and deleting notes. API tests read back all three export formats and verify cross-account denial.
 - The normal development database is `backend/notes.db`. Virtual environments, dependency folders, secrets, SQLite files, test outputs, Hugging Face caches, and Parquet data are excluded from Git.
+
+## Zero-extra-cost audit
+
+| Area | Verified behavior |
+| --- | --- |
+| App and storage | Loopback Vite and FastAPI, bundled fonts, local SQLite and local file parsing |
+| Developer documentation | `fastapi-offline` serves Swagger UI and ReDoc assets locally. A content policy blocks external asset requests |
+| Summarization | Installed Ollama weights on loopback or the Python engine. No paid API or cloud model key |
+| Exports | In-memory ReportLab PDF, python-docx DOCX and UTF-8 TXT |
+| Evaluation | Public dataset download only during an explicit rebuild. Offline generation, scoring, report and tests |
+| External service cost | **0 paid APIs, 0 commercial cloud keys, 0 billable services, £0.00 in service fees** |
+
+Installing open-source dependencies, optionally downloading weights and rebuilding the dataset can use the network. No user documents go to the dataset repositories. The generated JWT secret is local application configuration. Keep `backend/.env` private.
 
 ## Troubleshooting
 
@@ -272,4 +392,4 @@ npm.cmd run test:e2e
 - **Login succeeds but the session disappears** — Use the same host in every tab. Check that `COOKIE_SECURE=false` for local HTTP.
 - **Port in use** — Reuse the running server or stop it before starting a second instance. The test suite requires ports 8001 and 5174 to be free.
 
-This setup targets local development. Before public deployment, configure HTTPS, use a deployment-specific signing secret, add rate limiting for authentication, and plan database backups and schema migrations. Startup creates missing tables and leaves existing schemas unchanged.
+Startup creates missing tables and adds the history columns to earlier versions of the summaries table in place. Existing titles, content, timestamps, IDs, and ownership are preserved. Older notes can be reopened and exported without generation metadata.

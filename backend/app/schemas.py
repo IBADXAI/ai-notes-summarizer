@@ -89,16 +89,16 @@ class SummaryCreate(Input):
     content: Content = Field(validation_alias=AliasChoices("content", "summary"))
     source_type: Literal["file", "paste", "unknown"] = "unknown"
     filename: str | None = Field(default=None, max_length=255)
-    file_size: int | None = Field(default=None, ge=0)
-    source_word_count: int | None = Field(default=None, ge=0)
-    source_character_count: int | None = Field(default=None, ge=0)
+    file_size: int | None = Field(default=None, ge=0, le=2**63 - 1)
+    source_word_count: int | None = Field(default=None, ge=0, le=2**63 - 1)
+    source_character_count: int | None = Field(default=None, ge=0, le=2**63 - 1)
     source_snippet: str = Field(default="", max_length=500)
     key_terms: list[KeyTerm] = Field(default_factory=list, max_length=10)
     key_takeaways: list[Annotated[str, Field(min_length=1, max_length=1000)]] = Field(
         default_factory=list, max_length=5
     )
     engine_used: Literal["ollama", "extractive"] | None = None
-    chunk_count: int | None = Field(default=None, gt=0)
+    chunk_count: int | None = Field(default=None, gt=0, le=2**63 - 1)
     compression_ratio: float | None = Field(default=None, ge=0, le=1)
     length: Literal["short", "medium", "long"] | None = None
     style: Literal["bullet_points", "structured_headings"] | None = None

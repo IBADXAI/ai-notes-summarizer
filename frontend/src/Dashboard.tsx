@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react'
-import { History, LogOut } from 'lucide-react'
+import { History, LogOut, NotebookPen } from 'lucide-react'
 import { api, errorMessage, type User } from './api'
 import { Brand, ThemeToggle } from './Brand'
 import DocumentWorkspace from './DocumentWorkspace'
 import SavedHistory from './SavedHistory'
 import { useSavedNotes } from './useSavedNotes'
 
+const tabs = [
+  { id: 'workspace', label: 'Workspace', icon: NotebookPen },
+  { id: 'history', label: 'Saved Notes History', icon: History },
+] as const
+
 export default function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const history = useSavedNotes(onLogout)
+  const [active, setActive] = useState<(typeof tabs)[number]['id']>('workspace')
   const [error, setError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
 
@@ -50,20 +56,66 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="page-title">Dashboard</h1>
-          <a className="workspace-action text-accent" href="#history">
-            <History /> History {history.notes ? '(' + history.notes.length + ')' : ''}
-          </a>
-        </div>
+        <h1 className="page-title">Dashboard</h1>
         <p className="mt-2 wrap-anywhere text-muted">Welcome, {user.name || user.email}</p>
-        <DocumentWorkspace onLogout={onLogout} history={history} />
+        <div
+          role="tablist"
+          aria-label="Dashboard"
+          className="mt-6 flex gap-4 border-b border-line sm:gap-7"
+        >
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              id={id + '-tab'}
+              type="button"
+              role="tab"
+              aria-selected={active === id}
+              aria-controls={id + '-panel'}
+              tabIndex={active === id ? 0 : -1}
+              onClick={() => setActive(id)}
+              onKeyDown={(event) => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+                event.preventDefault()
+                const other = id === 'workspace' ? 'history' : 'workspace'
+                const next =
+                  event.key === 'Home' ? 'workspace' : event.key === 'End' ? 'history' : other
+                setActive(next)
+                document.getElementById(next + '-tab')?.focus()
+              }}
+              className="flex items-center gap-2 border-b-2 border-transparent py-3 text-sm font-semibold text-muted hover:text-ink aria-selected:border-accent aria-selected:text-accent"
+            >
+              <Icon size={17} aria-hidden="true" className="hidden sm:block" />
+              {label}
+              {id === 'history' && history.notes && (
+                <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent">
+                  {history.notes.length}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
         {error && (
           <p className="error mt-5" role="alert">
             {error}
           </p>
         )}
-        <SavedHistory history={history} />
+        {/* Keep the draft and search query mounted while switching tabs. */}
+        <div
+          id="workspace-panel"
+          role="tabpanel"
+          aria-labelledby="workspace-tab"
+          hidden={active !== 'workspace'}
+        >
+          <DocumentWorkspace onLogout={onLogout} history={history} />
+        </div>
+        <div
+          id="history-panel"
+          role="tabpanel"
+          aria-labelledby="history-tab"
+          hidden={active !== 'history'}
+        >
+          <SavedHistory history={history} />
+        </div>
       </main>
     </div>
   )

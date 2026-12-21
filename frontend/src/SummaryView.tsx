@@ -247,6 +247,9 @@ export default function SummaryView({
           </div>
           <div className="border-line md:border-l md:pl-7">
             <h3 className="mb-4 font-semibold">Important Points</h3>
+            {!note.key_takeaways.length && (
+              <p className="text-sm text-muted">No takeaways recorded for this note.</p>
+            )}
             <ol className="space-y-4 text-sm leading-relaxed text-secondary">
               {note.key_takeaways.map((point, index) => (
                 <li className="flex items-start gap-3" key={index}>

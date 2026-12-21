@@ -110,7 +110,7 @@ function HistoryDialog({
         if (!removing) close()
       }}
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="history-dialog-header flex items-start justify-between gap-4">
         <h2
           id="dialog-title"
           className="font-display text-xl font-bold tracking-tight wrap-anywhere"

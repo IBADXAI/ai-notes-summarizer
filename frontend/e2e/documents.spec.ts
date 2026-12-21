@@ -46,6 +46,7 @@ test('drag and drop, paste, copy, switch sources, and clear', async ({ page, con
   await expect(text).toHaveText('First page\n\nSecond page')
   await page.getByRole('button', { name: 'Clear' }).click()
   await expect(page.getByText('No source text yet')).toBeVisible()
+  await page.getByRole('tab', { name: /Saved Notes History/ }).click()
   await expect(page.getByText('No summaries yet')).toBeVisible()
 })
 

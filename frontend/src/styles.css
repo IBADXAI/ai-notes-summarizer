@@ -259,6 +259,10 @@
     @apply m-auto max-h-[90dvh] w-[min(94vw,860px)] max-w-none overflow-y-auto overscroll-contain rounded-3xl border border-line bg-canvas p-4 text-ink shadow-2xl sm:p-7;
   }
   .history-dialog[data-action="delete"] { @apply max-w-md bg-surface p-6; }
+  .history-dialog[data-action="open"] .history-dialog-header {
+    @apply sticky -top-4 z-10 -mx-4 -mt-4 items-center border-b border-line bg-canvas px-4 py-3 sm:-top-7 sm:-mx-7 sm:-mt-7 sm:px-7 sm:py-5;
+  }
+  .history-dialog-header h2 { @apply line-clamp-2; }
   .history-dialog::backdrop { background: rgb(18 14 42 / 48%); backdrop-filter: blur(3px); }
   body:has(.history-dialog[open]) { overflow: hidden; }
 }

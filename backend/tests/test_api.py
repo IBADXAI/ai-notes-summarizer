@@ -1,3 +1,4 @@
+import re
 import time
 
 import bcrypt
@@ -17,6 +18,18 @@ def register(client, email=ACCOUNT["email"]):
     response = client.post("/api/auth/register", json={**ACCOUNT, "email": email})
     assert response.status_code == 201, response.text
     return response.json()
+
+
+def test_offline_api_documentation(client):
+    for path in ("/docs", "/redoc"):
+        page = client.get(path)
+        assert page.status_code == 200
+        assert "default-src 'self'" in page.headers["Content-Security-Policy"]
+        assets = re.findall(r'(?:src|href)="([^"]+)"', page.text)
+        assert assets
+        for asset in assets:
+            assert asset.startswith("/static-offline-docs/")
+            assert client.get(asset).status_code == 200
 
 
 def test_authentication_and_logout_revocation(client):
