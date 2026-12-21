@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from . import auth, documents, summaries
+from . import auth, documents, summaries, summarizer
 from .config import Settings
 from .database import Database, make_engine
 from .models import Base
@@ -54,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     api.include_router(auth.router)
     api.include_router(documents.router)
+    api.include_router(summarizer.router)
     api.include_router(summaries.router)
     return api
 

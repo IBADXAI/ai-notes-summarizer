@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import (
     BaseModel,
@@ -65,6 +65,27 @@ Content = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, 
 class SummaryCreate(Input):
     title: Title
     content: Content
+
+
+class SummarizeRequest(Input):
+    text: str = Field(min_length=1, max_length=10 * 1024 * 1024)
+    title: str = Field(default="", max_length=200)
+    length: Literal["short", "medium", "long"] = "medium"
+    style: Literal["bullet_points", "structured_headings"] = "bullet_points"
+
+
+class KeyTerm(BaseModel):
+    term: str
+    definition: str
+
+
+class GeneratedSummary(BaseModel):
+    summary: str
+    key_terms: list[KeyTerm]
+    key_takeaways: list[str]
+    engine_used: Literal["ollama", "extractive"]
+    chunk_count: int
+    compression_ratio: float
 
 
 class SummaryUpdate(Input):

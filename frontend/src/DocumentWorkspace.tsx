@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useRef, useState, type DragEvent } from 'react'
 import {
-  Check,
   ClipboardPaste,
   CloudUpload,
-  Copy,
   FileText,
   FolderOpen,
   LoaderCircle,
@@ -13,6 +11,8 @@ import {
   X,
 } from 'lucide-react'
 import { useTextPreview, type TextPreview } from './useTextPreview'
+import SummaryWorkspace from './SummaryWorkspace'
+import CopyButton from './CopyButton'
 
 function FileDrop({ file, onSelect }: { file: File | null; onSelect: (files: FileList) => void }) {
   const picker = useRef<HTMLInputElement>(null)
@@ -68,33 +68,6 @@ function FileDrop({ file, onSelect }: { file: File | null; onSelect: (files: Fil
         </span>
       </button>
     </>
-  )
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [status, setStatus] = useState('Copy')
-  useEffect(() => {
-    setStatus('Copy')
-  }, [text])
-  useEffect(() => {
-    if (status === 'Copy') return
-    const timer = window.setTimeout(() => setStatus('Copy'), 2200)
-    return () => window.clearTimeout(timer)
-  }, [status])
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text)
-      setStatus('Copied')
-    } catch {
-      setStatus('Copy failed')
-    }
-  }
-
-  return (
-    <button type="button" className="workspace-action" onClick={copy} aria-live="polite">
-      {status === 'Copied' ? <Check /> : <Copy />} {status}
-    </button>
   )
 }
 
@@ -183,57 +156,60 @@ export default function DocumentWorkspace({ onLogout }: { onLogout: () => void }
   }
 
   return (
-    <div className="mt-7 grid gap-5 lg:grid-cols-[5fr_6fr] lg:gap-6">
-      <section className="workspace-card p-5 sm:p-6" aria-labelledby="source-heading">
-        <div className="flex items-center justify-between gap-2">
-          <h2 id="source-heading" className="workspace-heading">
-            <NotebookPen aria-hidden="true" />
-            Add your notes
-          </h2>
-          {(pasting ? draft : file || selectionError) && (
-            <button
-              type="button"
-              className="workspace-action"
-              onClick={() => {
-                if (pasting) setDraft('')
-                else {
-                  setFile(null)
-                  setSelectionError('')
-                }
-              }}
-            >
-              <X />
-              Clear
+    <>
+      <div className="mt-7 grid gap-5 lg:grid-cols-[5fr_6fr] lg:gap-6">
+        <section className="workspace-card p-5 sm:p-6" aria-labelledby="source-heading">
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="source-heading" className="workspace-heading">
+              <NotebookPen aria-hidden="true" />
+              Add your notes
+            </h2>
+            {(pasting ? draft : file || selectionError) && (
+              <button
+                type="button"
+                className="workspace-action"
+                onClick={() => {
+                  if (pasting) setDraft('')
+                  else {
+                    setFile(null)
+                    setSelectionError('')
+                  }
+                }}
+              >
+                <X />
+                Clear
+              </button>
+            )}
+          </div>
+          <div className="source-toggle" role="group" aria-label="Input method">
+            <button type="button" aria-pressed={!pasting} onClick={() => setPasting(false)}>
+              <Upload /> Upload file
             </button>
+            <button type="button" aria-pressed={pasting} onClick={() => setPasting(true)}>
+              <ClipboardPaste /> Paste text
+            </button>
+          </div>
+          {pasting ? (
+            <textarea
+              className="source-editor"
+              aria-label="Paste your notes"
+              dir="auto"
+              placeholder="Type or paste your notes here. The preview updates automatically."
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+          ) : (
+            <FileDrop file={file} onSelect={selectFile} />
           )}
-        </div>
-        <div className="source-toggle" role="group" aria-label="Input method">
-          <button type="button" aria-pressed={!pasting} onClick={() => setPasting(false)}>
-            <Upload /> Upload file
-          </button>
-          <button type="button" aria-pressed={pasting} onClick={() => setPasting(true)}>
-            <ClipboardPaste /> Paste text
-          </button>
-        </div>
-        {pasting ? (
-          <textarea
-            className="source-editor"
-            aria-label="Paste your notes"
-            dir="auto"
-            placeholder="Type or paste your notes here. The preview updates automatically."
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-          />
-        ) : (
-          <FileDrop file={file} onSelect={selectFile} />
-        )}
-        {message && (
-          <p className="error mt-3" role="alert">
-            {message}
-          </p>
-        )}
-      </section>
-      <PreviewPanel preview={preview} busy={busy} />
-    </div>
+          {message && (
+            <p className="error mt-3" role="alert">
+              {message}
+            </p>
+          )}
+        </section>
+        <PreviewPanel preview={preview} busy={busy} />
+      </div>
+      <SummaryWorkspace preview={preview} onLogout={onLogout} />
+    </>
   )
 }

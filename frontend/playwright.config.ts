@@ -16,6 +16,7 @@ export default defineConfig({
         JWT_SECRET: randomBytes(48).toString('hex'),
         COOKIE_SECURE: 'false',
         DATABASE_PATH: 'playwright.db',
+        OLLAMA_ENABLED: 'false',
       },
       url: api + '/api/health',
     },
