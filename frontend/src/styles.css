@@ -152,9 +152,67 @@
     @apply rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-400/10 dark:text-red-300;
   }
 
-  .empty-state {
-    @apply mt-9 flex min-h-80 flex-col items-center justify-center rounded-3xl border border-line bg-surface px-5 text-center;
+  .workspace-card {
+    @apply min-w-0 rounded-[20px] border border-line bg-surface;
+    box-shadow: 0 3px 10px #29234604, 0 1px 3px #29234605;
   }
+
+  .workspace-heading {
+    @apply flex min-h-8 items-center gap-2.5 font-display text-[1.075rem] font-bold tracking-tight sm:text-lg;
+  }
+
+  .workspace-heading svg { @apply size-[21px] shrink-0 text-accent; }
+  .workspace-action {
+    @apply flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-[0.825rem] font-medium text-muted transition-colors hover:bg-accent/8 hover:text-accent;
+  }
+
+  .source-toggle {
+    @apply my-5 grid grid-cols-2 gap-1 rounded-xl bg-canvas p-1;
+    background-color: color-mix(in srgb, var(--color-line) 42%, var(--color-surface));
+  }
+
+  .source-toggle button {
+    @apply flex h-9 items-center justify-center gap-2 rounded-[9px] text-[0.8rem] font-semibold text-muted transition hover:text-ink sm:text-sm;
+  }
+
+  .source-toggle button[aria-pressed=true] {
+    @apply bg-surface text-accent shadow-sm;
+  }
+
+  .workspace-action svg, .source-toggle svg { @apply size-4; }
+
+  .source-editor, .drop-zone {
+    @apply block h-64 w-full rounded-2xl border-[1.5px] sm:h-[17rem];
+  }
+
+  .source-editor {
+    @apply resize-none border-line p-4 text-base leading-relaxed text-secondary placeholder:text-faint focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/10 sm:text-[0.95rem];
+  }
+
+  .drop-zone {
+    @apply flex flex-col items-center justify-center border-dashed border-accent/45 bg-accent/[0.035] px-4 text-center transition-colors hover:border-accent/70 hover:bg-accent/[0.065];
+  }
+
+  .drop-zone > * { pointer-events: none; }
+  .drop-zone[data-dragging=true] { @apply border-accent bg-accent/10; }
+  .upload-icon {
+    @apply relative isolate grid size-14 place-items-center rounded-[17px] border border-accent/20 bg-surface text-accent;
+    box-shadow: 0 4px 12px #623be512;
+  }
+  .upload-icon::before {
+    content: "";
+    @apply absolute inset-0 -z-10 -rotate-12 rounded-[17px] border border-accent/15 bg-accent/10;
+  }
+  .upload-icon svg { @apply size-7 stroke-[1.8]; }
+  .preview-text {
+    @apply h-0 min-h-60 flex-auto overflow-y-auto overscroll-contain px-5 py-5 text-[0.95rem] leading-[1.8] wrap-anywhere whitespace-pre-wrap text-secondary focus-visible:outline-offset-[-3px] sm:px-6;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-check) transparent;
+  }
+  .preview-counts {
+    @apply flex flex-wrap items-center gap-4 border-t border-line px-5 py-4 text-[0.825rem] text-muted sm:px-6;
+  }
+  .preview-counts strong { @apply font-semibold text-ink tabular-nums; }
 }
 
 @media (max-width: 900px) {

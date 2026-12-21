@@ -1,8 +1,8 @@
 # AI Notes Summarizer
 
-A local full-stack app for private note summaries. Step 1 includes account registration, login, logout, a protected dashboard with light and dark themes, and an API for saving and managing summaries.
+A local full-stack app for private note summaries. Sign in to upload documents or paste notes, review cleaned text, and view saved summaries on a light or dark dashboard.
 
-A new account opens an empty dashboard. Summaries saved through the API appear on the dashboard after a refresh. AI generation, note uploads, and in-browser summary editing are outside this step. No model download or external API key is required.
+The workspace extracts and cleans source text. Summaries saved through the API appear on the dashboard after a refresh. AI generation and in-browser summary editing are outside this step. No model download or external API key is required.
 
 ## Start the installed project
 
@@ -32,6 +32,22 @@ Open [the app](http://127.0.0.1:5173), select **Sign up**, enter a name, email, 
 | API through Vite | [http://127.0.0.1:5173/api/health](http://127.0.0.1:5173/api/health) |
 
 Use the same hostname throughout. Browsers treat `localhost` and `127.0.0.1` as distinct cookie hosts.
+
+## Document workspace
+
+1. Choose **Upload file** and drag a single PDF, DOCX, or TXT into the drop area, or select **Browse files**. The file limit is 10 MB (10,485,760 bytes).
+2. Alternatively, choose **Paste text** and paste or type notes. After a brief pause, the app sends the text to the same authenticated endpoint as a UTF-8 TXT file.
+3. Review **Source Text Preview**. The preview scrolls independently. **Copy** copies the cleaned text. Switching input methods preserves both sources until you clear them, reload the page, or leave the dashboard.
+
+The app processes each request without adding the original file or extracted text to SQLite. **Clear** removes the current source and its preview. Saving a summary is a separate API operation.
+
+| Input | Extraction |
+| --- | --- |
+| PDF | PyMuPDF reads embedded text in page order. Unlock protected files first. Image-only scans need OCR before upload. |
+| DOCX | python-docx reads body paragraphs and table rows in order. Explicit page breaks separate paragraphs. The expanded archive limit is 50 MB. |
+| TXT | UTF-8 with or without a byte order mark, or UTF-16 / UTF-32 with a byte order mark. |
+
+The cleaner normalizes Unicode to NFC, collapses horizontal whitespace, removes stray control and replacement characters, and converts line endings to LF. Page breaks become blank lines. Runs of blank lines collapse to one. Word counts use whitespace-separated tokens. Character counts include spaces and newlines and measure Unicode code points in the cleaned text. The extracted text limit is 10,485,760 characters.
 
 ## First-time installation
 
@@ -90,8 +106,9 @@ AI Major/
 │   │   ├── models.py          Users, summaries, and login sessions
 │   │   ├── schemas.py         Input validation and response fields
 │   │   ├── auth.py            bcrypt, JWTs, signed-in user dependency
+│   │   ├── documents.py       File extraction, text cleanup, and counts
 │   │   └── summaries.py       Owner-scoped summary operations
-│   ├── tests/test_api.py      API and data isolation tests
+│   ├── tests/                 Auth, data isolation, and document tests
 │   ├── .env.example           Configuration template
 │   └── requirements*.txt      Pinned Python dependencies
 ├── frontend/
@@ -99,6 +116,8 @@ AI Major/
 │   │   ├── main.tsx           React Router and session checks
 │   │   ├── AuthPage.tsx       Login and signup forms
 │   │   ├── Dashboard.tsx      Protected dashboard and saved summaries
+│   │   ├── DocumentWorkspace.tsx  File drop area, editor, and preview
+│   │   ├── useTextPreview.ts  Uploads and cancellation of superseded requests
 │   │   ├── Brand.tsx          App identity and theme switch
 │   │   ├── api.ts             Typed JSON requests and errors
 │   │   └── styles.css         Tailwind CSS and responsive layout
@@ -139,7 +158,7 @@ Both foreign keys reference `users.id` with cascading deletion. Summary creation
 
 ## API reference
 
-Send JSON bodies with `Content-Type: application/json`. The browser manages the session cookie. In the interactive API docs, run registration or login first and use the same browser for subsequent requests.
+Send JSON bodies with `Content-Type: application/json` for authentication and summaries. Upload documents as `multipart/form-data`. The browser manages the session cookie. In the interactive API docs, run registration or login first and use the same browser for subsequent requests.
 
 | Method | Path | Behavior |
 | --- | --- | --- |
@@ -149,11 +168,29 @@ Send JSON bodies with `Content-Type: application/json`. The browser manages the 
 | GET | `/api/auth/session` | Returns the user or JSON `null` for a guest |
 | GET | `/api/auth/me` | Requires a valid session and returns the user |
 | POST | `/api/auth/logout` | Revokes the current session and returns `204` |
+| POST | `/api/documents/upload` | Accepts one multipart field named `file`. Returns a cleaned text preview for a signed-in user |
 | GET | `/api/summaries` | Lists the current user's summaries in order of latest update |
 | POST | `/api/summaries` | Saves a supplied `title` and `content` with status `201` |
 | GET | `/api/summaries/{id}` | Reads an owned summary |
 | PATCH | `/api/summaries/{id}` | Changes `title`, `content`, or both |
 | DELETE | `/api/summaries/{id}` | Deletes an owned summary and returns `204` |
+
+### Document upload
+
+In [the API docs](http://127.0.0.1:8000/docs), choose **POST /api/documents/upload**, select **Try it out**, choose a file and execute. A successful upload returns HTTP `200` with a response like this.
+
+```json
+{
+  "filename": "meeting.txt",
+  "text": "Project notes\n\nReview on Friday.",
+  "word_count": 5,
+  "character_count": 32
+}
+```
+
+Errors include a JSON `detail` message. An empty file returns `400`, an unauthenticated request returns `401`, an oversized source returns `413`, and an unsupported extension returns `415`. A missing file, corrupt document, unreadable encoding, password-protected PDF, or document without extractable text returns `422`.
+
+### Saved summaries
 
 All summary endpoints require authentication. Titles allow 1–200 characters and content allows 1–100,000 characters after trimming. Timestamps use UTC. Errors return a JSON `detail` message. Invalid credentials or a missing session return `401`, duplicate registration returns `409`, and invalid input returns `422`.
 
@@ -179,9 +216,9 @@ npm.cmd run build
 npm.cmd run test:e2e
 ```
 
-- Pytest uses a temporary SQLite file per test. It exercises registration, password hashing, login, session expiry and revocation, input validation, unauthenticated access, and cross-account summary isolation.
+- Pytest uses a temporary SQLite file per test. It exercises authentication, cross-account isolation, PDF and DOCX extraction, text cleanup and counts, and upload errors.
 - The build checks TypeScript and produces `frontend/dist/`.
-- Playwright builds the app and starts an isolated API on port 8001 and a preview on port 5174. Tests use `backend/playwright.db` and fresh accounts. They cover the account flow, redirects, refresh, password visibility, persistent login, and the mobile theme switch. By default Playwright runs local Chrome. To use its bundled Chromium, run `npx playwright install chromium` and set `PW_CHANNEL=chromium` in the test environment.
+- Playwright builds the app and starts an isolated API on port 8001 and a preview on port 5174. Tests use `backend/playwright.db` and fresh accounts. They cover the account flow, redirects, theme switch, drag and drop, paste, copying cleaned text, upload errors, and mobile scrolling. By default Playwright runs local Chrome. To use its bundled Chromium, run `npx playwright install chromium` and set `PW_CHANNEL=chromium` in the test environment.
 - The normal development database is `backend/notes.db`. Virtual environments, dependency folders, secrets, SQLite files, test outputs, Hugging Face caches, and Parquet data are excluded from Git.
 
 ## Troubleshooting

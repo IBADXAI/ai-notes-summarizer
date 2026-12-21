@@ -14,10 +14,15 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = new Headers(options.headers)
+  // The browser supplies the multipart boundary for FormData uploads.
+  if (typeof options.body === 'string' && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
   const response = await fetch('/api' + path, {
     ...options,
     credentials: 'same-origin',
-    headers: options.body ? { 'Content-Type': 'application/json' } : {},
+    headers,
   })
 
   if (response.status === 204) return undefined as T

@@ -2,24 +2,11 @@ import time
 
 import bcrypt
 import jwt
-import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import COOKIE
-from app.config import Settings
-from app.main import create_app
 from app.models import User
-
-
-@pytest.fixture
-def client(tmp_path):
-    settings = Settings(
-        database_path=tmp_path / "test.db", jwt_secret="a" * 48, cookie_secure=False
-    )
-    with TestClient(create_app(settings)) as test_client:
-        yield test_client
 
 
 ACCOUNT = {"name": "Sam Lee", "email": "Sam@example.com", "password": "a-test-password"}

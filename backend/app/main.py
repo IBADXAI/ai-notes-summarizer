@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from . import auth, summaries
+from . import auth, documents, summaries
 from .config import Settings
 from .database import Database, make_engine
 from .models import Base
@@ -43,6 +43,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         message = first["msg"].removeprefix("Value error, ")
         if first["loc"][-1] == "email":
             message = "Enter a valid email address."
+        elif first["loc"][-1] == "file":
+            message = "Choose a PDF, DOCX, or TXT file to upload."
         return JSONResponse({"detail": message}, status_code=422)
 
     @api.get("/api/health", tags=["Health"])
@@ -51,6 +53,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok"}
 
     api.include_router(auth.router)
+    api.include_router(documents.router)
     api.include_router(summaries.router)
     return api
 

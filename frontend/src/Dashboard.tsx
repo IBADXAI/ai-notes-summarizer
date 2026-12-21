@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Files, LogOut } from 'lucide-react'
+import { Bookmark, LogOut } from 'lucide-react'
 import { api, ApiError, errorMessage, type User } from './api'
 import { Brand, ThemeToggle } from './Brand'
+import DocumentWorkspace from './DocumentWorkspace'
 
 type Summary = { id: number; title: string; content: string }
 
@@ -57,34 +58,33 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+      <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
         <h1 className="page-title">Dashboard</h1>
-        <p className="mt-3 break-words text-muted">Welcome, {user.name || user.email}</p>
+        <p className="mt-2 wrap-anywhere text-muted">Welcome, {user.name || user.email}</p>
+        <DocumentWorkspace onLogout={onLogout} />
         {error && (
           <p className="error mt-5" role="alert">
             {error}
           </p>
         )}
-        {summaries?.length === 0 && (
-          <section className="empty-state">
-            <div className="mb-5 grid size-16 place-items-center rounded-2xl bg-accent/10 text-accent">
-              <Files size={32} strokeWidth={1.6} />
+        <section className="mt-9 grid gap-4" aria-labelledby="summaries-heading">
+          <h2 id="summaries-heading" className="workspace-heading">
+            <Bookmark aria-hidden="true" />
+            Saved summaries
+          </h2>
+          {summaries?.length === 0 && (
+            <div className="workspace-card px-6 py-7 text-center">
+              <h3 className="font-semibold">No summaries yet</h3>
+              <p className="mt-1 text-sm text-muted">Your saved summaries will appear here.</p>
             </div>
-            <h2 className="font-display text-xl font-bold tracking-tight">No summaries yet</h2>
-            <p className="mt-2 text-[0.95rem] text-muted">Your saved summaries will appear here.</p>
-          </section>
-        )}
-        <div className="mt-8 grid gap-5">
+          )}
           {summaries?.map((summary) => (
-            <article
-              key={summary.id}
-              className="rounded-2xl border border-line bg-surface p-6 wrap-anywhere"
-            >
-              <h2 className="font-display text-xl font-bold">{summary.title}</h2>
+            <article key={summary.id} className="workspace-card p-6 wrap-anywhere">
+              <h3 className="font-display text-xl font-bold">{summary.title}</h3>
               <p className="mt-3 whitespace-pre-wrap text-secondary">{summary.content}</p>
             </article>
           ))}
-        </div>
+        </section>
       </main>
     </div>
   )
