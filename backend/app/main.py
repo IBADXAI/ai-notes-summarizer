@@ -1,0 +1,58 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+
+from . import auth, summaries
+from .config import Settings
+from .database import Database, make_engine
+from .models import Base
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        app.state.settings = settings or Settings()
+        engine = make_engine(app.state.settings)
+        app.state.engine = engine
+        try:
+            Base.metadata.create_all(engine)
+            yield
+        finally:
+            engine.dispose()
+
+    api = FastAPI(title="AI Notes Summarizer", version="0.1.0", lifespan=lifespan)
+
+    @api.middleware("http")
+    async def same_origin(request: Request, call_next):
+        # Vite proxies /api with the original Host. CLI clients may omit Origin.
+        if request.method not in {"GET", "HEAD", "OPTIONS"}:
+            origin = request.headers.get("origin")
+            if origin and origin != f"{request.url.scheme}://{request.url.netloc}":
+                return JSONResponse({"detail": "Cross-origin request denied."}, status_code=403)
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @api.exception_handler(RequestValidationError)
+    async def invalid_input(_request: Request, error: RequestValidationError):
+        # Never echo rejected passwords or raw request bodies back to the client.
+        first = error.errors()[0]
+        message = first["msg"].removeprefix("Value error, ")
+        if first["loc"][-1] == "email":
+            message = "Enter a valid email address."
+        return JSONResponse({"detail": message}, status_code=422)
+
+    @api.get("/api/health", tags=["Health"])
+    def health(db: Database):
+        db.execute(text("SELECT 1"))
+        return {"status": "ok"}
+
+    api.include_router(auth.router)
+    api.include_router(summaries.router)
+    return api
+
+
+app = create_app()

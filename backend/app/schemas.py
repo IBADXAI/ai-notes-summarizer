@@ -1,0 +1,95 @@
+from datetime import UTC, datetime
+from typing import Annotated, Self
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    SecretStr,
+    StringConstraints,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
+
+
+class Input(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Credentials(Input):
+    email: EmailStr
+    password: SecretStr = Field(min_length=1, max_length=72)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        return value.lower()
+
+    @field_validator("password")
+    @classmethod
+    def check_bcrypt_limit(cls, value: SecretStr) -> SecretStr:
+        if len(value.get_secret_value().encode("utf-8")) > 72:
+            raise ValueError("Password must be at most 72 UTF-8 bytes.")
+        return value
+
+
+class Register(Credentials):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] | None = None
+
+    @field_validator("password")
+    @classmethod
+    def check_length(cls, value: SecretStr) -> SecretStr:
+        if len(value.get_secret_value()) < 8:
+            raise ValueError("Use at least 8 characters for your password.")
+        return value
+
+
+class Login(Credentials):
+    remember_me: bool = False
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str | None
+    email: str
+
+
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Content = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100_000)]
+
+
+class SummaryCreate(Input):
+    title: Title
+    content: Content
+
+
+class SummaryUpdate(Input):
+    title: Title | None = None
+    content: Content | None = None
+
+    @model_validator(mode="after")
+    def require_changes(self) -> Self:
+        changes = self.model_dump(exclude_unset=True)
+        if not changes or None in changes.values():
+            raise ValueError("Supply a title or content. Values cannot be null.")
+        return self
+
+
+class SummaryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    title: str
+    content: str
+    created_at: datetime
+    updated_at: datetime
+
+    @field_serializer("created_at", "updated_at")
+    def as_utc(self, value: datetime) -> datetime:
+        # SQLite drops the timezone offset when reading a stored UTC timestamp.
+        return value.replace(tzinfo=UTC)

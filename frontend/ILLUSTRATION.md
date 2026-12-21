@@ -1,0 +1,9 @@
+# Notebook illustration
+
+The [transparent notebook illustration](public/notebook.png) in the login and signup pages was generated with the built-in imagegen tool. The app serves this asset locally. Running the app requires no image generation service.
+
+## Final prompt
+
+Use case: stylized-concept
+Asset type: Transparent hero illustration for an AI notes app, isolated on genuine alpha, wide 3:2 image.
+Create a beautiful tactile 3D illustration of a small floating white spiral-bound paper notepad, a glossy violet pen floating diagonally just off its right edge, and a large four-pointed puffy golden yellow magic sparkle hovering over the lower left corner of the pad. The notebook is the main focus, with a rich periwinkle-purple soft cover visible beneath a thick stack of warm white paper, rounded corners, six chunky lavender metal loops across the top edge, and two tiny protruding side index tabs in yellow and lilac. The front face of the notepad is clearly visible, slightly tilted counter-clockwise, in a playful floating 3/4 perspective. On the white page only: a bold short purple rounded heading bar and about five shorter pale lavender bars with rounded ends, like simplified lines of writing, with a yellow highlight behind one line. No letters. Include two smaller glossy lilac four-point sparkles suspended above and to the right and a few tiny glossy floating lavender beads around the notebook. Airy, clean, elegant, soft beveled edges, believable material textures, beautifully shaded premium 3D product render, gentle studio light from upper left, soft contact shadows within the objects. Medium saturated violet, lavender, cool white and warm yellow. Strong, intentional silhouette. Center the entire group, let it fill the frame, all objects fully visible and uncropped. No typography, no labels, no background, no ground plane, no drop shadow on background, no extra objects, no faces, no watermark.

@@ -1,0 +1,126 @@
+from time import time
+from typing import Annotated
+from uuid import uuid4
+
+import bcrypt
+import jwt
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from .config import Settings
+from .database import Database
+from .models import LoginSession, User
+from .schemas import Login, Register, UserOut
+
+router = APIRouter(prefix="/api/auth", tags=["Authentication"])
+
+COOKIE = "notes_session"
+SESSION_SECONDS = 12 * 60 * 60
+REMEMBER_SECONDS = 30 * 24 * 60 * 60
+ALGORITHM = "HS256"
+# Do the same bcrypt work for an unknown email as for a wrong password.
+DUMMY_HASH = bcrypt.hashpw(b"unused", bcrypt.gensalt())
+
+
+def start_session(
+    db: Session, user: User, response: Response, settings: Settings, remember: bool = False
+) -> None:
+    now = int(time())
+    ttl = REMEMBER_SECONDS if remember else SESSION_SECONDS
+    session_id = uuid4().hex
+    db.execute(delete(LoginSession).where(LoginSession.expires_at <= now))
+    db.add(LoginSession(id=session_id, user_id=user.id, expires_at=now + ttl))
+    token = jwt.encode(
+        {"sub": str(user.id), "jti": session_id, "iat": now, "exp": now + ttl},
+        settings.jwt_secret.get_secret_value(),
+        algorithm=ALGORITHM,
+    )
+    db.commit()
+    response.set_cookie(
+        COOKIE, token, httponly=True, secure=settings.cookie_secure, samesite="strict",
+        path="/api", max_age=ttl if remember else None,
+    )
+
+
+def read_claims(request: Request) -> dict | None:
+    token = request.cookies.get(COOKIE)
+    if not token:
+        return None
+    try:
+        return jwt.decode(
+            token,
+            request.app.state.settings.jwt_secret.get_secret_value(),
+            algorithms=[ALGORITHM],
+            options={"require": ["sub", "jti", "iat", "exp"]},
+        )
+    except jwt.InvalidTokenError:
+        return None
+
+
+@router.get("/session", response_model=UserOut | None)
+def session_user(request: Request, db: Database) -> User | None:
+    claims = read_claims(request)
+    if not claims:
+        return None
+    return db.scalar(
+        select(User).join(LoginSession).where(
+            User.id == claims["sub"],
+            LoginSession.id == claims["jti"],
+            LoginSession.expires_at > int(time()),
+        )
+    )
+
+
+def current_user(user: Annotated[User | None, Depends(session_user)]) -> User:
+    if user is None:
+        raise HTTPException(401, "Please log in to continue.")
+    return user
+
+
+CurrentUser = Annotated[User, Depends(current_user)]
+
+
+@router.post("/register", status_code=201, response_model=UserOut)
+def register(data: Register, request: Request, response: Response, db: Database):
+    password_hash = bcrypt.hashpw(
+        data.password.get_secret_value().encode(), bcrypt.gensalt()
+    ).decode()
+    user = User(name=data.name, email=data.email, password_hash=password_hash)
+    db.add(user)
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "An account with this email already exists.") from None
+    start_session(db, user, response, request.app.state.settings)
+    return user
+
+
+@router.post("/login", response_model=UserOut)
+def login(data: Login, request: Request, response: Response, db: Database):
+    user = db.scalar(select(User).where(User.email == data.email))
+    expected = user.password_hash.encode() if user else DUMMY_HASH
+    matches = bcrypt.checkpw(data.password.get_secret_value().encode(), expected)
+    if not user or not matches:
+        raise HTTPException(401, "Incorrect email or password.")
+    start_session(db, user, response, request.app.state.settings, data.remember_me)
+    return user
+
+
+@router.get("/me", response_model=UserOut)
+def me(user: CurrentUser):
+    return user
+
+
+@router.post("/logout", status_code=204)
+def logout(request: Request, response: Response, db: Database):
+    claims = read_claims(request)
+    if claims:
+        db.execute(delete(LoginSession).where(LoginSession.id == claims["jti"]))
+        db.commit()
+    response.delete_cookie(
+        COOKIE, path="/api", httponly=True, secure=request.app.state.settings.cookie_secure,
+        samesite="strict",
+    )
