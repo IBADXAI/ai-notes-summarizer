@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from .auth import CurrentUser
 from .database import Database
+from .exports import ExportFormat, download
 from .models import Summary
 from .schemas import SummaryCreate, SummaryOut, SummaryUpdate
 
@@ -37,6 +38,16 @@ def create_summary(data: SummaryCreate, user: CurrentUser, db: Database):
     db.add(summary)
     db.commit()
     return summary
+
+
+@router.post("/export/{format}")
+def export_preview(format: ExportFormat, data: SummaryCreate, _user: CurrentUser):
+    return download(data, format)
+
+
+@router.get("/{summary_id}/export/{format}")
+def export_saved(format: ExportFormat, summary: OwnedSummary):
+    return download(SummaryOut.model_validate(summary), format)
 
 
 @router.get("/{summary_id}", response_model=SummaryOut)

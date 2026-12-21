@@ -1,149 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  BookOpen,
-  Cpu,
-  Layers,
-  List,
-  ListTree,
-  LoaderCircle,
-  Minimize2,
-  Sparkles,
-} from 'lucide-react'
+import { List, ListTree, LoaderCircle, Sparkles } from 'lucide-react'
 import { api, ApiError, errorMessage } from './api'
-import CopyButton from './CopyButton'
+import SummaryView from './SummaryView'
 import type { TextPreview } from './useTextPreview'
-
-type Length = 'short' | 'medium' | 'long'
-type Style = 'bullet_points' | 'structured_headings'
-type Result = {
-  summary: string
-  key_terms: { term: string; definition: string }[]
-  key_takeaways: string[]
-  engine_used: 'ollama' | 'extractive'
-  chunk_count: number
-  compression_ratio: number
-}
-
-function Results({ result, style }: { result: Result; style: Style }) {
-  const panel = useRef<HTMLElement>(null)
-  useEffect(() => {
-    panel.current?.scrollIntoView({ block: 'nearest' })
-  }, [result])
-
-  return (
-    <>
-      <section
-        className="workspace-card mt-6 p-5 sm:p-6"
-        ref={panel}
-        aria-labelledby="generated-heading"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="generated-heading" className="workspace-heading">
-            <Sparkles aria-hidden="true" />
-            Generated Summary
-          </h2>
-          <CopyButton text={result.summary} />
-        </div>
-        <div className="summary-badges">
-          <span>
-            <Cpu />
-            {result.engine_used === 'ollama' ? 'Local Ollama' : 'Local extractive'}
-          </span>
-          <span>
-            <Layers />
-            {result.chunk_count} {result.chunk_count === 1 ? 'chunk' : 'chunks'}
-          </span>
-          <span title="Summary word count divided by source word count">
-            <Minimize2 />
-            {(result.compression_ratio * 100).toLocaleString(undefined, {
-              maximumFractionDigits: 1,
-            })}
-            % of source
-          </span>
-        </div>
-        <div
-          className="mt-5 text-[0.96rem] leading-relaxed wrap-anywhere text-secondary"
-          dir="auto"
-        >
-          {style === 'bullet_points' ? (
-            <ul className="ms-5 list-disc space-y-2 marker:text-accent">
-              {result.summary.split('\n').map((line, index) => (
-                <li key={index} className="ps-1">
-                  {line.replace(/^- /, '')}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            result.summary.split('\n\n').map((section, index) => {
-              const [heading, ...body] = section.split('\n')
-              return (
-                <div key={index} className="mt-4">
-                  <h3 className="mb-1 font-semibold text-ink">{heading.replace(/^## /, '')}</h3>
-                  <p>{body.join(' ')}</p>
-                </div>
-              )
-            })
-          )}
-        </div>
-      </section>
-      <section className="workspace-card mt-6 p-5 sm:p-6" aria-labelledby="insights-heading">
-        <h2 id="insights-heading" className="workspace-heading">
-          <BookOpen aria-hidden="true" />
-          Key Terms &amp; Important Points
-        </h2>
-        <div className="mt-5 grid gap-7 border-t border-line pt-5 wrap-anywhere md:grid-cols-2">
-          <div>
-            <h3 className="mb-4 font-semibold">Key Terms</h3>
-            <dl className="space-y-4 text-sm leading-relaxed">
-              {result.key_terms.map(({ term, definition }) => (
-                <div key={term}>
-                  <dt className="font-semibold text-accent" dir="auto">
-                    {term}
-                  </dt>
-                  <dd className="text-secondary" dir="auto">
-                    {definition}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            {!result.key_terms.length && (
-              <p className="text-sm text-muted">No terms with enough context to define.</p>
-            )}
-          </div>
-          <div className="border-line md:border-l md:pl-7">
-            <h3 className="mb-4 font-semibold">Important Points</h3>
-            <ol className="space-y-4 text-sm leading-relaxed text-secondary">
-              {result.key_takeaways.map((point, index) => (
-                <li className="flex items-start gap-3" key={index}>
-                  <span
-                    aria-hidden="true"
-                    className="grid size-6 shrink-0 place-items-center rounded-full bg-accent/10 text-xs font-bold text-accent"
-                  >
-                    {index + 1}
-                  </span>
-                  <span dir="auto">{point}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-    </>
-  )
-}
+import type { History, Length, Note, Result, Style } from './useSavedNotes'
 
 export default function SummaryWorkspace({
   preview,
+  file,
+  history,
   onLogout,
 }: {
   preview?: TextPreview
+  file: File | null
+  history: History
   onLogout: () => void
 }) {
   const [length, setLength] = useState<Length>('medium')
   const [style, setStyle] = useState<Style>('bullet_points')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [result, setResult] = useState<Result>()
+  const [result, setResult] = useState<Note>()
   const current = useRef<AbortController | null>(null)
 
   useEffect(() => {
@@ -161,16 +38,29 @@ export default function SummaryWorkspace({
     setError('')
     setResult(undefined)
     try {
-      const title =
-        preview.filename === 'pasted-text.txt'
-          ? ''
-          : preview.filename.replace(/\.[^.]+$/, '').slice(0, 200)
+      const title = file ? preview.filename.replace(/\.[^.]+$/, '').slice(0, 200) : ''
       const data = await api<Result>('/summarize', {
         method: 'POST',
         body: JSON.stringify({ text: preview.text, title, length, style }),
         signal: controller.signal,
       })
-      if (!controller.signal.aborted) setResult(data)
+      if (!controller.signal.aborted) {
+        const { summary, ...details } = data
+        const firstLine = preview.text.split(/[\n.!?]/, 1)[0].trim()
+        setResult({
+          ...details,
+          content: summary,
+          length,
+          style,
+          title: title || Array.from(firstLine).slice(0, 75).join('') || 'Untitled notes',
+          source_type: file ? 'file' : 'paste',
+          filename: file?.name ?? null,
+          file_size: file?.size ?? null,
+          source_snippet: Array.from(preview.text.slice(0, 1000)).slice(0, 500).join(''),
+          source_word_count: preview.word_count,
+          source_character_count: preview.character_count,
+        })
+      }
     } catch (err) {
       if (controller.signal.aborted) return
       if (err instanceof ApiError && err.status === 401) onLogout()
@@ -239,7 +129,7 @@ export default function SummaryWorkspace({
           </p>
         )}
       </section>
-      {result && <Results result={result} style={style} />}
+      {result && <SummaryView note={result} history={history} />}
     </>
   )
 }

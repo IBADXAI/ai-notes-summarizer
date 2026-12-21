@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useTextPreview, type TextPreview } from './useTextPreview'
 import SummaryWorkspace from './SummaryWorkspace'
+import type { History } from './useSavedNotes'
 import CopyButton from './CopyButton'
 
 function FileDrop({ file, onSelect }: { file: File | null; onSelect: (files: FileList) => void }) {
@@ -130,7 +131,13 @@ function PreviewPanel({ preview, busy }: { preview?: TextPreview; busy: boolean 
   )
 }
 
-export default function DocumentWorkspace({ onLogout }: { onLogout: () => void }) {
+export default function DocumentWorkspace({
+  onLogout,
+  history,
+}: {
+  onLogout: () => void
+  history: History
+}) {
   const [pasting, setPasting] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const [selectionError, setSelectionError] = useState('')
@@ -209,7 +216,12 @@ export default function DocumentWorkspace({ onLogout }: { onLogout: () => void }
         </section>
         <PreviewPanel preview={preview} busy={busy} />
       </div>
-      <SummaryWorkspace preview={preview} onLogout={onLogout} />
+      <SummaryWorkspace
+        preview={preview}
+        onLogout={onLogout}
+        file={pasting ? null : file}
+        history={history}
+      />
     </>
   )
 }
