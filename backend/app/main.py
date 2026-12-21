@@ -7,8 +7,7 @@ from sqlalchemy import text
 
 from . import auth, documents, summaries, summarizer
 from .config import Settings
-from .database import Database, make_engine
-from .models import Base
+from .database import Database, initialize_database, make_engine
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -18,7 +17,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = make_engine(app.state.settings)
         app.state.engine = engine
         try:
-            Base.metadata.create_all(engine)
+            initialize_database(engine)
             yield
         finally:
             engine.dispose()

@@ -26,13 +26,14 @@ OwnedSummary = Annotated[Summary, Depends(owned_summary)]
 @router.get("", response_model=list[SummaryOut])
 def list_summaries(user: CurrentUser, db: Database):
     return db.scalars(
-        select(Summary).where(Summary.user_id == user.id).order_by(Summary.updated_at.desc())
+        select(Summary).where(Summary.user_id == user.id)
+        .order_by(Summary.updated_at.desc(), Summary.id.desc())
     ).all()
 
 
 @router.post("", status_code=201, response_model=SummaryOut)
 def create_summary(data: SummaryCreate, user: CurrentUser, db: Database):
-    summary = Summary(user_id=user.id, title=data.title, content=data.content)
+    summary = Summary(user_id=user.id, **data.model_dump())
     db.add(summary)
     db.commit()
     return summary

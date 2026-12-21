@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import (
+    AliasChoices,
     BaseModel,
     ConfigDict,
     EmailStr,
@@ -62,11 +63,6 @@ Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, ma
 Content = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100_000)]
 
 
-class SummaryCreate(Input):
-    title: Title
-    content: Content
-
-
 class SummarizeRequest(Input):
     text: str = Field(min_length=1, max_length=10 * 1024 * 1024)
     title: str = Field(default="", max_length=200)
@@ -74,9 +70,9 @@ class SummarizeRequest(Input):
     style: Literal["bullet_points", "structured_headings"] = "bullet_points"
 
 
-class KeyTerm(BaseModel):
-    term: str
-    definition: str
+class KeyTerm(Input):
+    term: str = Field(min_length=1, max_length=200)
+    definition: str = Field(min_length=1, max_length=1000)
 
 
 class GeneratedSummary(BaseModel):
@@ -86,6 +82,26 @@ class GeneratedSummary(BaseModel):
     engine_used: Literal["ollama", "extractive"]
     chunk_count: int
     compression_ratio: float
+
+
+class SummaryCreate(Input):
+    title: Title
+    content: Content = Field(validation_alias=AliasChoices("content", "summary"))
+    source_type: Literal["file", "paste", "unknown"] = "unknown"
+    filename: str | None = Field(default=None, max_length=255)
+    file_size: int | None = Field(default=None, ge=0)
+    source_word_count: int | None = Field(default=None, ge=0)
+    source_character_count: int | None = Field(default=None, ge=0)
+    source_snippet: str = Field(default="", max_length=500)
+    key_terms: list[KeyTerm] = Field(default_factory=list, max_length=10)
+    key_takeaways: list[Annotated[str, Field(min_length=1, max_length=1000)]] = Field(
+        default_factory=list, max_length=5
+    )
+    engine_used: Literal["ollama", "extractive"] | None = None
+    chunk_count: int | None = Field(default=None, gt=0)
+    compression_ratio: float | None = Field(default=None, ge=0, le=1)
+    length: Literal["short", "medium", "long"] | None = None
+    style: Literal["bullet_points", "structured_headings"] | None = None
 
 
 class SummaryUpdate(Input):
@@ -100,13 +116,11 @@ class SummaryUpdate(Input):
         return self
 
 
-class SummaryOut(BaseModel):
+class SummaryOut(SummaryCreate):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     user_id: int
-    title: str
-    content: str
     created_at: datetime
     updated_at: datetime
 

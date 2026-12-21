@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import ForeignKey, String, Text
+from sqlalchemy import JSON, ForeignKey, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -36,6 +36,19 @@ class Summary(Base):
     user: Mapped[User] = relationship(back_populates="summaries")
     title: Mapped[str] = mapped_column(String(200))
     content: Mapped[str] = mapped_column(Text)
+    source_type: Mapped[str] = mapped_column(String(12), server_default="unknown")
+    filename: Mapped[str | None] = mapped_column(String(255))
+    file_size: Mapped[int | None]
+    source_word_count: Mapped[int | None]
+    source_character_count: Mapped[int | None]
+    source_snippet: Mapped[str] = mapped_column(Text, server_default="")
+    key_terms: Mapped[list[dict[str, str]]] = mapped_column(JSON, server_default="[]")
+    key_takeaways: Mapped[list[str]] = mapped_column(JSON, server_default="[]")
+    engine_used: Mapped[str | None] = mapped_column(String(32))
+    chunk_count: Mapped[int | None]
+    compression_ratio: Mapped[float | None]
+    length: Mapped[str | None] = mapped_column(String(12))
+    style: Mapped[str | None] = mapped_column(String(32))
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(default=utc_now, onupdate=utc_now)
 
