@@ -24,7 +24,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             engine.dispose()
 
     api = FastAPIOffline(
-        title="AI Notes Summarizer",
+        title="Nukta · AI Notes Summarizer",
         version="0.1.0",
         lifespan=lifespan,
         swagger_ui_parameters={"validatorUrl": None},

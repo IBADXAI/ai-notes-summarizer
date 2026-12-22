@@ -13,31 +13,34 @@ import {
 import { api, errorMessage, type User } from './api'
 import { Brand, ThemeToggle } from './Brand'
 
-function Illustration() {
+import StudyScene from './StudyScene'
+
+function Bookplate() {
   return (
-    <div className="art" aria-hidden="true">
-      <svg className="orbit" viewBox="0 0 630 390" fill="none">
-        <ellipse
-          cx="315"
-          cy="196"
-          rx="298"
-          ry="105"
-          transform="rotate(-19 315 196)"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeDasharray="6 9"
-          strokeLinecap="round"
-        />
+    <div className="bookplate" aria-hidden="true">
+      <svg
+        viewBox="0 0 100 67"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      >
+        <g className="sun">
+          <path d="M33 39a17 17 0 0 1 34 0q-8 0-17 8-9-8-17-8Z" fill="currentColor" />
+          {Array.from({ length: 15 }, (_, i) => (
+            <path
+              key={i}
+              d={i % 2 ? 'M50 17V10' : 'M50 17V4'}
+              transform={'rotate(' + (i - 7) * 11 + ' 50 39)'}
+            />
+          ))}
+        </g>
         <path
-          d="M86 68v24m-12-12h24m454 215v17m-8.5-8.5h17"
-          stroke="currentColor"
-          strokeWidth="3.6"
-          strokeLinecap="round"
+          d="M50 60Q37 49 10 49V35Q34 34 50 47Q66 34 90 35V49Q63 49 50 60Z"
+          fill="var(--color-surface)"
         />
-        <circle cx="532" cy="54" r="5" fill="currentColor" />
-        <circle cx="94" cy="341" r="4" fill="currentColor" />
+        <path d="M50 47V60M5 41V54Q32 53 47 62H53Q68 53 95 54V41M15 42Q34 42 45 51M55 51Q66 42 85 42" />
       </svg>
-      <img src="/notebook.png" alt="" width="1536" height="1024" fetchPriority="high" />
     </div>
   )
 }
@@ -55,7 +58,7 @@ export default function AuthPage({ mode, onSuccess }: AuthProps) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    document.title = action + ' | AI Notes Summarizer'
+    document.title = action + ' | Nukta · AI Notes Summarizer'
   }, [action])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -96,37 +99,18 @@ export default function AuthPage({ mode, onSuccess }: AuthProps) {
         <ThemeToggle />
       </header>
 
-      <aside className="hero">
-        <Illustration />
-        <div className="hero-copy">
-          <h2>
-            Your notes,{' '}
-            <span className="relative inline-block text-accent">
-              simplified.
-              <svg aria-hidden="true" className="underline-art" viewBox="0 0 204 16" fill="none">
-                <path d="M3 13C44 3 131 -1 201 8C150 5 66 9 3 13Z" fill="currentColor" />
-              </svg>
-            </span>
-          </h2>
-          <p>Keep your summaries in one place and revisit the key points whenever you need them.</p>
-        </div>
-      </aside>
-
+      <StudyScene />
       <section className="auth-form" aria-labelledby="auth-heading">
+        <Bookplate />
         <h1 id="auth-heading" className="page-title">
           {signup ? 'Create your account' : 'Welcome back'}
+          <span>.</span>
         </h1>
-        <p className="mt-2.5 text-[0.975rem] text-muted">
-          {signup
-            ? 'Sign up to start your personal workspace.'
-            : 'Log in to access your workspace.'}
+        <p className="auth-intro">
+          {signup ? 'Sign up for a personal study workspace.' : 'Log in to your Nukta workspace.'}
         </p>
 
-        <form
-          className="mt-8 flex flex-col gap-[1.35rem]"
-          onSubmit={submit}
-          onChange={() => setError('')}
-        >
+        <form className="credentials" onSubmit={submit} onChange={() => setError('')}>
           {signup && (
             <div>
               <label htmlFor="name">Full name</label>
@@ -173,7 +157,7 @@ export default function AuthPage({ mode, onSuccess }: AuthProps) {
               <button
                 type="button"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="grid h-full w-12 shrink-0 place-items-center rounded-xl text-muted hover:text-ink"
+                className="grid h-full w-12 shrink-0 place-items-center rounded text-muted hover:text-ink"
                 onClick={() => setShowPassword(!showPassword)}
               >
                 {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
@@ -186,7 +170,7 @@ export default function AuthPage({ mode, onSuccess }: AuthProps) {
                 <input
                   name="remember"
                   type="checkbox"
-                  className="peer size-[17px] cursor-pointer appearance-none rounded-[5px] border border-check checked:border-primary checked:bg-primary"
+                  className="peer size-[17px] cursor-pointer appearance-none rounded-[3px] border border-check checked:border-primary checked:bg-primary"
                 />
                 <Check
                   size={13}
@@ -202,7 +186,7 @@ export default function AuthPage({ mode, onSuccess }: AuthProps) {
               {error}
             </p>
           )}
-          <button className="primary-button mt-1.5" disabled={pending} type="submit">
+          <button className="primary-button" disabled={pending} type="submit">
             {action}
             {pending ? (
               <LoaderCircle className="animate-spin" size={19} />
@@ -212,12 +196,9 @@ export default function AuthPage({ mode, onSuccess }: AuthProps) {
           </button>
         </form>
 
-        <p className="mt-7 text-center text-[0.925rem] text-muted">
+        <p className="auth-switch">
           {signup ? 'Already have an account? ' : 'Don’t have an account? '}
-          <Link
-            className="font-semibold text-accent hover:underline"
-            to={signup ? '/login' : '/signup'}
-          >
+          <Link className="text-link" to={signup ? '/login' : '/signup'}>
             {signup ? 'Log in' : 'Sign up'}
           </Link>
         </p>

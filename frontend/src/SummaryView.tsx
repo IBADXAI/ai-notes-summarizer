@@ -1,20 +1,25 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   BookOpen,
   BookmarkPlus,
   Check,
+  Columns2,
   Cpu,
   Download,
+  FileCheck2,
   Layers,
   LoaderCircle,
-  Minimize2,
+  PencilLine,
   ShieldAlert,
-  Sparkles,
+  SquareStack,
 } from 'lucide-react'
 import { request } from './api'
 import CopyButton from './CopyButton'
+import Modal from './Modal'
+import { percent, readingTime, summaryWords } from './metrics'
 import type { History, Note, SavedNote } from './useSavedNotes'
 
+export const Flashcards = lazy(() => import('./Flashcards'))
 const formats = ['pdf', 'docx', 'txt'] as const
 type Format = (typeof formats)[number]
 
@@ -32,240 +37,363 @@ async function download(note: Note, id: number | undefined, format: Format) {
   window.setTimeout(() => URL.revokeObjectURL(link.href), 30_000)
 }
 
-export default function SummaryView({
-  note,
-  history,
-}: {
-  note: Note | SavedNote
-  history: History
-}) {
-  const panel = useRef<HTMLElement>(null)
-  const [title, setTitle] = useState(note.title)
-  const [savedId, setSavedId] = useState<number>()
-  const [pending, setPending] = useState<Format | 'save'>()
+export function Exports({ note, id, history }: { note: Note; id?: number; history: History }) {
+  const [pending, setPending] = useState<Format>()
   const [error, setError] = useState('')
-  const reopened = 'id' in note
-  const id = reopened ? note.id : history.notes?.find((item) => item.id === savedId)?.id
-  const headingId = reopened ? 'saved-summary-heading' : 'generated-heading'
-  const insightsId = reopened ? 'saved-insights-heading' : 'insights-heading'
-
-  useEffect(() => {
-    if (!reopened) panel.current?.scrollIntoView({ block: 'start' })
-  }, [reopened])
-
-  async function save(event: FormEvent) {
-    event.preventDefault()
-    if (pending || id) return
-    if (!title.trim()) return setError('Enter a title to save this summary.')
-    setError('')
-    setPending('save')
-    try {
-      const saved = await history.save({ ...note, title: title.trim() })
-      setSavedId(saved.id)
-      setTitle(saved.title)
-    } catch (err) {
-      setError(history.handleError(err))
-    } finally {
-      setPending(undefined)
-    }
-  }
-
   async function exportNote(format: Format) {
     if (pending) return
     setPending(format)
     setError('')
     try {
-      await download({ ...note, title: title.trim() || note.title }, id, format)
+      await download(note, id, format)
     } catch (err) {
       setError('Could not export this summary. ' + history.handleError(err))
     } finally {
       setPending(undefined)
     }
   }
+  return (
+    <div>
+      <div className="export-actions" role="group" aria-label="Export summary">
+        <span>
+          <Download size={16} />
+          Export
+        </span>
+        {formats.map((format) => (
+          <button
+            type="button"
+            key={format}
+            disabled={Boolean(pending)}
+            aria-label={'Export ' + format.toUpperCase()}
+            onClick={() => exportNote(format)}
+          >
+            {pending === format ? (
+              <LoaderCircle size={15} className="animate-spin" />
+            ) : (
+              format.toUpperCase()
+            )}
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function Analytics({ note }: { note: Note }) {
+  const source = note.source_word_count
+  const output = summaryWords(note)
+  const rate = note.compression_ratio
+  return (
+    <aside className="analytics" aria-label="Summary statistics">
+      {rate != null && (
+        <div className="reduction">
+          <svg viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="33" />
+            <circle
+              cx="40"
+              cy="40"
+              r="33"
+              pathLength="1"
+              strokeDasharray="1"
+              strokeDashoffset={rate}
+            />
+          </svg>
+          <div>
+            <strong>{percent(1 - rate)} shorter</strong>
+            <span title="Compression ratio · selected words divided by source words">
+              {percent(rate)} of source
+            </span>
+          </div>
+        </div>
+      )}
+      <div className="comparison-chart">
+        <h3 className="eyebrow">Word count · Est. reading time</h3>
+        {(
+          [
+            ['Source', source],
+            ['Summary', output],
+          ] as const
+        ).map(
+          ([label, value]) =>
+            value != null && (
+              <div key={label}>
+                <span>{label}</span>
+                <strong>
+                  {value.toLocaleString()} words · {readingTime(value)}
+                </strong>
+                <i
+                  aria-hidden="true"
+                  style={{ width: (100 * value) / Math.max(source ?? 0, output, 1) + '%' }}
+                />
+              </div>
+            ),
+        )}
+        {source != null && (
+          <p>
+            Est. <b>{readingTime(Math.max(0, source - output))}</b> saved at 200 words/min
+          </p>
+        )}
+      </div>
+      <div className="engine-data">
+        {note.engine_used ? (
+          <span>
+            <Cpu />
+            {note.engine_used === 'ollama' ? 'Local Ollama' : 'Local extractive'}
+          </span>
+        ) : (
+          'Engine not recorded'
+        )}
+        {note.chunk_count != null && (
+          <span>
+            <Layers />
+            {note.chunk_count} {note.chunk_count === 1 ? 'chunk' : 'chunks'}
+          </span>
+        )}
+      </div>
+    </aside>
+  )
+}
+
+function Prose({ note }: { note: Note }) {
+  return (
+    <div className="prose" dir="auto">
+      {note.style === 'bullet_points' ? (
+        <ul>
+          {note.content.split('\n').map((line, index) => (
+            <li key={index}>{line.replace(/^- /, '')}</li>
+          ))}
+        </ul>
+      ) : note.style === 'structured_headings' ? (
+        note.content.split('\n\n').map((section, index) => {
+          const [heading, ...body] = section.split('\n')
+          return (
+            <div key={index}>
+              <h3>{heading.replace(/^## /, '')}</h3>
+              <p>{body.join(' ')}</p>
+            </div>
+          )
+        })
+      ) : (
+        <p className="whitespace-pre-wrap">{note.content}</p>
+      )}
+    </div>
+  )
+}
+
+export default function SummaryView({
+  note,
+  history,
+  source,
+}: {
+  note: Note | SavedNote
+  history: History
+  source?: string
+}) {
+  const panel = useRef<HTMLElement>(null)
+  const reopened = 'id' in note
+  const [title, setTitle] = useState(note.title)
+  const [savedId, setSavedId] = useState<number>()
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  const [tool, setTool] = useState<'study' | 'compare'>()
+  const [editing, setEditing] = useState(false)
+  const saved = reopened ? note : history.notes?.find((item) => item.id === savedId)
+  const id = saved?.id
+  const headingId = reopened ? 'saved-summary-heading' : 'generated-heading'
+  const insightsId = reopened ? 'saved-insights-heading' : 'insights-heading'
+  const currentNote = saved ?? { ...note, title: title.trim() || note.title }
+
+  useEffect(() => {
+    if (!reopened && panel.current?.offsetParent) {
+      panel.current.focus({ preventScroll: true })
+      panel.current.scrollIntoView({ block: 'start' })
+    }
+  }, [reopened])
+
+  async function save(event: FormEvent) {
+    event.preventDefault()
+    if (pending || (id && !editing)) return
+    if (!title.trim()) return setError('Enter a title to save this summary.')
+    setError('')
+    setPending(true)
+    try {
+      const row = id
+        ? await history.rename(id, title.trim())
+        : await history.save({ ...note, title: title.trim() })
+      setSavedId(row.id)
+      setTitle(row.title)
+      setEditing(false)
+    } catch (err) {
+      setError(history.handleError(err))
+    } finally {
+      setPending(false)
+    }
+  }
 
   return (
     <>
-      <section
-        className="workspace-card mt-6 scroll-mt-5 p-5 sm:p-6"
-        ref={panel}
-        aria-labelledby={headingId}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <section className="panel result" tabIndex={-1} ref={panel} aria-labelledby={headingId}>
+        <div className="panel-title">
           <h2 id={headingId} className="workspace-heading">
-            <Sparkles aria-hidden="true" /> {reopened ? 'Saved Summary' : 'Generated Summary'}
+            <FileCheck2 />
+            {reopened ? 'Saved Summary' : 'Generated Summary'}
           </h2>
           <CopyButton text={note.content} />
         </div>
-        {note.engine_used && (
-          <div className="summary-badges">
-            <span>
-              <Cpu />
-              {note.engine_used === 'ollama' ? 'Local Ollama' : 'Local extractive'}
-            </span>
-            {note.chunk_count != null && (
-              <span>
-                <Layers />
-                {note.chunk_count} {note.chunk_count === 1 ? 'chunk' : 'chunks'}
-              </span>
-            )}
-            {note.compression_ratio != null && (
-              <span title="Summary word count divided by source word count">
-                <Minimize2 />
-                {(note.compression_ratio * 100).toLocaleString(undefined, {
-                  maximumFractionDigits: 1,
-                })}
-                % of source
-              </span>
-            )}
-          </div>
-        )}
+        <div className="result-columns">
+          <Prose note={note} />
+          <Analytics note={note} />
+        </div>
         <aside className="fact-notice">
-          <ShieldAlert size={19} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <ShieldAlert size={19} aria-hidden="true" />
           <div>
-            <h3 className="font-semibold">AI Limitations &amp; Factuality Notice</h3>
+            <h3>AI Limitations &amp; Factuality Notice</h3>
             <p>
               AI can miss details or misstate facts. Check names, numbers, and claims against your
               source notes before studying or citing them.
             </p>
           </div>
         </aside>
-        <div
-          className="mt-5 text-[0.96rem] leading-relaxed wrap-anywhere text-secondary"
-          dir="auto"
-        >
-          {note.style === 'bullet_points' ? (
-            <ul className="ms-5 list-disc space-y-2 marker:text-accent">
-              {note.content.split('\n').map((line, index) => (
-                <li key={index} className="ps-1">
-                  {line.replace(/^- /, '')}
-                </li>
-              ))}
-            </ul>
-          ) : note.style === 'structured_headings' ? (
-            note.content.split('\n\n').map((section, index) => {
-              const [heading, ...body] = section.split('\n')
-              return (
-                <div key={index} className="mt-4">
-                  <h3 className="mb-1 font-semibold text-ink">{heading.replace(/^## /, '')}</h3>
-                  <p>{body.join(' ')}</p>
-                </div>
-              )
-            })
-          ) : (
-            <p className="whitespace-pre-wrap">{note.content}</p>
-          )}
-        </div>
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5">
-          {!reopened && (
-            <form
-              onSubmit={save}
-              className="flex min-w-0 flex-1 basis-96 flex-wrap items-end gap-3"
-            >
-              <label className="min-w-0 flex-1 basis-52 text-sm">
-                Summary title
-                <input
-                  className="note-input mt-2"
-                  value={title}
-                  required
-                  maxLength={200}
-                  readOnly={Boolean(id)}
-                  disabled={Boolean(pending)}
-                  placeholder="Enter a title"
-                  onChange={(event) => {
-                    setTitle(event.target.value)
-                    setError('')
-                  }}
-                />
-              </label>
-              <button
-                type="submit"
-                className="primary-button h-11 w-full rounded-[10px] text-sm sm:w-auto"
-                disabled={Boolean(id || pending)}
-              >
-                {id ? (
-                  <Check size={17} />
-                ) : pending === 'save' ? (
-                  <LoaderCircle className="animate-spin" size={17} />
-                ) : (
-                  <BookmarkPlus size={17} />
-                )}
-                {id ? 'Saved to history' : 'Save Summary'}
-              </button>
-            </form>
-          )}
-          <div className="export-actions" role="group" aria-label="Export summary">
-            <span>
-              <Download size={16} />
-              Export
-            </span>
-            {formats.map((format) => (
+        <form className="save-row" onSubmit={save}>
+          <label>
+            Summary title
+            <input
+              className="note-input mt-2"
+              value={saved && !editing ? saved.title : title}
+              required
+              maxLength={200}
+              readOnly={Boolean(saved && !editing)}
+              disabled={pending}
+              placeholder="Enter a title"
+              onChange={(event) => {
+                setTitle(event.target.value)
+                setError('')
+              }}
+            />
+          </label>
+          {saved && !editing ? (
+            <>
+              {!reopened && (
+                <button type="button" className="primary-button saved" disabled>
+                  <Check />
+                  Saved to history
+                </button>
+              )}
               <button
                 type="button"
-                key={format}
-                disabled={Boolean(pending)}
-                aria-label={'Export ' + format.toUpperCase()}
-                onClick={() => exportNote(format)}
+                className="secondary-button"
+                onClick={() => {
+                  setTitle(saved.title)
+                  setEditing(true)
+                }}
               >
-                {pending === format ? (
-                  <LoaderCircle size={15} className="animate-spin" />
-                ) : (
-                  format.toUpperCase()
-                )}
+                <PencilLine />
+                Rename
               </button>
-            ))}
-          </div>
-        </div>
+            </>
+          ) : (
+            <>
+              <button type="submit" className="primary-button" disabled={pending}>
+                {pending ? <LoaderCircle className="animate-spin" /> : <BookmarkPlus />}
+                {editing ? 'Save title' : 'Save Summary'}
+              </button>
+              {editing && (
+                <button
+                  type="button"
+                  className="workspace-action"
+                  disabled={pending}
+                  onClick={() => {
+                    setEditing(false)
+                    setError('')
+                  }}
+                >
+                  Cancel
+                </button>
+              )}
+            </>
+          )}
+        </form>
+        <span className="sr-only" aria-live="polite">
+          {saved && !editing && 'Saved as ' + saved.title}
+        </span>
         {error && (
-          <p className="error mt-4" role="alert">
+          <p className="error" role="alert">
             {error}
           </p>
         )}
+        <div className="result-actions">
+          <button className="secondary-button" onClick={() => setTool('study')}>
+            <SquareStack />
+            Study flashcards
+          </button>
+          {(source || note.source_snippet) && (
+            <button className="workspace-action" onClick={() => setTool('compare')}>
+              <Columns2 />
+              Compare with source
+            </button>
+          )}
+          <Exports note={currentNote} id={id} history={history} />
+        </div>
       </section>
-      <section className="workspace-card mt-6 p-5 sm:p-6" aria-labelledby={insightsId}>
+      <section className="panel insights" aria-labelledby={insightsId}>
         <h2 id={insightsId} className="workspace-heading">
-          <BookOpen aria-hidden="true" />
+          <BookOpen />
           Key Terms &amp; Important Points
         </h2>
-        <div className="mt-5 grid gap-7 border-t border-line pt-5 wrap-anywhere md:grid-cols-2">
+        <div className="insight-columns">
           <div>
-            <h3 className="mb-4 font-semibold">Key Terms</h3>
-            <dl className="space-y-4 text-sm leading-relaxed">
-              {note.key_terms.map(({ term, definition }) => (
-                <div key={term}>
-                  <dt className="font-semibold text-accent" dir="auto">
-                    {term}
-                  </dt>
-                  <dd className="text-secondary" dir="auto">
-                    {definition}
-                  </dd>
+            <h3>Key Terms</h3>
+            <dl>
+              {note.key_terms.map(({ term, definition }, index) => (
+                <div key={index}>
+                  <dt dir="auto">{term}</dt>
+                  <dd dir="auto">{definition}</dd>
                 </div>
               ))}
             </dl>
-            {!note.key_terms.length && (
-              <p className="text-sm text-muted">No terms with enough context to define.</p>
-            )}
+            {!note.key_terms.length && <p>No terms with enough context to define.</p>}
           </div>
-          <div className="border-line md:border-l md:pl-7">
-            <h3 className="mb-4 font-semibold">Important Points</h3>
-            {!note.key_takeaways.length && (
-              <p className="text-sm text-muted">No takeaways recorded for this note.</p>
-            )}
-            <ol className="space-y-4 text-sm leading-relaxed text-secondary">
+          <div>
+            <h3>Important Points</h3>
+            {!note.key_takeaways.length && <p>No takeaways recorded for this note.</p>}
+            <ol>
               {note.key_takeaways.map((point, index) => (
-                <li className="flex items-start gap-3" key={index}>
-                  <span
-                    aria-hidden="true"
-                    className="grid size-6 shrink-0 place-items-center rounded-full bg-accent/10 text-xs font-bold text-accent"
-                  >
-                    {index + 1}
-                  </span>
-                  <span dir="auto">{point}</span>
+                <li key={index} dir="auto">
+                  {point}
                 </li>
               ))}
             </ol>
           </div>
         </div>
       </section>
+      {tool === 'compare' && (
+        <Modal title="Compare with source" close={() => setTool(undefined)}>
+          <div className="compare">
+            <section>
+              <h3>{source ? 'Full source' : 'Source snippet · up to 500 characters'}</h3>
+              <div tabIndex={0} className="reader ruled" dir="auto">
+                {source || note.source_snippet}
+              </div>
+            </section>
+            <section>
+              <h3>Summary</h3>
+              <div tabIndex={0}>
+                <Prose note={note} />
+              </div>
+            </section>
+          </div>
+        </Modal>
+      )}
+      {tool === 'study' && (
+        <Suspense fallback={<p role="status">Loading flashcards…</p>}>
+          <Flashcards note={currentNote} close={() => setTool(undefined)} />
+        </Suspense>
+      )}
     </>
   )
 }

@@ -100,6 +100,12 @@ def test_downloads_round_trip_with_and_without_saving(client, fmt, mime):
                       "Infiltration", "Movement of water into soil.", "Trees can slow runoff."):
             assert value in text
         assert NOTE["source_snippet"] not in text
+        if fmt == "docx":
+            doc = Document(BytesIO(result.content))
+            assert "Nukta" in doc.core_properties.author
+            assert "Nukta" in doc.sections[0].footer.paragraphs[0].text
+        else:
+            assert "Nukta" in text
 
 
 def test_export_validation_and_multilingual_pagination(client):

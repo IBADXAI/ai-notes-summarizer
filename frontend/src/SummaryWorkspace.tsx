@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { List, ListTree, LoaderCircle, Sparkles } from 'lucide-react'
+import { ArrowRight, List, ListTree, LoaderCircle } from 'lucide-react'
 import { api, ApiError, errorMessage } from './api'
 import SummaryView from './SummaryView'
 import type { TextPreview } from './useTextPreview'
@@ -22,6 +22,16 @@ export default function SummaryWorkspace({
   const [error, setError] = useState('')
   const [result, setResult] = useState<Note>()
   const current = useRef<AbortController | null>(null)
+  const animation = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = animation.current
+    if (!busy || !node || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(([entry]) => {
+      node.classList.toggle('offscreen', !entry.isIntersecting)
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [busy])
 
   useEffect(() => {
     setResult(undefined)
@@ -72,7 +82,7 @@ export default function SummaryWorkspace({
 
   return (
     <>
-      <section aria-label="Summary settings" className="workspace-card mt-6 p-5 sm:p-6">
+      <section aria-label="Summary settings" className="settings panel">
         <div className="summary-controls">
           <fieldset disabled={busy}>
             <legend>Summary Length</legend>
@@ -91,7 +101,7 @@ export default function SummaryWorkspace({
           </fieldset>
           <fieldset disabled={busy}>
             <legend>Summary Style</legend>
-            <div className="source-toggle grid-cols-[5fr_7fr]">
+            <div className="source-toggle style-options">
               <button
                 type="button"
                 aria-pressed={style === 'bullet_points'}
@@ -114,14 +124,29 @@ export default function SummaryWorkspace({
             disabled={busy || !preview}
             onClick={generate}
           >
-            {busy ? <LoaderCircle className="animate-spin" size={18} /> : <Sparkles size={18} />}
             {busy ? 'Generating…' : 'Generate Summary'}
+            {busy ? <LoaderCircle className="animate-spin" size={18} /> : <ArrowRight size={18} />}
           </button>
         </div>
         {busy && (
-          <p role="status" className="mt-4 text-sm text-muted">
-            Summarizing locally. Long documents can take several minutes.
-          </p>
+          <div className="processing">
+            <div ref={animation} className="compressing" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+            <p role="status">Summarizing locally. Long documents can take several minutes.</p>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => {
+                current.current?.abort()
+                setBusy(false)
+              }}
+            >
+              Cancel
+            </button>
+          </div>
         )}
         {error && (
           <p className="error mt-4" role="alert">
@@ -129,7 +154,7 @@ export default function SummaryWorkspace({
           </p>
         )}
       </section>
-      {result && <SummaryView note={result} history={history} />}
+      {result && <SummaryView source={preview?.text} note={result} history={history} />}
     </>
   )
 }

@@ -141,7 +141,7 @@ def report(results, checks):
     ratings = [f"| {r['id']} | | | | | |" for r in results]
     edges = [f"| {name} | {expected} | {observed} | {'Pass' if ok else 'Fail'} |"
              for name, expected, observed, ok in checks]
-    return f"""# AI Notes Summarizer evaluation
+    return f"""# Nukta · AI Notes Summarizer evaluation
 
 ## Automated ROUGE and compression metrics
 

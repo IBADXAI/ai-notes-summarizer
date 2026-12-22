@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto'
 
 const python = process.platform === 'win32' ? '.venv\\Scripts\\python.exe' : '.venv/bin/python'
 const api = 'http://127.0.0.1:8001'
+const mode = process.env.NUKTA_DEV_TEST === '1' ? 'dev' : 'preview'
 const baseURL = 'http://127.0.0.1:5174'
 
 export default defineConfig({
@@ -21,7 +22,7 @@ export default defineConfig({
       url: api + '/api/health',
     },
     {
-      command: 'npm run preview -- --host 127.0.0.1 --port 5174 --strictPort',
+      command: 'npm run ' + mode + ' -- --host 127.0.0.1 --port 5174 --strictPort',
       env: { API_TARGET: api },
       url: baseURL,
     },

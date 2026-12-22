@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { LoaderCircle } from 'lucide-react'
 import { api, type User } from './api'
 import AuthPage from './AuthPage'
-import Dashboard from './Dashboard'
 import './styles.css'
+
+const Dashboard = lazy(() => import('./Dashboard'))
 
 function App() {
   const [user, setUser] = useState<User | null>()
@@ -80,6 +81,14 @@ function App() {
 
 createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
-    <App />
+    <Suspense
+      fallback={
+        <main className="waiting" role="status">
+          Opening Nukta…
+        </main>
+      }
+    >
+      <App />
+    </Suspense>
   </BrowserRouter>,
 )

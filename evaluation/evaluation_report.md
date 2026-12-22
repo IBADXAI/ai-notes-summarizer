@@ -1,4 +1,4 @@
-# AI Notes Summarizer evaluation
+# Nukta · AI Notes Summarizer evaluation
 
 ## Automated ROUGE and compression metrics
 

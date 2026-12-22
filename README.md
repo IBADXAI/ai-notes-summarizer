@@ -1,10 +1,26 @@
-# AI Notes Summarizer
+# Nukta · AI Notes Summarizer
 
-A local full-stack app for private note summaries. Sign in to upload documents or paste notes, review cleaned text, and view saved summaries on a light or dark dashboard.
+*Find the point. Keep what matters.*
 
-The workspace cleans source text and generates summaries locally. It uses the installed Ollama model when available and includes a pure-Python offline option. Save notes to a private, searchable history or export them directly as PDF, DOCX, or TXT.
+Nukta is a private academic workspace for reading lecture notes, making source-based summaries and studying with flashcards. The folded page represents a notebook. The terracotta dot marks the essential point.
 
-## Parts 1–7 and architecture
+## Demo walkthrough
+
+1. Start the two local servers below and open the [sign-in screen](http://127.0.0.1:5173). Click the navy notebook or focus it and press Enter. The cover opens, a page turns and a worked biology example appears. Close it the same way.
+2. Create an account or log in. Select **Try Sample Notes** for a Machine Learning lecture. This uses the same local extraction, cleanup, summary and save routes as a pasted document. **Restore my notes** returns to an existing pasted draft.
+3. Choose a length and style. Select **Generate Summary**, check the engine and compare the result with the full source. Change the title and save.
+4. Choose **Study flashcards**. Use Space on the card to reveal its source passage and the arrow keys to move. **Review again** keeps the card in rotation, **Mark as learned** skips it during grading. Shuffle and restart are available. Progress lasts for the open session.
+5. Open **My Library** to search, sort, switch views, study again, rename, export or delete. Check **How Nukta Works** to demonstrate the seven stages, explore the five scored samples and discuss limitations.
+
+The default setup can use an already installed Ollama model. For fast, repeatable classroom demonstrations, run the following in the API terminal before starting Uvicorn. This setting only affects that PowerShell process and its children.
+
+```powershell
+$env:OLLAMA_ENABLED = 'false'
+```
+
+Use a new terminal to return to the settings from your existing `backend/.env`.
+
+## Architecture and features
 
 | Part | Implementation | Where to start |
 | --- | --- | --- |
@@ -18,7 +34,7 @@ The workspace cleans source text and generates summaries locally. It uses the in
 
 The browser sends same-origin `/api` requests through Vite to FastAPI. The API verifies the session against SQLite, extracts text in memory and passes the cleaned source to the local summarizer. The workspace keeps the draft until you change the source or leave the page. Saving creates an owner-scoped row. Export streams a file back to the browser.
 
-The evaluation scripts run separately. They only use the public benchmark and an isolated API instance. Neither the app nor its database needs the dataset, pandas or Hugging Face to run.
+Evaluation runs separately against temporary SQLite storage. The teaching view imports the recorded predictions and dataset statistics from the repository. Keep these two JSON files available when building the frontend. The running application needs neither the source benchmark nor the Python dataset packages.
 
 ## Start the installed project
 
@@ -28,7 +44,7 @@ Open two PowerShell terminals in the `AI Major` folder. The installed workspace 
 
 ```powershell
 Set-Location backend
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 **Terminal 2 — web app**
@@ -70,11 +86,17 @@ The cleaner normalizes Unicode to NFC, collapses horizontal whitespace, removes 
 ## Saved notes and exports
 
 1. Check the **AI Limitations & Factuality Notice** on each generated or reopened summary. Verify names, numbers, and claims against the original material before using a summary for study or citation.
-2. Edit the **Summary title**. It starts with the uploaded filename or a short excerpt from pasted text. Select **Save Summary** to add it to **Saved Notes History**.
-3. Select the **Saved Notes History** tab. Search by title, filename, snippet, summary, key term, or takeaway. **Open** displays the saved result without rerunning the model. Expand the source details to review the excerpt. The trash button asks for confirmation before permanent deletion. Return to **Workspace** to continue your draft. You can also use the arrow keys when a tab has focus.
+2. Edit the **Summary title**. It starts with the uploaded filename or a short excerpt from pasted text. Select **Save Summary** to add it to **My Library**.
+3. Select the **My Library** tab. Search by title, filename, snippet, summary, key term, or takeaway. **Open** displays the saved result without rerunning the model. Expand the source details to review the excerpt. The trash button asks for confirmation before permanent deletion. Return to **Workspace** to continue your draft. You can also use the arrow keys when a tab has focus.
 4. Use **PDF**, **DOCX**, or **TXT** on either an unsaved result or a reopened note. Downloads contain the title, summary, terms and definitions, takeaways, and a verification reminder. They omit the source snippet and account information.
 
 The local SQLite database stores the first 500 characters of cleaned text alongside the summary, source metadata, generation settings, and timestamps. The original file stays on your device. For a short source the snippet can contain all of its text. Export uses ReportLab, python-docx, and UTF-8 text encoding in memory. No conversion service or API key is involved.
+
+## Analytics and study data
+
+The result compares cleaned input words with selected sentence words, excluding bullet markers and layout headings. Compression is the retained fraction, rounded by the API to four decimal places and capped at 1. Percentage reduction equals 100 times one minus the fraction. The dashboard reports the mean reduction over saved summaries with a recorded ratio. Each summary contributes equally. Word totals and saved time use rows with source counts. A dash marks unavailable measurements.
+
+Reading times assume 200 words per minute. They are estimates rounded independently to seconds. Saved time uses the nonnegative difference in word counts before rounding. No reading behavior is tracked. **Compare with source** has the full cleaned input while generating or reviewing the current draft. A reopened note only has the saved excerpt. Terms, supporting passages and points come from the same summary response. Studying uses no inference.
 
 ## Local summarization and zero-extra-cost policy
 
@@ -120,7 +142,7 @@ python3 -m venv .venv
 if [ ! -f .env ]; then
   .venv/bin/python -c "import secrets; print('JWT_SECRET=' + secrets.token_urlsafe(48))" > .env
 fi
-.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 `requirements-dev.txt` includes the runtime dependencies and API test tools. For runtime only, install `requirements.txt`. The API creates its SQLite file and missing tables at startup.
@@ -162,6 +184,11 @@ AI Major/
 │   ├── src/
 │   │   ├── main.tsx           React Router and session checks
 │   │   ├── AuthPage.tsx       Login and signup forms
+│   │   ├── StudyScene.tsx     Hinged notebook and authored lecture example
+│   │   ├── Flashcards.tsx     Review queue, flip, shuffle and progress
+│   │   ├── Engine.tsx         Pipeline and evaluation charts
+│   │   ├── metrics.ts         Reading estimates and saved-note aggregation
+│   │   ├── Modal.tsx          Native dialogs and focus handling
 │   │   ├── Dashboard.tsx      Protected dashboard and saved summaries
 │   │   ├── DocumentWorkspace.tsx  File drop area, editor, and preview
 │   │   ├── SummaryWorkspace.tsx   Controls, progress, and generation
@@ -171,7 +198,8 @@ AI Major/
 │   │   ├── useTextPreview.ts  Uploads and cancellation of superseded requests
 │   │   ├── Brand.tsx          App identity and theme switch
 │   │   ├── api.ts             Typed JSON requests and errors
-│   │   └── styles.css         Tailwind CSS and responsive layout
+│   │   ├── styles.css         Design tokens, Tailwind, themes and authentication
+│   │   └── *.css              Scene, workspace, reading, flashcards and engine styles
 │   ├── public/                Local artwork and favicon
 │   ├── e2e/                   Playwright browser tests
 │   ├── vite.config.ts         React, Tailwind, and API proxy
@@ -189,7 +217,7 @@ AI Major/
 └── .gitignore
 ```
 
-The React frontend uses TypeScript, Vite, Tailwind CSS, Lucide icons, and locally bundled fonts. The [notebook illustration and prompt](frontend/ILLUSTRATION.md) are included in the project.
+The React frontend uses TypeScript, Vite, Tailwind CSS, Lucide icons, and locally bundled fonts. Local Fontsource packages supply Newsreader headings, Inter interface text, Caveat handwriting and JetBrains Mono numbers. See [the artwork notes](frontend/ILLUSTRATION.md) for the original SVG geometry and CSS 3D construction.
 
 ## Configuration and sessions
 
@@ -207,8 +235,8 @@ Settings come from `backend/.env` or the process environment. Environment variab
 - Registration normalizes email addresses to lowercase and stores a salted bcrypt hash. Passwords must contain at least 8 characters and fit within 72 UTF-8 bytes. Some characters occupy several bytes.
 - Registration and login set an HS256 JWT in the `notes_session` cookie with `HttpOnly`, `SameSite=Strict`, and path `/api`. The default session lasts up to 12 hours. **Remember me for 30 days** requests a persistent 30-day cookie on login.
 - Each JWT carries a user ID, session ID, issue time, and expiry. The API checks the signature, expiry, and matching active row in `login_sessions`. Logout deletes that row and clears the cookie. Other devices keep their own sessions. New logins clear expired rows.
-- The UI checks the session on startup, on window focus, and once a minute while visible. The API checks authentication on every protected request. Only the theme preference goes into local storage.
-- State-changing browser requests with a mismatched Origin receive `403`. If you deploy behind a proxy, preserve the public host and scheme. Serve the frontend and `/api` on the same origin.
+- The UI checks the session on startup, on window focus, and once a minute while visible. The API checks authentication on every protected request. Only the theme and sidebar preferences go into local storage.
+- State-changing browser requests with a mismatched Origin receive `403`. Vite preserves the local Host header and serves the frontend and `/api` from the same origin.
 
 ## Data ownership
 
@@ -353,6 +381,8 @@ Read the [evaluation report](evaluation/evaluation_report.md) for individual sco
 
 ## Verification
 
+See the [screen captures, measured performance and implementation inventory](docs/verification.md) for the local verification run.
+
 Run these commands from the project root in PowerShell.
 
 ```powershell
@@ -362,6 +392,7 @@ Set-Location backend
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m pip check
 Set-Location ..\frontend
+.\node_modules\.bin\tsc.cmd --noEmit
 npm.cmd run build
 npm.cmd run test:e2e
 ```
@@ -370,6 +401,7 @@ npm.cmd run test:e2e
 - The build checks TypeScript and produces `frontend/dist/`.
 - Playwright builds the app and starts an isolated API on port 8001 and a preview on port 5174. Tests use `backend/playwright.db` and fresh accounts. They cover the account flow, redirects, theme switch, drag and drop, paste, copying cleaned text, upload errors, and mobile scrolling. By default Playwright runs local Chrome. To use its bundled Chromium, run `npx playwright install chromium` and set `PW_CHANNEL=chromium` in the test environment.
 - Browser tests force the offline engine, verify both summary styles, watch for requests outside loopback, and exercise saving, searching, reopening, downloading, and deleting notes. API tests read back all three export formats and verify cross-account denial.
+- The added Playwright tests cover notebook controls, the sample pipeline, chart calculations, cancellation, card review, nested dialogs, library sorting and saved titles. Automated axe checks cover representative states. They supplement manual keyboard and screen-reader testing. For a Vite development-server check, set `$env:NUKTA_DEV_TEST='1'` and run `.\node_modules\.bin\playwright.cmd test study` inside `frontend`.
 - The normal development database is `backend/notes.db`. Virtual environments, dependency folders, secrets, SQLite files, test outputs, Hugging Face caches, and Parquet data are excluded from Git.
 
 ## Zero-extra-cost audit
@@ -384,6 +416,18 @@ npm.cmd run test:e2e
 | External service cost | **0 paid APIs, 0 commercial cloud keys, 0 billable services, £0.00 in service fees** |
 
 Installing open-source dependencies, optionally downloading weights and rebuilding the dataset can use the network. No user documents go to the dataset repositories. The generated JWT secret is local application configuration. Keep `backend/.env` private.
+
+## Interaction, performance and limitations
+
+The dashboard, flashcards and pipeline load in separate JavaScript chunks. The book uses CSS perspective, separate cover and page hinges, a repeating texture, and pointer-driven pitch and yaw. The upload pocket and flashcards use independent 3D rotations. There is no render loop or WebGL allocation. A flat fallback and reduced-motion rules preserve the controls. The only repeating animation during generation represents work in progress. It reports no percentage.
+
+- Keyboard users can navigate the tabs with arrows, Home and End. Escape dismisses the top dialog. Mobile uses top navigation. The large preview and comparison panels scroll independently.
+- **Cancel** aborts the browser request and discards late results. A synchronous Python or Ollama call already underway may finish on the server.
+- Output quality depends on source wording. Short inputs may retain every word and may have no useful cards. Very long documents may lose context during reduction. Definitions can be contextual excerpts. Read the original before citing.
+- Image-only scans need separate OCR. Layout-heavy PDFs can yield unexpected reading order. Export font coverage depends on the local fonts available to ReportLab.
+- Saved notes are local to the account and SQLite file. Protect local files and backups. No sync or cloud account recovery is provided.
+- Library search and sorting currently operate on the entire account list in browser memory. Reloading clears unsaved drafts and study progress.
+- **How Nukta Works** is an educational walkthrough. Its charts summarize recorded extractive results. Rebuild the frontend after regenerating the evaluation to include changed scores.
 
 ## Troubleshooting
 

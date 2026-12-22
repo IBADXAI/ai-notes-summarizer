@@ -30,6 +30,7 @@ MIME = {
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "txt": "text/plain",
 }
+BRAND = "Nukta · AI Notes Summarizer"
 NOTICE = "AI summaries can miss details or introduce errors. Verify facts against your source notes."
 _pdf_lock = Lock()
 _cjk = re.compile(r"([\u3000-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]+)")
@@ -65,16 +66,17 @@ def _blocks(note: SummaryCreate) -> Iterator[tuple[str, str]]:
 def _txt(note: SummaryCreate) -> bytes:
     prefixes = {"heading": "\n", "subheading": "\n", "bullet": "- ", "notice": "\n"}
     lines = [prefixes.get(kind, "") + _clean(text) for kind, text in _blocks(note)]
-    return ("\n".join(lines) + "\n").encode("utf-8")
+    return (BRAND + "\n\n" + "\n".join(lines) + "\n").encode("utf-8")
 
 
 def _docx(note: SummaryCreate) -> bytes:
     document = Document()
     document.core_properties.title = _clean(note.title)
-    document.core_properties.author = "AI Notes Summarizer"
+    document.core_properties.author = BRAND
+    document.sections[0].footer.paragraphs[0].text = BRAND
     document.styles["Normal"].font.size = Pt(11)
     for style in ("Heading 1", "Heading 2"):
-        document.styles[style].font.color.rgb = RGBColor.from_string("5837C6")
+        document.styles[style].font.color.rgb = RGBColor.from_string("183153")
     for kind, value in _blocks(note):
         text = _clean(value)
         if kind == "title":
@@ -116,11 +118,13 @@ def _register_cjk() -> None:
 
 def _page(canvas, doc) -> None:
     canvas.saveState()
-    canvas.setStrokeColor(HexColor("#E1DEED"))
+    canvas.setStrokeColor(HexColor("#DCD9D0"))
     canvas.line(52, 51, A4[0] - 52, 51)
-    canvas.setFillColor(HexColor("#5D5871"))
+    canvas.setFillColor(HexColor("#C65336"))
+    canvas.circle(56, 35, 3.5, stroke=0, fill=1)
+    canvas.setFillColor(HexColor("#626B72"))
     canvas.setFont("Notes", 9)
-    canvas.drawString(52, 32, "AI Notes Summarizer")
+    canvas.drawString(66, 32, BRAND)
     canvas.drawRightString(A4[0] - 52, 32, f"Page {doc.page}")
     canvas.restoreState()
 
@@ -129,22 +133,22 @@ def _pdf(note: SummaryCreate) -> bytes:
     _register_fonts()
     buffer = BytesIO()
     doc = SimpleDocTemplate(
-        buffer, pagesize=A4, title=_clean(note.title), author="AI Notes Summarizer",
+        buffer, pagesize=A4, title=_clean(note.title), author=BRAND,
         leftMargin=46, rightMargin=46, topMargin=44, bottomMargin=64,
     )
     body = ParagraphStyle("body", fontName="Notes", fontSize=10.5, leading=16,
-                          spaceAfter=7, textColor=HexColor("#29263C"))
+                          spaceAfter=7, textColor=HexColor("#202B38"))
     styles = {
         "title": ParagraphStyle("title", parent=body, fontName="NotesBold", fontSize=22,
                                 leading=29, spaceAfter=12),
         "heading": ParagraphStyle("heading", parent=body, fontName="NotesBold", fontSize=14,
-                                  leading=20, textColor=HexColor("#5837C6"), spaceBefore=10,
+                                  leading=20, textColor=HexColor("#183153"), spaceBefore=10,
                                   keepWithNext=True),
         "subheading": ParagraphStyle("subheading", parent=body, fontName="NotesBold",
                                      spaceBefore=4, keepWithNext=True),
         "bullet": ParagraphStyle("bullet", parent=body, leftIndent=15, bulletFontName="Notes"),
         "notice": ParagraphStyle("notice", parent=body, fontSize=9, leading=14, spaceBefore=10,
-                                 textColor=HexColor("#5D5871")),
+                                 textColor=HexColor("#626B72")),
     }
     story = []
     for kind, value in _blocks(note):

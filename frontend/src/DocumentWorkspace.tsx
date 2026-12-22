@@ -1,10 +1,12 @@
-import { useRef, useState, type DragEvent } from 'react'
+import { useRef, useState, type DragEvent, type ReactNode } from 'react'
 import {
+  ArrowUpRight,
   ClipboardPaste,
-  CloudUpload,
+  Clock3,
   FileText,
   FolderOpen,
   LoaderCircle,
+  Maximize2,
   NotebookPen,
   ScanText,
   Upload,
@@ -13,18 +15,40 @@ import {
 import { useTextPreview, type TextPreview } from './useTextPreview'
 import SummaryWorkspace from './SummaryWorkspace'
 import type { History } from './useSavedNotes'
+import { readingTime } from './metrics'
 import CopyButton from './CopyButton'
+import Modal from './Modal'
+
+const sample = `Machine Learning Foundations
+
+Machine learning is a branch of artificial intelligence in which models learn patterns from data.
+A feature is a measurable property of an example, such as the floor area of a house.
+A label is the answer a model should predict, such as the sale price.
+Supervised learning uses examples with known labels to predict outcomes for new inputs.
+Regression is the task of predicting a numerical value.
+Classification is the task of assigning an input to a category.
+Unsupervised learning looks for patterns without using target labels.
+Clustering is a technique for grouping similar observations.
+
+Training and evaluation
+The training set is the collection of examples used to fit a model.
+A validation set helps us choose settings such as the depth of a decision tree.
+Overfitting occurs when a model learns details of training data that do not generalize to new examples.
+A deep tree can memorize unusual examples and make unreliable predictions on unseen data.
+Regularization can reduce overfitting by discouraging excessive model complexity.
+Keep the test set separate until the final evaluation to avoid an overly optimistic result.
+When evaluating house prices, compare the model against a simple baseline such as the median training price.
+Mean absolute error is the average absolute difference between a predicted value and its true value.
+Smaller errors indicate closer predictions on that test set, but the result depends on how well the sample represents future houses.`
 
 function FileDrop({ file, onSelect }: { file: File | null; onSelect: (files: FileList) => void }) {
   const picker = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
-
   function drop(event: DragEvent<HTMLButtonElement>) {
     event.preventDefault()
     setDragging(false)
     onSelect(event.dataTransfer.files)
   }
-
   return (
     <>
       <input
@@ -52,19 +76,26 @@ function FileDrop({ file, onSelect }: { file: File | null; onSelect: (files: Fil
         onDrop={drop}
         onClick={() => picker.current?.click()}
       >
-        <span className="upload-icon">{file ? <FileText /> : <CloudUpload />}</span>
-        <span className="mt-5 max-w-full truncate font-semibold tracking-tight" title={file?.name}>
-          {dragging ? 'Drop your file here' : (file?.name ?? 'Drag and drop a file here')}
+        <span className="folder" aria-hidden="true" data-loaded={!!file}>
+          <span key={file?.name} className="insert">
+            <FileText />
+          </span>
+          <i />
         </span>
-        <span className="mt-1.5 text-[0.825rem] text-muted">
+        <strong className="max-w-full truncate" title={file?.name}>
+          {dragging ? 'Drop your file here' : (file?.name ?? 'Drag and drop a file here')}
+        </strong>
+        <span className="file-info">
           {file
-            ? file.size < 1024 * 1024
-              ? Math.ceil(file.size / 1024) + ' KB'
-              : (file.size / 1024 / 1024).toFixed(1) + ' MB'
+            ? file.name.split('.').pop()?.toUpperCase() +
+              ' · ' +
+              (file.size < 1024 * 1024
+                ? Math.ceil(file.size / 1024) + ' KB'
+                : (file.size / 1024 / 1024).toFixed(1) + ' MB')
             : 'PDF, DOCX or TXT · Up to 10 MB'}
         </span>
-        <span className="primary-button mt-5 h-10 w-auto gap-2 rounded-[10px] text-sm">
-          <FolderOpen size={17} />
+        <span className="secondary-button">
+          <FolderOpen />
           {file ? 'Replace file' : 'Browse files'}
         </span>
       </button>
@@ -73,60 +104,81 @@ function FileDrop({ file, onSelect }: { file: File | null; onSelect: (files: Fil
 }
 
 function PreviewPanel({ preview, busy }: { preview?: TextPreview; busy: boolean }) {
+  const [expanded, setExpanded] = useState(false)
   const words = preview?.word_count ?? 0
   const characters = preview?.character_count ?? 0
   return (
-    <section className="workspace-card flex flex-col" aria-labelledby="preview-heading">
-      <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-line px-5 py-5 sm:px-6 sm:pt-6">
+    <section className="preview" aria-labelledby="preview-heading">
+      <div className="panel-title">
         <h2 id="preview-heading" className="workspace-heading">
           <ScanText aria-hidden="true" />
           Source Text Preview
         </h2>
-        {preview && <CopyButton text={preview.text} />}
+        {preview && (
+          <div className="flex">
+            <CopyButton text={preview.text} />
+            <button
+              className="icon-button"
+              aria-label="Expand source"
+              title="Expand source"
+              onClick={() => setExpanded(true)}
+            >
+              <Maximize2 />
+            </button>
+          </div>
+        )}
       </div>
       {preview ? (
         <div
           tabIndex={0}
           role="region"
           aria-label="Cleaned text"
-          className="preview-text"
+          className="preview-text ruled"
           dir="auto"
         >
           {preview.text}
         </div>
       ) : (
-        <div className="grid min-h-60 flex-1 place-content-center justify-items-center px-6 py-6 text-center">
+        <div className="empty-preview ruled">
           {busy ? (
-            <p className="flex items-center gap-2 text-sm text-muted" role="status">
-              <LoaderCircle size={18} className="animate-spin text-accent" /> Preparing preview…
+            <p className="flex items-center gap-2" role="status">
+              <LoaderCircle size={18} className="animate-spin" />
+              Preparing preview…
             </p>
           ) : (
             <>
-              <img
-                src="/notebook.png"
-                width="140"
-                height="93"
-                alt=""
-                className="mb-5 drop-shadow-lg"
-              />
-              <p className="font-semibold tracking-tight">No source text yet</p>
-              <p className="mt-1.5 max-w-64 text-sm leading-relaxed text-muted">
-                Upload a file or paste your notes to preview the cleaned text.
-              </p>
+              <img src="/paper.svg" alt="" width="108" height="82" />
+              <strong>No source text yet</strong>
+              <p>Upload a file or paste your notes to preview the cleaned text.</p>
             </>
           )}
         </div>
       )}
       <footer className="preview-counts" aria-live="polite" aria-atomic="true">
         <span>
-          <strong>{words.toLocaleString()}</strong> {words === 1 ? 'word' : 'words'}
+          {words.toLocaleString()} {words === 1 ? 'word' : 'words'}
         </span>
-        <span className="h-4 w-px bg-line" aria-hidden="true" />
         <span>
-          <strong>{characters.toLocaleString()}</strong>{' '}
-          {characters === 1 ? 'character' : 'characters'}
+          {characters.toLocaleString()} {characters === 1 ? 'character' : 'characters'}
         </span>
+        {preview && (
+          <span>
+            <Clock3 size={14} />
+            Est. {readingTime(words)} read
+          </span>
+        )}
       </footer>
+      {expanded && preview && (
+        <Modal title="Source text" close={() => setExpanded(false)}>
+          <div className="flex items-center justify-between text-sm text-muted">
+            {words.toLocaleString()} words · Est. {readingTime(words)} read
+            <CopyButton text={preview.text} />
+          </div>
+          <div dir="auto" className="ruled reader">
+            {preview.text}
+          </div>
+        </Modal>
+      )}
     </section>
   )
 }
@@ -134,19 +186,23 @@ function PreviewPanel({ preview, busy }: { preview?: TextPreview; busy: boolean 
 export default function DocumentWorkspace({
   onLogout,
   history,
+  name,
+  children,
 }: {
   onLogout: () => void
   history: History
+  name: string
+  children: ReactNode
 }) {
   const [pasting, setPasting] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const [selectionError, setSelectionError] = useState('')
   const [draft, setDraft] = useState('')
+  const [example, setExample] = useState<string>()
   const uploaded = useTextPreview(file, onLogout)
-  const pasted = useTextPreview(draft.trim() ? draft : null, onLogout)
+  const pasted = useTextPreview((example ?? draft).trim() ? (example ?? draft) : null, onLogout)
   const { preview, busy, error } = pasting ? pasted : uploaded
   const message = pasting ? error : selectionError || error
-
   function selectFile(files: FileList) {
     const next = files[0]
     if (files.length !== 1 || !/\.(pdf|docx|txt)$/i.test(next.name)) {
@@ -161,39 +217,61 @@ export default function DocumentWorkspace({
     setSelectionError('')
     setFile(next)
   }
-
+  function clear() {
+    if (pasting) {
+      if (example !== undefined) setExample(undefined)
+      else setDraft('')
+    } else {
+      setFile(null)
+      setSelectionError('')
+    }
+  }
   return (
     <>
-      <div className="mt-7 grid gap-5 lg:grid-cols-[5fr_6fr] lg:gap-6">
-        <section className="workspace-card p-5 sm:p-6" aria-labelledby="source-heading">
-          <div className="flex items-center justify-between gap-2">
+      <div className="heading-row">
+        <h1 className="page-title">
+          Welcome, {name}
+          <span>.</span>
+        </h1>
+        <button
+          className="secondary-button sample"
+          onClick={() => {
+            setExample(example !== undefined && pasting ? undefined : (example ?? sample))
+            setPasting(true)
+          }}
+        >
+          <NotebookPen />
+          {example !== undefined && pasting
+            ? draft
+              ? 'Restore my notes'
+              : 'Leave sample'
+            : 'Try Sample Notes'}
+          <ArrowUpRight />
+        </button>
+      </div>
+      {children}
+      <div className="folio panel">
+        <section className="source-input" aria-labelledby="source-heading">
+          <div className="panel-title">
             <h2 id="source-heading" className="workspace-heading">
               <NotebookPen aria-hidden="true" />
               Add your notes
             </h2>
-            {(pasting ? draft : file || selectionError) && (
-              <button
-                type="button"
-                className="workspace-action"
-                onClick={() => {
-                  if (pasting) setDraft('')
-                  else {
-                    setFile(null)
-                    setSelectionError('')
-                  }
-                }}
-              >
+            {(pasting ? example !== undefined || draft : file || selectionError) && (
+              <button className="workspace-action" onClick={clear}>
                 <X />
                 Clear
               </button>
             )}
           </div>
           <div className="source-toggle" role="group" aria-label="Input method">
-            <button type="button" aria-pressed={!pasting} onClick={() => setPasting(false)}>
-              <Upload /> Upload file
+            <button aria-pressed={!pasting} onClick={() => setPasting(false)}>
+              <Upload />
+              Upload file
             </button>
-            <button type="button" aria-pressed={pasting} onClick={() => setPasting(true)}>
-              <ClipboardPaste /> Paste text
+            <button aria-pressed={pasting} onClick={() => setPasting(true)}>
+              <ClipboardPaste />
+              Paste text
             </button>
           </div>
           {pasting ? (
@@ -202,8 +280,10 @@ export default function DocumentWorkspace({
               aria-label="Paste your notes"
               dir="auto"
               placeholder="Type or paste your notes here. The preview updates automatically."
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
+              value={example ?? draft}
+              onChange={(event) =>
+                (example !== undefined ? setExample : setDraft)(event.target.value)
+              }
             />
           ) : (
             <FileDrop file={file} onSelect={selectFile} />

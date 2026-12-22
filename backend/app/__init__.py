@@ -1,1 +1,1 @@
-"""AI Notes Summarizer API."""
+"""Nukta AI Notes Summarizer API."""

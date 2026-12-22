@@ -63,6 +63,15 @@ export function useSavedNotes(onLogout: () => void) {
     return saved
   }
 
+  async function rename(id: number, title: string) {
+    const updated = await api<SavedNote>('/summaries/' + id, {
+      method: 'PATCH',
+      body: JSON.stringify({ title }),
+    })
+    setNotes((rows) => [updated, ...(rows ?? []).filter((row) => row.id !== id)])
+    return updated
+  }
+
   async function remove(id: number) {
     await api<void>('/summaries/' + id, { method: 'DELETE' })
     setNotes((rows) => rows?.filter((row) => row.id !== id))
@@ -73,6 +82,7 @@ export function useSavedNotes(onLogout: () => void) {
     loadError,
     handleError,
     save,
+    rename,
     remove,
     refresh: () => setRevision((value) => value + 1),
   }

@@ -1,25 +1,110 @@
-import { useEffect, useState } from 'react'
-import { History, LogOut, NotebookPen } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import {
+  BookMarked,
+  CalendarDays,
+  ChartNoAxesCombined,
+  Clock3,
+  FileText,
+  LibraryBig,
+  LogOut,
+  NotebookPen,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelsTopLeft,
+  Route,
+  TextAlignStart,
+} from 'lucide-react'
 import { api, errorMessage, type User } from './api'
 import { Brand, ThemeToggle } from './Brand'
 import DocumentWorkspace from './DocumentWorkspace'
-import SavedHistory from './SavedHistory'
-import { useSavedNotes } from './useSavedNotes'
+import SavedHistory, { HistoryDialog, type Selection } from './SavedHistory'
+import { useSavedNotes, type History } from './useSavedNotes'
+import { percent, readingTime, studyStats } from './metrics'
+import './workspace.css'
+import './reading.css'
 
+const mobileMenu = matchMedia('(max-width: 760px)')
+function watchMenu(notify: () => void) {
+  mobileMenu.addEventListener('change', notify)
+  return () => mobileMenu.removeEventListener('change', notify)
+}
+
+const Engine = lazy(() => import('./Engine'))
 const tabs = [
-  { id: 'workspace', label: 'Workspace', icon: NotebookPen },
-  { id: 'history', label: 'Saved Notes History', icon: History },
+  { id: 'workspace', label: 'Workspace', icon: PanelsTopLeft },
+  { id: 'history', label: 'My Library', icon: LibraryBig },
+  { id: 'engine', label: 'How Nukta Works', icon: Route },
 ] as const
+
+function Statistics({ history }: { history: History }) {
+  const stats = useMemo(() => history.notes && studyStats(history.notes), [history.notes])
+  if (history.loadError)
+    return (
+      <p className="error" role="alert">
+        {history.loadError}{' '}
+        <button className="text-link" onClick={history.refresh}>
+          Retry
+        </button>
+      </p>
+    )
+  const metrics = [
+    { label: 'Saved summaries', value: stats?.count, icon: BookMarked },
+    {
+      label: 'Source words',
+      value: stats && (stats.recorded || !stats.count) ? stats.words.toLocaleString() : null,
+      icon: TextAlignStart,
+    },
+    {
+      label: 'Avg. reduction',
+      value: stats?.retained != null ? percent(1 - stats.retained) : null,
+      icon: ChartNoAxesCombined,
+    },
+    {
+      label: 'Est. time saved',
+      value: stats && (stats.recorded || !stats.count) ? readingTime(stats.saved) : null,
+      icon: Clock3,
+    },
+  ]
+  return (
+    <dl className="statistics" aria-label="Statistics from saved summaries with available data">
+      {metrics.map(({ label, value, icon: Icon }) => (
+        <div
+          key={label}
+          title={
+            label === 'Avg. reduction'
+              ? stats?.retained != null
+                ? 'Average compression ratio · ' +
+                  percent(stats.retained) +
+                  ' of source words retained'
+                : 'Save a generated summary to see the average reduction'
+              : 'Based on saved notes with available data. Reading estimates use 200 words per minute.'
+          }
+        >
+          <dt>
+            <Icon size={18} />
+            {label}
+          </dt>
+          <dd>{value ?? '—'}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 
 export default function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const history = useSavedNotes(onLogout)
-  const [active, setActive] = useState<(typeof tabs)[number]['id']>('workspace')
+  const [active, setActive] = useState(0)
+  const [collapsed, setCollapsed] = useState(localStorage.getItem('sidebar') === 'compact')
+  const [selection, setSelection] = useState<Selection>()
   const [error, setError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
-
+  const name = user.name || user.email
+  const horizontal = useSyncExternalStore(watchMenu, () => mobileMenu.matches)
+  const date = new Date()
   useEffect(() => {
-    document.title = 'Dashboard | AI Notes Summarizer'
-  }, [])
+    document.title = tabs[active].label + ' | Nukta · AI Notes Summarizer'
+    window.scrollTo(0, 0)
+  }, [active])
 
   async function logout() {
     setLoggingOut(true)
@@ -31,92 +116,147 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
       setLoggingOut(false)
     }
   }
-
   return (
-    <div className="min-h-dvh bg-canvas">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:px-8">
-          <Brand />
-          <div className="flex items-center gap-3 sm:gap-5">
-            <ThemeToggle />
-            <div className="hidden max-w-56 truncate border-l border-line pl-5 text-sm md:block">
-              <p className="truncate font-semibold">{user.name || user.email}</p>
-              {user.name && <p className="truncate text-xs text-muted">{user.email}</p>}
-            </div>
-            <button
-              className="icon-button gap-2 sm:w-auto sm:rounded-xl sm:px-4"
-              aria-label="Log out"
-              onClick={logout}
-              disabled={loggingOut}
-            >
-              <LogOut size={17} />
-              <span className="hidden text-sm font-semibold sm:inline">Log out</span>
-            </button>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
-        <h1 className="page-title">Dashboard</h1>
-        <p className="mt-2 wrap-anywhere text-muted">Welcome, {user.name || user.email}</p>
-        <div
+    <div className="dashboard" data-compact={collapsed}>
+      <aside className="side">
+        <Brand />
+        <button
+          className="icon-button collapse-nav"
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          onClick={() => {
+            localStorage.setItem('sidebar', collapsed ? 'full' : 'compact')
+            setCollapsed(!collapsed)
+          }}
+        >
+          {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+        </button>
+        <nav
           role="tablist"
           aria-label="Dashboard"
-          className="mt-6 flex gap-4 border-b border-line sm:gap-7"
+          aria-orientation={horizontal ? 'horizontal' : 'vertical'}
         >
-          {tabs.map(({ id, label, icon: Icon }) => (
+          {tabs.map(({ id, label, icon: Icon }, i) => (
             <button
               key={id}
-              id={id + '-tab'}
-              type="button"
               role="tab"
-              aria-selected={active === id}
+              id={id + '-tab'}
               aria-controls={id + '-panel'}
-              tabIndex={active === id ? 0 : -1}
-              onClick={() => setActive(id)}
-              onKeyDown={(event) => {
-                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-                event.preventDefault()
-                const other = id === 'workspace' ? 'history' : 'workspace'
-                const next =
-                  event.key === 'Home' ? 'workspace' : event.key === 'End' ? 'history' : other
-                setActive(next)
-                document.getElementById(next + '-tab')?.focus()
+              aria-label={i === 1 ? 'My Library · Saved Notes History' : label}
+              aria-selected={active === i}
+              tabIndex={active === i ? 0 : -1}
+              title={label}
+              onClick={() => setActive(i)}
+              onKeyDown={(e) => {
+                const next: Record<string, number> = {
+                  Home: 0,
+                  End: tabs.length - 1,
+                  ArrowUp: i - 1,
+                  ArrowLeft: i - 1,
+                  ArrowDown: i + 1,
+                  ArrowRight: i + 1,
+                }
+                if (!Object.hasOwn(next, e.key)) return
+                e.preventDefault()
+                const index = (next[e.key] + tabs.length) % tabs.length
+                setActive(index)
+                document.getElementById(tabs[index].id + '-tab')?.focus()
               }}
-              className="flex items-center gap-2 border-b-2 border-transparent py-3 text-sm font-semibold text-muted hover:text-ink aria-selected:border-accent aria-selected:text-accent"
             >
-              <Icon size={17} aria-hidden="true" className="hidden sm:block" />
-              {label}
-              {id === 'history' && history.notes && (
-                <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent">
-                  {history.notes.length}
-                </span>
-              )}
+              <Icon size={19} />
+              <span>{label}</span>
             </button>
           ))}
+        </nav>
+        <div className="recent">
+          <h2 className="eyebrow">Recent summaries</h2>
+          {history.notes?.slice(0, 4).map((note) => (
+            <button
+              key={note.id}
+              onClick={() => setSelection({ action: 'open', note })}
+              title={note.title}
+            >
+              <FileText size={16} />
+              <span className="truncate">{note.title}</span>
+            </button>
+          ))}
+          {history.notes?.length === 0 && <p>Save a summary to return to it here.</p>}
+        </div>
+        <div className="side-art">
+          <img src="/books.svg" alt="" />
+        </div>
+        <div className="profile">
+          <span className="initial" title={name + ' · ' + user.email} aria-hidden="true">
+            {Array.from(name)[0].toUpperCase()}
+          </span>
+          <div className="identity" title={user.email}>
+            <strong>{name}</strong>
+            {user.name && <span>{user.email}</span>}
+          </div>
+          <button
+            className="icon-button"
+            title="Log out"
+            aria-label="Log out"
+            disabled={loggingOut}
+            onClick={logout}
+          >
+            <LogOut />
+          </button>
+        </div>
+      </aside>
+      <main className="work-area">
+        <div className="top-line">
+          <div className="eyebrow">
+            <CalendarDays size={15} />
+            <time dateTime={date.toLocaleDateString('sv-SE')}>
+              {date.toLocaleDateString('en-GB', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
+            </time>
+          </div>
+          <ThemeToggle />
         </div>
         {error && (
-          <p className="error mt-5" role="alert">
+          <p role="alert" className="error">
             {error}
           </p>
         )}
-        {/* Keep the draft and search query mounted while switching tabs. */}
         <div
-          id="workspace-panel"
           role="tabpanel"
           aria-labelledby="workspace-tab"
-          hidden={active !== 'workspace'}
+          id="workspace-panel"
+          hidden={active !== 0}
         >
-          <DocumentWorkspace onLogout={onLogout} history={history} />
+          <DocumentWorkspace history={history} onLogout={onLogout} name={name}>
+            <Statistics history={history} />
+          </DocumentWorkspace>
+          {Boolean(history.notes?.length) && (
+            <button className="workspace-action mobile-recent" onClick={() => setActive(1)}>
+              <NotebookPen />
+              Recent summaries · My Library
+            </button>
+          )}
         </div>
-        <div
-          id="history-panel"
-          role="tabpanel"
-          aria-labelledby="history-tab"
-          hidden={active !== 'history'}
-        >
-          <SavedHistory history={history} />
+        <div role="tabpanel" aria-labelledby="history-tab" id="history-panel" hidden={active !== 1}>
+          <SavedHistory history={history} select={setSelection} />
+        </div>
+        <div role="tabpanel" aria-labelledby="engine-tab" id="engine-panel" hidden={active !== 2}>
+          {active === 2 && (
+            <Suspense fallback={<p role="status">Loading the pipeline…</p>}>
+              <Engine />
+            </Suspense>
+          )}
         </div>
       </main>
+      {selection && (
+        <HistoryDialog
+          selection={selection}
+          history={history}
+          close={() => setSelection(undefined)}
+        />
+      )}
     </div>
   )
 }

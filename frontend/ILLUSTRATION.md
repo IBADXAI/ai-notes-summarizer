@@ -1,9 +1,12 @@
-# Notebook illustration
+# Nukta artwork
 
-The [transparent notebook illustration](public/notebook.png) in the login and signup pages was generated with the built-in imagegen tool. The app serves this asset locally. Running the app requires no image generation service.
+The login desk uses original DOM, SVG and CSS geometry. It has no model files, canvas animation loop, remote assets or WebGL dependency.
 
-## Final prompt
+- `src/Brand.tsx` defines an open, folded page and a dot. The mark inherits its ink color. The dashboard gives the dot a terracotta fill, and the cover uses a single foil color. `public/mark.svg` follows the operating system theme.
+- `src/StudyScene.tsx` draws fine contour paths across the cover and lays out a pencil, tabs, paper block, ribbon and taped checklist. The handwritten biology lesson is an authored interaction example. The separate Machine Learning sample in the workspace uses the real API.
+- `src/scene.css` sets a perspective camera over a graph-paper background. The cloth cover, lining and two-sided page pivot around the spine on independent timelines. The pages turn after the cover clears the desk. Pointer position updates two CSS properties without React renders. Touch, Enter and Space toggle the same button.
+- `public/grain.svg` supplies a small repeatable noise texture. `public/books.svg` and `public/paper.svg` are original line drawings for the sidebar and the source preview.
+- `src/workspace.css` hinges the folder pocket toward the viewer and slides the insert into place. `src/flashcards.css` rotates the active card over two offset sheets. Hidden faces are excluded from the accessibility tree.
+- Reduced motion removes the transitions, including delays. Browsers without preserved 3D transforms use a flat cover and page swap. The desk is decorative to authentication and can be skipped.
 
-Use case: stylized-concept
-Asset type: Transparent hero illustration for an AI notes app, isolated on genuine alpha, wide 3:2 image.
-Create a beautiful tactile 3D illustration of a small floating white spiral-bound paper notepad, a glossy violet pen floating diagonally just off its right edge, and a large four-pointed puffy golden yellow magic sparkle hovering over the lower left corner of the pad. The notebook is the main focus, with a rich periwinkle-purple soft cover visible beneath a thick stack of warm white paper, rounded corners, six chunky lavender metal loops across the top edge, and two tiny protruding side index tabs in yellow and lilac. The front face of the notepad is clearly visible, slightly tilted counter-clockwise, in a playful floating 3/4 perspective. On the white page only: a bold short purple rounded heading bar and about five shorter pale lavender bars with rounded ends, like simplified lines of writing, with a yellow highlight behind one line. No letters. Include two smaller glossy lilac four-point sparkles suspended above and to the right and a few tiny glossy floating lavender beads around the notebook. Airy, clean, elegant, soft beveled edges, believable material textures, beautifully shaded premium 3D product render, gentle studio light from upper left, soft contact shadows within the objects. Medium saturated violet, lavender, cool white and warm yellow. Strong, intentional silhouette. Center the entire group, let it fill the frame, all objects fully visible and uncropped. No typography, no labels, no background, no ground plane, no drop shadow on background, no extra objects, no faces, no watermark.
+After installing the dependencies, run `npm.cmd run test:e2e` inside the frontend directory. The scene and study specs capture the artwork at multiple viewport sizes in `test-results`.

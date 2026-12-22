@@ -1,11 +1,21 @@
 import { Moon, Sun } from 'lucide-react'
 import { useState } from 'react'
 
+export function Mark() {
+  return (
+    <svg viewBox="0 0 48 48" className="mark" fill="currentColor" aria-hidden="true">
+      <path d="M2 13l20 9v22L2 35zm44 0L26 23v21l20-9zM9 6l12 6v6L9 12z" />
+      <circle cx="32" cy="10" r="6.5" />
+    </svg>
+  )
+}
+
 export function Brand() {
   return (
-    <div className="flex items-center gap-2.5 font-display text-[clamp(1rem,1.6vw,1.375rem)] font-extrabold tracking-[-0.032em]">
-      <img src="/mark.svg" className="size-9 rounded-xl shadow-brand sm:size-10" alt="" />
-      AI Notes Summarizer
+    <div className="brand" role="img" aria-label="Nukta AI Notes Summarizer">
+      <Mark />
+      <strong>Nukta</strong>
+      <span>AI Notes Summarizer</span>
     </div>
   )
 }
@@ -21,8 +31,14 @@ export function ThemeToggle() {
   }
 
   return (
-    <button type="button" className="icon-button" onClick={toggle} aria-label={label} title={label}>
-      {dark ? <Sun size={19} /> : <Moon size={19} />}
+    <button
+      type="button"
+      className="icon-button theme"
+      onClick={toggle}
+      aria-label={label}
+      title={label}
+    >
+      {dark ? <Sun /> : <Moon />}
     </button>
   )
 }
