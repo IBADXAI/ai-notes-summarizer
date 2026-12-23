@@ -8,8 +8,8 @@ export function summaryWords(note: Note) {
   return prose.match(/\S+/g)?.length ?? 0
 }
 
-export function readingTime(words: number) {
-  const seconds = Math.round((words * 60) / 200)
+export function readingTime(words: number, speed = 200) {
+  const seconds = Math.round((words * 60) / speed)
   if (words > 0 && seconds === 0) return '<1s'
   if (seconds < 60) return seconds + 's'
   const minutes = Math.floor(seconds / 60)

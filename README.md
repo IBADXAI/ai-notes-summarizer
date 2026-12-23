@@ -87,7 +87,7 @@ The cleaner normalizes Unicode to NFC, collapses horizontal whitespace, removes 
 
 1. Check the **AI Limitations & Factuality Notice** on each generated or reopened summary. Verify names, numbers, and claims against the original material before using a summary for study or citation.
 2. Edit the **Summary title**. It starts with the uploaded filename or a short excerpt from pasted text. Select **Save Summary** to add it to **My Library**.
-3. Select the **My Library** tab. Search by title, filename, snippet, summary, key term, or takeaway. **Open** displays the saved result without rerunning the model. Expand the source details to review the excerpt. The trash button asks for confirmation before permanent deletion. Return to **Workspace** to continue your draft. You can also use the arrow keys when a tab has focus.
+3. Select the **My Library** tab. Search by title, filename, snippet, summary, key term, or takeaway. **Open** displays the saved result without rerunning the model. Expand the source details to review the excerpt. The trash button asks for confirmation before permanent deletion. Return to **Home** to continue your draft. You can also use the arrow keys when a tab has focus.
 4. Use **PDF**, **DOCX**, or **TXT** on either an unsaved result or a reopened note. Downloads contain the title, summary, terms and definitions, takeaways, and a verification reminder. They omit the source snippet and account information.
 
 The local SQLite database stores the first 500 characters of cleaned text alongside the summary, source metadata, generation settings, and timestamps. The original file stays on your device. For a short source the snippet can contain all of its text. Export uses ReportLab, python-docx, and UTF-8 text encoding in memory. No conversion service or API key is involved.
@@ -96,7 +96,9 @@ The local SQLite database stores the first 500 characters of cleaned text alongs
 
 The result compares cleaned input words with selected sentence words, excluding bullet markers and layout headings. Compression is the retained fraction, rounded by the API to four decimal places and capped at 1. Percentage reduction equals 100 times one minus the fraction. The dashboard reports the mean reduction over saved summaries with a recorded ratio. Each summary contributes equally. Word totals and saved time use rows with source counts. A dash marks unavailable measurements.
 
-Reading times assume 200 words per minute. They are estimates rounded independently to seconds. Saved time uses the nonnegative difference in word counts before rounding. No reading behavior is tracked. **Compare with source** has the full cleaned input while generating or reviewing the current draft. A reopened note only has the saved excerpt. Terms, supporting passages and points come from the same summary response. Studying uses no inference.
+In **Settings**, choose 100–400 words per minute (default 200), opt out of keeping a separate source excerpt with new summaries and reduce motion. Reading and excerpt preferences are per account in this browser. Reduced motion applies to this browser including sign-in. Clearing site data resets them. Summaries and definitions may still contain verbatim text.
+
+Reading times use the chosen speed. They are estimates rounded independently to seconds. Saved time uses the nonnegative difference in word counts before rounding. No reading behavior is tracked. **Compare with source** has the full cleaned input while generating or reviewing the current draft. A reopened note only has the saved excerpt. Terms, supporting passages and points come from the same summary response. Studying uses no inference.
 
 ## Local summarization and zero-extra-cost policy
 

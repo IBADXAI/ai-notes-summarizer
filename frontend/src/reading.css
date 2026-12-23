@@ -1,3 +1,45 @@
+.preferences {
+  max-width: 860px;
+}
+.preferences .panel {
+  padding: var(--pad);
+}
+.preferences p,
+.preferences [role='status'],
+.save-privacy {
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+.preferences > p {
+  max-width: 66ch;
+  margin-top: 18px;
+}
+.preference-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  padding: 26px 0;
+  align-items: start;
+}
+.preference-row:first-child { padding-top: 0; }
+.preference-row:last-child { padding-bottom: 0; }
+.preference-row + .preference-row { border-top: 1px solid var(--color-line); }
+.preference-row svg { color: var(--color-accent); }
+.preference-row label { font-weight: 600; font-size: 1rem; }
+.preference-row input { width: 22px; height: 22px; }
+.preference-row select {
+  border: 1px solid var(--color-check);
+  padding: 8px;
+  border-radius: 4px;
+  background: var(--color-surface);
+  font-size: 0.9rem;
+}
+@media (max-width: 600px) {
+  .preference-row { gap: 12px; }
+  .preference-row select { grid-column: 2 / -1; }
+}
 .result {
   scroll-margin-top: 20px;
   animation: enter 0.35s var(--ease);

@@ -11,6 +11,7 @@
       const preference = localStorage.getItem('theme');
       const dark = preference ? preference === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
       document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.classList.toggle('quiet', localStorage.getItem('motion') === 'reduce');
     </script>
   </head>
   <body>

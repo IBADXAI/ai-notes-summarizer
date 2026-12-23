@@ -16,6 +16,7 @@ import { useTextPreview, type TextPreview } from './useTextPreview'
 import SummaryWorkspace from './SummaryWorkspace'
 import type { History } from './useSavedNotes'
 import { readingTime } from './metrics'
+import { useReadingSpeed } from './Settings'
 import CopyButton from './CopyButton'
 import Modal from './Modal'
 
@@ -104,6 +105,7 @@ function FileDrop({ file, onSelect }: { file: File | null; onSelect: (files: Fil
 }
 
 function PreviewPanel({ preview, busy }: { preview?: TextPreview; busy: boolean }) {
+  const speed = useReadingSpeed()
   const [expanded, setExpanded] = useState(false)
   const words = preview?.word_count ?? 0
   const characters = preview?.character_count ?? 0
@@ -164,14 +166,14 @@ function PreviewPanel({ preview, busy }: { preview?: TextPreview; busy: boolean 
         {preview && (
           <span>
             <Clock3 size={14} />
-            Est. {readingTime(words)} read
+            Est. {readingTime(words, speed)} read
           </span>
         )}
       </footer>
       {expanded && preview && (
         <Modal title="Source text" close={() => setExpanded(false)}>
           <div className="flex items-center justify-between text-sm text-muted">
-            {words.toLocaleString()} words · Est. {readingTime(words)} read
+            {words.toLocaleString()} words · Est. {readingTime(words, speed)} read
             <CopyButton text={preview.text} />
           </div>
           <div dir="auto" className="ruled reader">

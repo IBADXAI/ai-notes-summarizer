@@ -54,6 +54,7 @@ export default function StudyScene() {
     const desk = event.currentTarget
     if (
       open ||
+      document.documentElement.classList.contains('quiet') ||
       event.pointerType !== 'mouse' ||
       matchMedia('(prefers-reduced-motion: reduce)').matches
     )

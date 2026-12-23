@@ -769,10 +769,15 @@
   .side nav {
     grid-column: 1/-1;
     display: flex;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
     justify-content: space-between;
     margin: 12px 0 -1px;
   }
   .side nav button {
+    flex-shrink: 0;
+    outline-offset: -3px;
     font-size: clamp(0.735rem, 2.75vw, 0.87rem);
     padding: 0 1px;
     justify-content: center;
@@ -860,6 +865,12 @@
   }
 }
 @media (max-width: 480px) {
+  .side nav button {
+    flex-direction: column;
+    height: 58px;
+    font-size: 0.72rem;
+    gap: 4px;
+  }
   .side nav button svg {
     display: none;
   }

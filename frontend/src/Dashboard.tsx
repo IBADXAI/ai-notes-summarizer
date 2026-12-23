@@ -10,7 +10,8 @@ import {
   NotebookPen,
   PanelLeftClose,
   PanelLeftOpen,
-  PanelsTopLeft,
+  House,
+  Settings2,
   Route,
   TextAlignStart,
 } from 'lucide-react'
@@ -20,6 +21,7 @@ import DocumentWorkspace from './DocumentWorkspace'
 import SavedHistory, { HistoryDialog, type Selection } from './SavedHistory'
 import { useSavedNotes, type History } from './useSavedNotes'
 import { percent, readingTime, studyStats } from './metrics'
+import Settings, { Preferences, usePreferences, useReadingSpeed } from './Settings'
 import './workspace.css'
 import './reading.css'
 
@@ -31,12 +33,14 @@ function watchMenu(notify: () => void) {
 
 const Engine = lazy(() => import('./Engine'))
 const tabs = [
-  { id: 'workspace', label: 'Workspace', icon: PanelsTopLeft },
+  { id: 'workspace', label: 'Home', icon: House },
   { id: 'history', label: 'My Library', icon: LibraryBig },
   { id: 'engine', label: 'How Nukta Works', icon: Route },
+  { id: 'settings', label: 'Settings', icon: Settings2 },
 ] as const
 
 function Statistics({ history }: { history: History }) {
+  const speed = useReadingSpeed()
   const stats = useMemo(() => history.notes && studyStats(history.notes), [history.notes])
   if (history.loadError)
     return (
@@ -61,7 +65,7 @@ function Statistics({ history }: { history: History }) {
     },
     {
       label: 'Est. time saved',
-      value: stats && (stats.recorded || !stats.count) ? readingTime(stats.saved) : null,
+      value: stats && (stats.recorded || !stats.count) ? readingTime(stats.saved, speed) : null,
       icon: Clock3,
     },
   ]
@@ -77,7 +81,7 @@ function Statistics({ history }: { history: History }) {
                   percent(stats.retained) +
                   ' of source words retained'
                 : 'Save a generated summary to see the average reduction'
-              : 'Based on saved notes with available data. Reading estimates use 200 words per minute.'
+              : `Based on saved notes with available data. Reading estimates use ${speed} words per minute.`
           }
         >
           <dt>
@@ -93,7 +97,8 @@ function Statistics({ history }: { history: History }) {
 
 export default function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const history = useSavedNotes(onLogout)
-  const [active, setActive] = useState(0)
+  const preferences = usePreferences(user.id)
+  const [active, setActive] = useState<(typeof tabs)[number]['id']>('workspace')
   const [collapsed, setCollapsed] = useState(localStorage.getItem('sidebar') === 'compact')
   const [selection, setSelection] = useState<Selection>()
   const [error, setError] = useState('')
@@ -102,8 +107,9 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
   const horizontal = useSyncExternalStore(watchMenu, () => mobileMenu.matches)
   const date = new Date()
   useEffect(() => {
-    document.title = tabs[active].label + ' | Nukta · AI Notes Summarizer'
+    document.title = tabs.find((tab) => tab.id === active)!.label + ' | Nukta · AI Notes Summarizer'
     window.scrollTo(0, 0)
+    document.getElementById(active + '-tab')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [active])
 
   async function logout() {
@@ -117,6 +123,7 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
     }
   }
   return (
+    <Preferences value={preferences}>
     <div className="dashboard" data-compact={collapsed}>
       <aside className="side">
         <Brand />
@@ -141,11 +148,11 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
               role="tab"
               id={id + '-tab'}
               aria-controls={id + '-panel'}
-              aria-label={i === 1 ? 'My Library · Saved Notes History' : label}
-              aria-selected={active === i}
-              tabIndex={active === i ? 0 : -1}
+              aria-label={id === 'history' ? 'My Library · Saved Notes History' : label}
+              aria-selected={active === id}
+              tabIndex={active === id ? 0 : -1}
               title={label}
-              onClick={() => setActive(i)}
+              onClick={() => setActive(id)}
               onKeyDown={(e) => {
                 const next: Record<string, number> = {
                   Home: 0,
@@ -158,7 +165,7 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
                 if (!Object.hasOwn(next, e.key)) return
                 e.preventDefault()
                 const index = (next[e.key] + tabs.length) % tabs.length
-                setActive(index)
+                setActive(tabs[index].id)
                 document.getElementById(tabs[index].id + '-tab')?.focus()
               }}
             >
@@ -227,23 +234,26 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
           role="tabpanel"
           aria-labelledby="workspace-tab"
           id="workspace-panel"
-          hidden={active !== 0}
+          hidden={active !== 'workspace'}
         >
           <DocumentWorkspace history={history} onLogout={onLogout} name={name}>
             <Statistics history={history} />
           </DocumentWorkspace>
           {Boolean(history.notes?.length) && (
-            <button className="workspace-action mobile-recent" onClick={() => setActive(1)}>
+            <button className="workspace-action mobile-recent" onClick={() => setActive('history')}>
               <NotebookPen />
               Recent summaries · My Library
             </button>
           )}
         </div>
-        <div role="tabpanel" aria-labelledby="history-tab" id="history-panel" hidden={active !== 1}>
+        <div role="tabpanel" aria-labelledby="history-tab" id="history-panel" hidden={active !== 'history'}>
           <SavedHistory history={history} select={setSelection} />
         </div>
-        <div role="tabpanel" aria-labelledby="engine-tab" id="engine-panel" hidden={active !== 2}>
-          {active === 2 && (
+        <div role="tabpanel" aria-labelledby="settings-tab" id="settings-panel" hidden={active !== 'settings'}>
+          {active === 'settings' && <Settings />}
+        </div>
+        <div role="tabpanel" aria-labelledby="engine-tab" id="engine-panel" hidden={active !== 'engine'}>
+          {active === 'engine' && (
             <Suspense fallback={<p role="status">Loading the pipeline…</p>}>
               <Engine />
             </Suspense>
@@ -258,5 +268,6 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
         />
       )}
     </div>
+    </Preferences>
   )
 }

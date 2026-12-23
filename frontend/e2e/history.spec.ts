@@ -40,7 +40,7 @@ test('exports a draft, saves, finds, reopens, downloads and deletes a note local
   const title = page.getByLabel('Summary title')
   await expect(title).toHaveValue('Geography')
   await title.fill('Glaciers and landforms')
-  const workspace = page.getByRole('tab', { name: 'Workspace' })
+  const workspace = page.getByRole('tab', { name: 'Home' })
   const history = page.getByRole('tab', { name: /Saved Notes History/ })
   await workspace.press('ArrowRight')
   await expect(history).toHaveAttribute('aria-selected', 'true')

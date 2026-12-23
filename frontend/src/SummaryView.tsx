@@ -17,6 +17,7 @@ import { request } from './api'
 import CopyButton from './CopyButton'
 import Modal from './Modal'
 import { percent, readingTime, summaryWords } from './metrics'
+import { useExcerpt, useReadingSpeed } from './Settings'
 import type { History, Note, SavedNote } from './useSavedNotes'
 
 export const Flashcards = lazy(() => import('./Flashcards'))
@@ -85,6 +86,7 @@ export function Exports({ note, id, history }: { note: Note; id?: number; histor
 }
 
 function Analytics({ note }: { note: Note }) {
+  const speed = useReadingSpeed()
   const source = note.source_word_count
   const output = summaryWords(note)
   const rate = note.compression_ratio
@@ -124,7 +126,7 @@ function Analytics({ note }: { note: Note }) {
               <div key={label}>
                 <span>{label}</span>
                 <strong>
-                  {value.toLocaleString()} words · {readingTime(value)}
+                  {value.toLocaleString()} words · {readingTime(value, speed)}
                 </strong>
                 <i
                   aria-hidden="true"
@@ -135,7 +137,7 @@ function Analytics({ note }: { note: Note }) {
         )}
         {source != null && (
           <p>
-            Est. <b>{readingTime(Math.max(0, source - output))}</b> saved at 200 words/min
+            Est. <b>{readingTime(Math.max(0, source - output), speed)}</b> saved at {speed} words/min
           </p>
         )}
       </div>
@@ -196,6 +198,7 @@ export default function SummaryView({
 }) {
   const panel = useRef<HTMLElement>(null)
   const reopened = 'id' in note
+  const includeExcerpt = useExcerpt()
   const [title, setTitle] = useState(note.title)
   const [savedId, setSavedId] = useState<number>()
   const [pending, setPending] = useState(false)
@@ -224,7 +227,11 @@ export default function SummaryView({
     try {
       const row = id
         ? await history.rename(id, title.trim())
-        : await history.save({ ...note, title: title.trim() })
+        : await history.save({
+            ...note,
+            title: title.trim(),
+            source_snippet: includeExcerpt ? note.source_snippet : '',
+          })
       setSavedId(row.id)
       setTitle(row.title)
       setEditing(false)
@@ -318,6 +325,13 @@ export default function SummaryView({
             </>
           )}
         </form>
+        {!saved && (
+          <p className="save-privacy">
+            {includeExcerpt
+              ? 'Saving includes up to 500 source characters. Change this in Settings.'
+              : 'Saving without a separate source excerpt.'}
+          </p>
+        )}
         <span className="sr-only" aria-live="polite">
           {saved && !editing && 'Saved as ' + saved.title}
         </span>
