@@ -1,5 +1,21 @@
 # Local API reference
 
+## Private notebook API · revision 2
+
+All routes require authentication and owner matching. Use /api/notebooks as the prefix. Root GET orders pinned then recently opened notebooks and includes counts. Root POST creates a notebook from title, subject, color, cover, archived and pinned. Only title is required. PUT /{id} replaces those settings, DELETE /{id} cascades, and POST /{id}/open updates recency.
+
+|Path within /api/notebooks/{id}|Contract|
+|---|---|
+|GET /sources|Source metadata without text|
+|POST /sources|Multipart file and explicit retain=true. 201 stored, 409 duplicate, 413 limits, 415 unsupported, 422 unreadable, 503 missing local engine|
+|GET /sources/{source_id}|Source and ordered parts with id, locator and text|
+|PUT /sources/{source_id}/ocr|Replace OCR transcription with reviewed text via text field|
+|POST /organize|ids, destination notebook ID, folder and tags. All requested IDs must be accessible.|
+|POST /remove|ids to delete permanently from this notebook|
+|POST /selection|ids to concatenate for a temporary summary preview, in import order|
+
+Selection accepts 1–100 distinct source IDs. Clients process up to 20 files sequentially, with a separate transaction per file. A single import is bounded to 10 MiB, two million extracted characters and 5000 parts.
+
 ## Summary queue and paging · revision 1
 
 GET /api/summaries accepts optional limit (1–100) and offset (zero-based). Omitting limit preserves the original full list. Queue endpoints require an active session. Access to another owner's ID returns 404.

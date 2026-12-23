@@ -1,5 +1,10 @@
 # Nukta change log
 
+## 2026-12-23 · 03
+- Added private notebook management and consented batch import, preview, search, source selection, folder labels, tags and combined summaries. The sample lecture is shared with Home.
+- Added PPTX slide ordering, CSV rows, Markdown headings, paragraph and PDF page references, installed Windows OCR and editable transcription. WAV is conditional on a separately installed local whisper.cpp engine.
+- Promoted already installed Pillow and lxml to direct requirements. No weights installed or credentials added.
+
 ## 2026-12-23 · 02
 - Introduced versioned SQLite startup, automatic verified pre-upgrade snapshots, non-overwriting backup/restore commands, history paging and an owner-filtered background summary queue.
 - Added consent, state recovery, retry, cancellation, cleanup and a shared CPU slot. Configured optional model admission, threads, idle lifetime and CPU-only fallback.

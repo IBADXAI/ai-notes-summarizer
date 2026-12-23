@@ -43,6 +43,9 @@ def initialize_database(engine: Engine) -> None:
             snapshot(path, backup)
         if version == 0:
             _upgrade_legacy(connection)
+        if version < 2:
+            for name in ("notebooks", "sources", "passages"):
+                Base.metadata.tables[name].create(connection, checkfirst=True)
         for table in Base.metadata.sorted_tables:
             actual = {c["name"] for c in inspect(connection).get_columns(table.name)}
             if set(table.c.keys()) - actual:
@@ -54,21 +57,21 @@ def initialize_database(engine: Engine) -> None:
 
 def _upgrade_legacy(connection) -> None:
     """Preserve original title/content rows and their timestamps and owners."""
-    if connection.in_transaction():
-        Base.metadata.create_all(connection)
-        existing = {c["name"] for c in inspect(connection).get_columns("summaries")}
-        for name in (
-            "source_type", "filename", "file_size", "source_word_count",
-            "source_character_count", "source_snippet", "key_terms", "key_takeaways",
-            "engine_used", "chunk_count", "compression_ratio", "length", "style",
-        ):
-            if name not in existing:
-                column = CreateColumn(Summary.__table__.c[name]).compile(dialect=connection.dialect)
-                connection.exec_driver_sql(f"ALTER TABLE summaries ADD COLUMN {column}")
-        connection.exec_driver_sql(
-            "CREATE INDEX IF NOT EXISTS ix_summary_history "
-            "ON summaries(user_id, updated_at DESC, id DESC)"
-        )
+    for name in ("users", "summaries", "login_sessions", "summary_jobs"):
+        Base.metadata.tables[name].create(connection, checkfirst=True)
+    existing = {c["name"] for c in inspect(connection).get_columns("summaries")}
+    for name in (
+        "source_type", "filename", "file_size", "source_word_count",
+        "source_character_count", "source_snippet", "key_terms", "key_takeaways",
+        "engine_used", "chunk_count", "compression_ratio", "length", "style",
+    ):
+        if name not in existing:
+            column = CreateColumn(Summary.__table__.c[name]).compile(dialect=connection.dialect)
+            connection.exec_driver_sql(f"ALTER TABLE summaries ADD COLUMN {column}")
+    connection.exec_driver_sql(
+        "CREATE INDEX IF NOT EXISTS ix_summary_history "
+        "ON summaries(user_id, updated_at DESC, id DESC)"
+    )
 
 
 def get_db(request: Request) -> Iterator[Session]:

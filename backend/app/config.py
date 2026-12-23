@@ -19,3 +19,5 @@ class Settings(BaseSettings):
     model_budget_mb: int = Field(default=6144, ge=256, le=65536)
     low_performance: bool = False
     job_retention_hours: int = Field(default=24, ge=1, le=168)
+    whisper_executable: Path | None = None
+    whisper_model: Path | None = None

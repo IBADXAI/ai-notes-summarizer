@@ -8,6 +8,7 @@ import {
   LibraryBig,
   LogOut,
   NotebookPen,
+  NotebookTabs,
   PanelLeftClose,
   PanelLeftOpen,
   House,
@@ -32,9 +33,11 @@ function watchMenu(notify: () => void) {
 }
 
 const Engine = lazy(() => import('./Engine'))
+const Notebooks = lazy(() => import('./Notebooks'))
 const tabs = [
   { id: 'workspace', label: 'Home', icon: House },
   { id: 'history', label: 'My Library', icon: LibraryBig },
+  { id: 'notebooks', label: 'My Notebooks', icon: NotebookTabs },
   { id: 'engine', label: 'How Nukta Works', icon: Route },
   { id: 'settings', label: 'Settings', icon: Settings2 },
 ] as const
@@ -98,6 +101,7 @@ function Statistics({ history }: { history: History }) {
 export default function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const history = useSavedNotes(onLogout)
   const preferences = usePreferences(user.id)
+  const [visitedBooks, setVisitedBooks] = useState(false)
   const [active, setActive] = useState<(typeof tabs)[number]['id']>('workspace')
   const [collapsed, setCollapsed] = useState(localStorage.getItem('sidebar') === 'compact')
   const [selection, setSelection] = useState<Selection>()
@@ -107,9 +111,12 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
   const horizontal = useSyncExternalStore(watchMenu, () => mobileMenu.matches)
   const date = new Date()
   useEffect(() => {
+    if (active === 'notebooks') setVisitedBooks(true)
     document.title = tabs.find((tab) => tab.id === active)!.label + ' | Nukta · AI Notes Summarizer'
     window.scrollTo(0, 0)
-    document.getElementById(active + '-tab')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    document
+      .getElementById(active + '-tab')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [active])
 
   async function logout() {
@@ -124,150 +131,183 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
   }
   return (
     <Preferences value={preferences}>
-    <div className="dashboard" data-compact={collapsed}>
-      <aside className="side">
-        <Brand />
-        <button
-          className="icon-button collapse-nav"
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          onClick={() => {
-            localStorage.setItem('sidebar', collapsed ? 'full' : 'compact')
-            setCollapsed(!collapsed)
-          }}
-        >
-          {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-        </button>
-        <nav
-          role="tablist"
-          aria-label="Dashboard"
-          aria-orientation={horizontal ? 'horizontal' : 'vertical'}
-        >
-          {tabs.map(({ id, label, icon: Icon }, i) => (
-            <button
-              key={id}
-              role="tab"
-              id={id + '-tab'}
-              aria-controls={id + '-panel'}
-              aria-label={id === 'history' ? 'My Library · Saved Notes History' : label}
-              aria-selected={active === id}
-              tabIndex={active === id ? 0 : -1}
-              title={label}
-              onClick={() => setActive(id)}
-              onKeyDown={(e) => {
-                const next: Record<string, number> = {
-                  Home: 0,
-                  End: tabs.length - 1,
-                  ArrowUp: i - 1,
-                  ArrowLeft: i - 1,
-                  ArrowDown: i + 1,
-                  ArrowRight: i + 1,
-                }
-                if (!Object.hasOwn(next, e.key)) return
-                e.preventDefault()
-                const index = (next[e.key] + tabs.length) % tabs.length
-                setActive(tabs[index].id)
-                document.getElementById(tabs[index].id + '-tab')?.focus()
-              }}
-            >
-              <Icon size={19} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="recent">
-          <h2 className="eyebrow">Recent summaries</h2>
-          {history.notes?.slice(0, 4).map((note) => (
-            <button
-              key={note.id}
-              onClick={() => setSelection({ action: 'open', note })}
-              title={note.title}
-            >
-              <FileText size={16} />
-              <span className="truncate">{note.title}</span>
-            </button>
-          ))}
-          {history.notes?.length === 0 && <p>Save a summary to return to it here.</p>}
-        </div>
-        <div className="side-art">
-          <img src="/books.svg" alt="" />
-        </div>
-        <div className="profile">
-          <span className="initial" title={name + ' · ' + user.email} aria-hidden="true">
-            {Array.from(name)[0].toUpperCase()}
-          </span>
-          <div className="identity" title={user.email}>
-            <strong>{name}</strong>
-            {user.name && <span>{user.email}</span>}
-          </div>
+      <div className="dashboard" data-compact={collapsed}>
+        <aside className="side">
+          <Brand />
           <button
-            className="icon-button"
-            title="Log out"
-            aria-label="Log out"
-            disabled={loggingOut}
-            onClick={logout}
+            className="icon-button collapse-nav"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            onClick={() => {
+              localStorage.setItem('sidebar', collapsed ? 'full' : 'compact')
+              setCollapsed(!collapsed)
+            }}
           >
-            <LogOut />
+            {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           </button>
-        </div>
-      </aside>
-      <main className="work-area">
-        <div className="top-line">
-          <div className="eyebrow">
-            <CalendarDays size={15} />
-            <time dateTime={date.toLocaleDateString('sv-SE')}>
-              {date.toLocaleDateString('en-GB', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })}
-            </time>
+          <nav
+            role="tablist"
+            aria-label="Dashboard"
+            aria-orientation={horizontal ? 'horizontal' : 'vertical'}
+          >
+            {tabs.map(({ id, label, icon: Icon }, i) => (
+              <button
+                key={id}
+                role="tab"
+                id={id + '-tab'}
+                aria-controls={id + '-panel'}
+                aria-label={id === 'history' ? 'My Library · Saved Notes History' : label}
+                aria-selected={active === id}
+                tabIndex={active === id ? 0 : -1}
+                title={label}
+                onClick={() => setActive(id)}
+                onKeyDown={(e) => {
+                  const next: Record<string, number> = {
+                    Home: 0,
+                    End: tabs.length - 1,
+                    ArrowUp: i - 1,
+                    ArrowLeft: i - 1,
+                    ArrowDown: i + 1,
+                    ArrowRight: i + 1,
+                  }
+                  if (!Object.hasOwn(next, e.key)) return
+                  e.preventDefault()
+                  const index = (next[e.key] + tabs.length) % tabs.length
+                  setActive(tabs[index].id)
+                  document.getElementById(tabs[index].id + '-tab')?.focus()
+                }}
+              >
+                <Icon size={19} />
+                <span className="tab-wide">{label}</span>
+                <span className="tab-narrow" aria-hidden="true">
+                  {id === 'engine' ? 'Pipeline' : label.replace(/^My /, '')}
+                </span>
+              </button>
+            ))}
+          </nav>
+          <div className="recent">
+            <h2 className="eyebrow">Recent summaries</h2>
+            {history.notes?.slice(0, 4).map((note) => (
+              <button
+                key={note.id}
+                onClick={() => setSelection({ action: 'open', note })}
+                title={note.title}
+              >
+                <FileText size={16} />
+                <span className="truncate">{note.title}</span>
+              </button>
+            ))}
+            {history.notes?.length === 0 && <p>Save a summary to return to it here.</p>}
           </div>
-          <ThemeToggle />
-        </div>
-        {error && (
-          <p role="alert" className="error">
-            {error}
-          </p>
-        )}
-        <div
-          role="tabpanel"
-          aria-labelledby="workspace-tab"
-          id="workspace-panel"
-          hidden={active !== 'workspace'}
-        >
-          <DocumentWorkspace history={history} onLogout={onLogout} name={name}>
-            <Statistics history={history} />
-          </DocumentWorkspace>
-          {Boolean(history.notes?.length) && (
-            <button className="workspace-action mobile-recent" onClick={() => setActive('history')}>
-              <NotebookPen />
-              Recent summaries · My Library
+          <div className="side-art">
+            <img src="/books.svg" alt="" />
+          </div>
+          <div className="profile">
+            <span className="initial" title={name + ' · ' + user.email} aria-hidden="true">
+              {Array.from(name)[0].toUpperCase()}
+            </span>
+            <div className="identity" title={user.email}>
+              <strong>{name}</strong>
+              {user.name && <span>{user.email}</span>}
+            </div>
+            <button
+              className="icon-button"
+              title="Log out"
+              aria-label="Log out"
+              disabled={loggingOut}
+              onClick={logout}
+            >
+              <LogOut />
             </button>
+          </div>
+        </aside>
+        <main className="work-area">
+          <div className="top-line">
+            <div className="eyebrow">
+              <CalendarDays size={15} />
+              <time dateTime={date.toLocaleDateString('sv-SE')}>
+                {date.toLocaleDateString('en-GB', {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </time>
+            </div>
+            <ThemeToggle />
+          </div>
+          {error && (
+            <p role="alert" className="error">
+              {error}
+            </p>
           )}
-        </div>
-        <div role="tabpanel" aria-labelledby="history-tab" id="history-panel" hidden={active !== 'history'}>
-          <SavedHistory history={history} select={setSelection} />
-        </div>
-        <div role="tabpanel" aria-labelledby="settings-tab" id="settings-panel" hidden={active !== 'settings'}>
-          {active === 'settings' && <Settings />}
-        </div>
-        <div role="tabpanel" aria-labelledby="engine-tab" id="engine-panel" hidden={active !== 'engine'}>
-          {active === 'engine' && (
-            <Suspense fallback={<p role="status">Loading the pipeline…</p>}>
-              <Engine />
-            </Suspense>
-          )}
-        </div>
-      </main>
-      {selection && (
-        <HistoryDialog
-          selection={selection}
-          history={history}
-          close={() => setSelection(undefined)}
-        />
-      )}
-    </div>
+          <div
+            role="tabpanel"
+            aria-labelledby="workspace-tab"
+            id="workspace-panel"
+            hidden={active !== 'workspace'}
+          >
+            <DocumentWorkspace history={history} onLogout={onLogout} name={name}>
+              <Statistics history={history} />
+            </DocumentWorkspace>
+            {Boolean(history.notes?.length) && (
+              <button
+                className="workspace-action mobile-recent"
+                onClick={() => setActive('history')}
+              >
+                <NotebookPen />
+                Recent summaries · My Library
+              </button>
+            )}
+          </div>
+          <div
+            role="tabpanel"
+            aria-labelledby="history-tab"
+            id="history-panel"
+            hidden={active !== 'history'}
+          >
+            <SavedHistory history={history} select={setSelection} />
+          </div>
+          <div
+            role="tabpanel"
+            aria-labelledby="settings-tab"
+            id="settings-panel"
+            hidden={active !== 'settings'}
+          >
+            {active === 'settings' && <Settings />}
+          </div>
+          <div
+            role="tabpanel"
+            id="notebooks-panel"
+            aria-labelledby="notebooks-tab"
+            hidden={active !== 'notebooks'}
+          >
+            {visitedBooks && (
+              <Suspense fallback={<p role="status">Opening notebooks…</p>}>
+                <Notebooks history={history} onLogout={onLogout} />
+              </Suspense>
+            )}
+          </div>
+          <div
+            role="tabpanel"
+            aria-labelledby="engine-tab"
+            id="engine-panel"
+            hidden={active !== 'engine'}
+          >
+            {active === 'engine' && (
+              <Suspense fallback={<p role="status">Loading the pipeline…</p>}>
+                <Engine />
+              </Suspense>
+            )}
+          </div>
+        </main>
+        {selection && (
+          <HistoryDialog
+            selection={selection}
+            history={history}
+            close={() => setSelection(undefined)}
+          />
+        )}
+      </div>
     </Preferences>
   )
 }

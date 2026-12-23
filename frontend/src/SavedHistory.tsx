@@ -234,7 +234,9 @@ export default function SavedHistory({
               <span className="file-type">
                 {note.source_type === 'paste'
                   ? 'Text'
-                  : note.filename?.split('.').pop()?.slice(0, 4) || 'Note'}
+                  : note.source_type === 'notebook'
+                    ? 'Book'
+                    : note.filename?.split('.').pop()?.slice(0, 4) || 'Note'}
               </span>
               <div className="library-entry">
                 <h3>
@@ -242,7 +244,13 @@ export default function SavedHistory({
                 </h3>
                 <p>{note.content.replace(/^(- |## )/gm, '')}</p>
                 <small>
-                  {note.filename || (note.source_type === 'paste' ? 'Pasted text' : 'Summary')} ·{' '}
+                  {note.filename ||
+                    (note.source_type === 'paste'
+                      ? 'Pasted text'
+                      : note.source_type === 'notebook'
+                        ? 'Notebook selection'
+                        : 'Summary')}{' '}
+                  ·{' '}
                   <time dateTime={note.created_at}>
                     {timestamp.format(new Date(note.created_at))}
                   </time>

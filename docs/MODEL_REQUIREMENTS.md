@@ -1,5 +1,7 @@
 # Local engine requirements
 
+Notebook image imports on Windows use the current user's installed OCR languages through Windows.Media.Ocr. English printed text was verified in this session. Confidence is unavailable and students can edit the output. No handwriting model is enabled. Optional WAV uses WHISPER_EXECUTABLE and WHISPER_MODEL, both absolute paths to already installed, trusted local files. No downloads or embedded voices. With no engine, WAV import gives a capability error.
+
 The pure-Python path needs no weights. Set OLLAMA_ENABLED=false before starting the API for a deterministic CPU demonstration. The default optional tag is qwen2.5:7b. With no suitable running daemon or invalid metadata, the full source is reranked locally. No pull endpoint is used.
 
 ## Intake inventory

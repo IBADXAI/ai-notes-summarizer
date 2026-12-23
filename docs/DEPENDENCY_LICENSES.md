@@ -8,6 +8,8 @@
 |uvicorn, httpx2, ReportLab|BSD-3-Clause for first two, ReportLab BSD text|Preserve applicable notices, conditions and disclaimer. Review fonts separately.|
 |bcrypt, python-multipart|Apache-2.0|Retain license, applicable notices and change markings.|
 |email-validator|Unlicense per installed metadata|Keep provenance and review transitive packages.|
+|Pillow 13.0.0 and lxml 6.2.1|MIT-CMU and BSD-3-Clause in installed metadata|Already installed via the existing stack. Now direct imports for image checks and PPTX XML. Preserve notices and review linked libraries.|
+|Windows OCR|OS component on the user's existing Windows installation|Only invoke the installed local engine. No language pack or OS binary is bundled. No cloud fallback.|
 |[PyMuPDF / MuPDF](https://pymupdf.readthedocs.io/en/latest/about.html) 1.28.2|AGPL or separate commercial agreement|PDF import and CJK export depend on it. Block proprietary distribution until compatible AGPL compliance or a verified free replacement. No commercial license purchase.|
 |React, React DOM, React Router, Tailwind, Vite, Vite plugins and type packages|MIT|Retain copyright and license texts from installed packages.|
 |lucide-react|ISC in lockfile|Retain icon licensing and upstream notices including inherited artwork terms.|

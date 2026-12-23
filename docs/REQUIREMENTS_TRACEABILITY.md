@@ -1,5 +1,7 @@
 # Requirements traceability
 
+FR-004 and UC2 source selection map to test_notebooks.py and notebooks.spec.ts. Windows OCR is tested using an in-memory rendered lecture. WAV checks cover the missing-engine path. Numeric confidence and handwriting quality remain unverified.
+
 FR-003, NFR-001 and NFR-009 are exercised by backend/tests/test_storage_jobs.py and frontend/e2e/queue.spec.ts, with the original legacy case in test_history.py. The intake comparison used a disposable SQLite snapshot.
 
 Each phase annex contains the detailed subcases. Tests in this table are acceptance targets. Actual evidence is in [project status](PROJECT_STATUS.md) and [baseline](AUDIT.md).

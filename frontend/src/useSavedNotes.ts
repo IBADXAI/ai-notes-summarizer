@@ -15,7 +15,7 @@ export type Result = {
 export type Note = Pick<Result, 'key_terms' | 'key_takeaways'> & {
   title: string
   content: string
-  source_type: 'file' | 'paste' | 'unknown'
+  source_type: 'file' | 'paste' | 'notebook' | 'unknown'
   filename: string | null
   file_size: number | null
   source_word_count: number | null

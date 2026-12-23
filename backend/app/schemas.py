@@ -87,7 +87,7 @@ class GeneratedSummary(BaseModel):
 class SummaryCreate(Input):
     title: Title
     content: Content = Field(validation_alias=AliasChoices("content", "summary"))
-    source_type: Literal["file", "paste", "unknown"] = "unknown"
+    source_type: Literal["file", "paste", "notebook", "unknown"] = "unknown"
     filename: str | None = Field(default=None, max_length=255)
     file_size: int | None = Field(default=None, ge=0, le=2**63 - 1)
     source_word_count: int | None = Field(default=None, ge=0, le=2**63 - 1)

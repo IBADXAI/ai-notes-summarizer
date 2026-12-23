@@ -11,11 +11,13 @@ export default function SummaryWorkspace({
   file,
   history,
   onLogout,
+  notebook,
 }: {
   preview?: TextPreview
   file: File | null
   history: History
   onLogout: () => void
+  notebook?: string
 }) {
   const [length, setLength] = useState<Length>('medium')
   const [style, setStyle] = useState<Style>('bullet_points')
@@ -49,7 +51,7 @@ export default function SummaryWorkspace({
     setError('')
     setResult(undefined)
     try {
-      const title = file ? preview.filename.replace(/\.[^.]+$/, '').slice(0, 200) : ''
+      const title = notebook ?? (file ? preview.filename.replace(/\.[^.]+$/, '').slice(0, 200) : '')
       const data = await api<Result>('/summarize', {
         method: 'POST',
         body: JSON.stringify({ text: preview.text, title, length, style }),
@@ -64,7 +66,7 @@ export default function SummaryWorkspace({
           length,
           style,
           title: title || Array.from(firstLine).slice(0, 75).join('') || 'Untitled notes',
-          source_type: file ? 'file' : 'paste',
+          source_type: notebook ? 'notebook' : file ? 'file' : 'paste',
           filename: file?.name ?? null,
           file_size: file?.size ?? null,
           source_snippet: Array.from(preview.text.slice(0, 1000)).slice(0, 500).join(''),
@@ -154,7 +156,9 @@ export default function SummaryWorkspace({
             Could not generate a summary. {error}
           </p>
         )}
-        <JobQueue preview={preview} file={file} history={history} length={length} style={style} />
+        {!notebook && (
+          <JobQueue preview={preview} file={file} history={history} length={length} style={style} />
+        )}
       </section>
       {result && <SummaryView source={preview?.text} note={result} history={history} />}
     </>

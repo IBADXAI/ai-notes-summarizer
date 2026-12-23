@@ -75,7 +75,7 @@ def _pdf_text(data: bytes) -> str:
         return "\f".join(pages)
 
 
-def _docx_text(data: bytes) -> str:
+def _docx_blocks(data: bytes) -> list[str]:
     stream = BytesIO(data)
     with ZipFile(stream) as archive:
         if sum(part.file_size for part in archive.infolist()) > MAX_DOCX_EXPANDED_BYTES:
@@ -94,7 +94,11 @@ def _docx_text(data: bytes) -> str:
                 lines.append("\t".join(cell.text for cell in row.cells))
         else:
             lines.append(block.text)
-    return "\n".join(lines)
+    return lines
+
+
+def _docx_text(data: bytes) -> str:
+    return "\n".join(_docx_blocks(data))
 
 
 EXTRACTORS = {".pdf": _pdf_text, ".docx": _docx_text, ".txt": _plain_text}

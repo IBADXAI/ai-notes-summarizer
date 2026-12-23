@@ -7,7 +7,7 @@
 |FR-001|[00 · Audit and requirements](codex-prompts/phase-00.md)|Tested|See AUDIT.md for baseline and open risks|
 |FR-002|[01 · Identity and navigation](codex-prompts/phase-01.md)|Tested|Retained original Nukta identity and desk. Home, Library, pipeline and Settings verified. Add new tabs only alongside working features.|
 |FR-003|[02 · Persistence and jobs](codex-prompts/phase-02.md)|In progress|Version 1, recovery, API paging and summary worker tested. Add domain tables with their consumers. Summary library UI still loads all records.|
-|FR-004|[03 · Private notebooks](codex-prompts/phase-03.md)|In progress|Preview, sample and three parsers only. No retained notebooks.|
+|FR-004|[03 · Private notebooks](codex-prompts/phase-03.md)|In progress|Notebook management, private sources, import, organization, search, preview, printed English OCR correction and combined summaries tested. WAV needs local whisper.cpp. No numeric OCR confidence or handwriting model.|
 |FR-005|[04 · Ask Nukta](codex-prompts/phase-04.md)|Not started|No retrieval or scoped citations.|
 |FR-006|[05 · Summary repair](codex-prompts/phase-05.md)|In progress|Three lengths, two formats, glossary and comparison. Repair pending.|
 |FR-007|[06 · Adaptive selection](codex-prompts/phase-06.md)|Not started|Test absent vs zero signals, all unavailable, extreme weights, deterministic ties, zero budget, prerequisites and two contrasting learner profiles.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 03 · Backend 41 passed, installed packages consistent. Checked migration from version 1 and a disposable intake snapshot. The first Chrome run had 17 passes and one failure because Escape clears a focused search first. Verified both Escape steps in a targeted rerun, reviewed desktop and dark mobile captures, then passed all 18 with type check and production build. Real English Windows OCR read a rendered synthetic lecture. No WAV engine available for a real transcription.
 
 - 02 · Backend 37 passed, evaluation 5 passed, type check and build passed, 17 Playwright tests passed. Inspected the queue at phone width. Upgraded a disposable snapshot twice and compared every legacy field without logging private values. Tested restored login and PDF, failed migration rollback, job interruption, stale results, two owners and cleanup. Live Ollama memory use remains unmeasured.
 

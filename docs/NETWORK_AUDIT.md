@@ -13,6 +13,8 @@ No runtime API key, remote inference provider, hosted font, usage tracker or ext
 
 ## Checks
 
+Notebook uploads stay on the same API origin. PPTX XML parsing disables network and entity resolution. The OCR helper invokes a fixed local Windows PowerShell script with untrusted image bytes on stdin. Optional WAV processing requires explicit local executable and model paths. No speech engine is downloaded. Independently installed tools require separate review. Python socket instrumentation cannot observe a subprocess.
+
 backend/tests/conftest.py rejects Python socket connections, UDP sends and name lookups outside numeric loopback for every backend test, including swallowed failures. Synthetic API clients disable the optional model. Mock transport checks inspect loopback HTTP requests separately. This guard is test instrumentation and does not sandbox native libraries or other processes.
 
 Run [test plan](TEST_PLAN.md). Inspect scene, study, history and summarize browser listeners, test_api documentation checks and test_summarizer proxy, cloud, malformed and failure cases. Include a service transport guard for new paths. Reject unexpected destinations even if the UI succeeds. Monitored paths are scoped evidence, not an operating-system packet capture.

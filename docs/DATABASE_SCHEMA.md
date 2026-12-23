@@ -1,5 +1,9 @@
 # SQLite ownership and recovery
 
+## Revision 2
+
+Notebook ownership follows users → notebooks → sources → passages. The foreign keys cascade and each table has non-reusable SQLite IDs. Notebooks carry title, subject, colour, cover inscription, pin, archive and last open time. Sources store filename, byte count, word and character counts, one folder label, JSON tags, OCR flags and a SHA-256 digest of extracted text unique within the notebook. Ordered passages carry source ID, position, locator and text. The unique source/position index preserves order. No binary is stored. One source can move only between notebooks owned by the signed-in user. Batch moves roll back on conflicts. Saved summaries and background jobs are independent records.
+
 ## Revision 1
 
 The PRAGMA user_version migration in database.py starts an immediate transaction. Existing databases receive a verified snapshot under backups next to the database before DDL. It creates missing tables, extends legacy summary columns and indexes summaries by owner, update time and ID. Startup checks table columns, quick_check and foreign_key_check. Incompatible schemas abort. A new version must introduce its own revision step before bumping SCHEMA_VERSION.

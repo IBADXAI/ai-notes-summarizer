@@ -67,6 +67,12 @@ Use the same hostname throughout. Browsers treat `localhost` and `127.0.0.1` as 
 
 ## Document workspace
 
+For persistent sources, go to **My Notebooks**. Create a notebook with a subject, colour and optional cover text. Edit it to pin or archive. Open it to choose files, drop a batch or try **Add sample lecture**. Confirm local retention, then import. Click a filename to see the text and structural references. Use the checkboxes to organize folders and tags, move or remove files, or **Prepare summary** from several sources. **Generate Summary** uses the real local pipeline. Notebook deletion removes its sources. Saved summaries and queued jobs have separate lifetimes.
+
+Notebook imports also accept Markdown, CSV, PPTX, PNG and JPEG. Images use the installed Windows OCR language. OCR confidence is unknown, so review and edit the transcription. Scanned PDFs require individual page images. WAV requires an existing local whisper.cpp CLI and model configured through WHISPER_EXECUTABLE and WHISPER_MODEL. Only 16 kHz mono 16-bit PCM WAV within the upload limit is accepted. No transcription model was downloaded or tested. Batch cancellation stops remaining files once the current file finishes.
+
+### Quick notes on Home
+
 **Background summaries** on Home lets you queue a job after explicitly agreeing to retain the full source. Open the same section to check status, cancel, retry, read or remove a job. Save its summary separately to keep it in My Library. Inactive jobs expire after 24 hours by default. Ordinary quick generation remains transient. One heavy summary runs at a time. Use one API process per database.
 
 The first startup with an existing database creates a verified backup before upgrading. See [backup and non-overwriting recovery](docs/DATABASE_SCHEMA.md), [queue endpoints](docs/API_REFERENCE.md) and [model budgets](docs/MODEL_REQUIREMENTS.md). Backups may contain private sources and remain until removed by their owner.

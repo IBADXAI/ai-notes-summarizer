@@ -769,6 +769,7 @@
   .side nav {
     grid-column: 1/-1;
     display: flex;
+    gap: 16px;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: thin;
@@ -864,7 +865,11 @@
     flex-wrap: wrap;
   }
 }
+.tab-narrow { display: none; }
 @media (max-width: 480px) {
+  .side nav { gap: 6px; }
+  .tab-wide { display: none; }
+  .tab-narrow { display: inline; }
   .side nav button {
     flex-direction: column;
     height: 58px;
@@ -872,7 +877,7 @@
     gap: 4px;
   }
   .side nav button svg {
-    display: none;
+    height: 15px;
   }
   .preview:has(.preview-text) .panel-title h2 svg {
     display: none;
@@ -919,7 +924,7 @@
     width: 74%;
   }
 }
-@media (max-height: 700px) {
+@media (max-height: 760px) {
   .side-art {
     display: none;
   }
