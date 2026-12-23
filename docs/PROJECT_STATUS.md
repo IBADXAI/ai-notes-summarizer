@@ -6,7 +6,7 @@
 |---|---|---|---|
 |FR-001|[00 · Audit and requirements](codex-prompts/phase-00.md)|Tested|See AUDIT.md for baseline and open risks|
 |FR-002|[01 · Identity and navigation](codex-prompts/phase-01.md)|Tested|Retained original Nukta identity and desk. Home, Library, pipeline and Settings verified. Add new tabs only alongside working features.|
-|FR-003|[02 · Persistence and jobs](codex-prompts/phase-02.md)|In progress|ORM and additive legacy handling exist. Versioning, recovery, paging and jobs pending.|
+|FR-003|[02 · Persistence and jobs](codex-prompts/phase-02.md)|In progress|Version 1, recovery, API paging and summary worker tested. Add domain tables with their consumers. Summary library UI still loads all records.|
 |FR-004|[03 · Private notebooks](codex-prompts/phase-03.md)|In progress|Preview, sample and three parsers only. No retained notebooks.|
 |FR-005|[04 · Ask Nukta](codex-prompts/phase-04.md)|Not started|No retrieval or scoped citations.|
 |FR-006|[05 · Summary repair](codex-prompts/phase-05.md)|In progress|Three lengths, two formats, glossary and comparison. Repair pending.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 02 · Backend 37 passed, evaluation 5 passed, type check and build passed, 17 Playwright tests passed. Inspected the queue at phone width. Upgraded a disposable snapshot twice and compared every legacy field without logging private values. Tested restored login and PDF, failed migration rollback, job interruption, stale results, two owners and cleanup. Live Ollama memory use remains unmeasured.
 
 - 01 · TypeScript and production build passed. 16 Playwright tests passed including axe, keyboard, saved snippet opt-out and settings persistence. Captured both themes across all seven Settings widths. Inspected phone, tablet and desktop captures, adjusted panel padding and reran all 16 successfully. Chrome viewport simulation only.
 

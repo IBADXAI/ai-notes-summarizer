@@ -1,32 +1,60 @@
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Annotated
+from uuid import uuid4
 
 from fastapi import Depends, Request
 from sqlalchemy import URL, Engine, create_engine, event, inspect
 from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateColumn
 
+from .backup import SCHEMA_VERSION, snapshot, validate
 from .config import ROOT, Settings
 from .models import Base, Summary
 
 
 def make_engine(settings: Settings) -> Engine:
     path = ROOT / settings.database_path
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     engine = create_engine(
         URL.create("sqlite", database=str(path)),
-        connect_args={"check_same_thread": False},
+        connect_args={"check_same_thread": False, "timeout": 15},
+        hide_parameters=True,
     )
 
     @event.listens_for(engine, "connect")
     def enable_foreign_keys(connection, _record):
         connection.execute("PRAGMA foreign_keys=ON")
+        connection.execute("PRAGMA secure_delete=ON")
 
     return engine
 
 
 def initialize_database(engine: Engine) -> None:
-    """Upgrade the original title/content table in place, preserving IDs and ownership."""
+    """Snapshot before DDL and apply the revision in one SQLite transaction."""
     with engine.begin() as connection:
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
+        raw = connection.connection.driver_connection
+        version = validate(raw)
+        tables = set(inspect(connection).get_table_names())
+        if version < SCHEMA_VERSION and tables:
+            path = Path(engine.url.database)
+            backup = path.parent / "backups" / f"{path.stem}-v{version}-{uuid4().hex}.db"
+            snapshot(path, backup)
+        if version == 0:
+            _upgrade_legacy(connection)
+        for table in Base.metadata.sorted_tables:
+            actual = {c["name"] for c in inspect(connection).get_columns(table.name)}
+            if set(table.c.keys()) - actual:
+                raise ValueError(f"Incomplete schema for {table.name}. Restore a verified backup.")
+        if version < SCHEMA_VERSION:
+            validate(raw)
+            connection.exec_driver_sql(f"PRAGMA user_version={SCHEMA_VERSION}")
+
+
+def _upgrade_legacy(connection) -> None:
+    """Preserve original title/content rows and their timestamps and owners."""
+    if connection.in_transaction():
         Base.metadata.create_all(connection)
         existing = {c["name"] for c in inspect(connection).get_columns("summaries")}
         for name in (
@@ -35,8 +63,12 @@ def initialize_database(engine: Engine) -> None:
             "engine_used", "chunk_count", "compression_ratio", "length", "style",
         ):
             if name not in existing:
-                column = CreateColumn(Summary.__table__.c[name]).compile(dialect=engine.dialect)
+                column = CreateColumn(Summary.__table__.c[name]).compile(dialect=connection.dialect)
                 connection.exec_driver_sql(f"ALTER TABLE summaries ADD COLUMN {column}")
+        connection.exec_driver_sql(
+            "CREATE INDEX IF NOT EXISTS ix_summary_history "
+            "ON summaries(user_id, updated_at DESC, id DESC)"
+        )
 
 
 def get_db(request: Request) -> Iterator[Session]:

@@ -67,6 +67,10 @@ Use the same hostname throughout. Browsers treat `localhost` and `127.0.0.1` as 
 
 ## Document workspace
 
+**Background summaries** on Home lets you queue a job after explicitly agreeing to retain the full source. Open the same section to check status, cancel, retry, read or remove a job. Save its summary separately to keep it in My Library. Inactive jobs expire after 24 hours by default. Ordinary quick generation remains transient. One heavy summary runs at a time. Use one API process per database.
+
+The first startup with an existing database creates a verified backup before upgrading. See [backup and non-overwriting recovery](docs/DATABASE_SCHEMA.md), [queue endpoints](docs/API_REFERENCE.md) and [model budgets](docs/MODEL_REQUIREMENTS.md). Backups may contain private sources and remain until removed by their owner.
+
 1. Choose **Upload file** and drag a single PDF, DOCX, or TXT into the drop area, or select **Browse files**. The file limit is 10 MB (10,485,760 bytes).
 2. Alternatively, choose **Paste text** and paste or type notes. After a brief pause, the app sends the text to the same authenticated endpoint as a UTF-8 TXT file.
 3. Review **Source Text Preview**. The preview scrolls independently. **Copy** copies the cleaned text. Switching input methods preserves both sources until you clear them, reload the page, or leave the dashboard.
@@ -90,7 +94,7 @@ The cleaner normalizes Unicode to NFC, collapses horizontal whitespace, removes 
 3. Select the **My Library** tab. Search by title, filename, snippet, summary, key term, or takeaway. **Open** displays the saved result without rerunning the model. Expand the source details to review the excerpt. The trash button asks for confirmation before permanent deletion. Return to **Home** to continue your draft. You can also use the arrow keys when a tab has focus.
 4. Use **PDF**, **DOCX**, or **TXT** on either an unsaved result or a reopened note. Downloads contain the title, summary, terms and definitions, takeaways, and a verification reminder. They omit the source snippet and account information.
 
-The local SQLite database stores the first 500 characters of cleaned text alongside the summary, source metadata, generation settings, and timestamps. The original file stays on your device. For a short source the snippet can contain all of its text. Export uses ReportLab, python-docx, and UTF-8 text encoding in memory. No conversion service or API key is involved.
+By default the local SQLite database stores up to the first 500 characters of cleaned text alongside the summary, source metadata, generation settings, and timestamps. The original file stays on your device. For a short source the snippet can contain all of its text. Export uses ReportLab, python-docx, and UTF-8 text encoding in memory. No conversion service or API key is involved.
 
 ## Analytics and study data
 
@@ -247,8 +251,9 @@ Settings come from `backend/.env` or the process environment. Environment variab
 | `users` | `id`, unique `email`, optional `name`, `password_hash`, `created_at` |
 | `summaries` | `id`, indexed `user_id`, title, content, source metadata and snippet, terms, takeaways, engine, chunk count, compression, length, style, and UTC timestamps |
 | `login_sessions` | random session `id`, `user_id`, `expires_at` |
+| `summary_jobs` | owner, private input, state, attempt, result and timestamps |
 
-Both foreign keys reference `users.id` with cascading deletion. Summary creation takes the owner from the authenticated session. The API rejects a caller-supplied `user_id`. List queries filter by owner. Reads, updates, exports, and deletes match both the requested ID and the signed-in user. A missing summary and a summary owned by another account return the same `404`.
+Owner foreign keys reference `users.id` with cascading deletion. Summary creation takes the owner from the authenticated session. The API rejects a caller-supplied `user_id`. List queries filter by owner. Reads, updates, exports, and deletes match both the requested ID and the signed-in user. A missing summary and a summary owned by another account return the same `404`.
 
 ## API reference
 

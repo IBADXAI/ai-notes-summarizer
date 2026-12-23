@@ -16,6 +16,8 @@ Use one workload on the 4-core, 16 GB reference machine. Weights, context cache,
 
 ## Installation boundary
 
+Revision 1 accepts CPU_THREADS (default 4) and MODEL_BUDGET_MB (default 6144). It checks general.parameter_count from the local model metadata and estimates weights at 0.68 bytes per parameter for Q4, 1.1 for Q8 and 2 otherwise, plus a 1024 MiB working reserve. Missing counts or estimates over budget trigger extractive selection. This is a heuristic admission check, with no guarantee on process memory. The daemon is asked to retain weights for one minute. LOW_PERFORMANCE=true bypasses model calls. Reduced motion in Settings separately limits visual effects.
+
 No weights are required for startup. Select only an already installed local tag via OLLAMA_MODEL, restart and verify engine_used. Do not treat a cloud alias as local. A future optional installation manager must show exact artifact, attribution, license, download bytes, expected footprint, available disk, CPU/RAM and compatibility before a separate explicit choice. Never infer permission from a missing model. A destination change must preserve existing storage. No automated acquisition is enabled.
 
 Tesseract, whisper-cli and FFmpeg were absent from PATH at intake. This does not rule out custom installations. OCR language packs, recognition weights and TTS voices each require local detection, license verification and resource testing. Do not silently use browser-hosted speech services.

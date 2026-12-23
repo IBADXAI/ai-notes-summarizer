@@ -1,5 +1,10 @@
 # Nukta change log
 
+## 2026-12-23 · 02
+- Introduced versioned SQLite startup, automatic verified pre-upgrade snapshots, non-overwriting backup/restore commands, history paging and an owner-filtered background summary queue.
+- Added consent, state recovery, retry, cancellation, cleanup and a shared CPU slot. Configured optional model admission, threads, idle lifetime and CPU-only fallback.
+- Verified against a disposable copy and new storage, queue and browser tests. Kept the synchronous quick path and the original evaluation data.
+
 ## 2026-12-23 · 01
 - Renamed Workspace to Home. Preserved existing branded artwork, theme, export and study behavior. Used stable tab IDs and scrollable narrow navigation.
 - Added per-account browser preferences for reading speed and snippet inclusion with a visible save disclosure. Added a browser-wide motion override that respects system preferences.

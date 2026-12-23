@@ -19,7 +19,10 @@ NOTES = (
     "Paved surfaces reduce infiltration and increase runoff. "
     "Trees can slow runoff during intense storms."
 )
-LOCAL = {"details": {"format": "gguf"}, "model_info": {"general.architecture": "qwen2"}}
+LOCAL = {
+    "details": {"format": "gguf", "quantization_level": "Q4_K_M"},
+    "model_info": {"general.architecture": "qwen2", "general.parameter_count": 7_600_000_000},
+}
 
 
 @pytest.fixture(autouse=True)

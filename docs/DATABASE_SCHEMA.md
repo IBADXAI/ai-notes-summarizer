@@ -1,5 +1,24 @@
 # SQLite ownership and recovery
 
+## Revision 1
+
+The PRAGMA user_version migration in database.py starts an immediate transaction. Existing databases receive a verified snapshot under backups next to the database before DDL. It creates missing tables, extends legacy summary columns and indexes summaries by owner, update time and ID. Startup checks table columns, quick_check and foreign_key_check. Incompatible schemas abort. A new version must introduce its own revision step before bumping SCHEMA_VERSION.
+
+summary_jobs stores opaque ID, user_id FK with cascade, title, state, attempt, payload JSON, nullable result and error, created_at and updated_at. Indexes cover owner/created_at and state/created_at. The worker checks both attempt and state before publishing. A single OS file lock protects crash recovery. Startup marks active jobs interrupted. A cleanup pass at startup and between polling cycles deletes inactive jobs after JOB_RETENTION_HOURS since their last change. SQLite files and historical backups contain plaintext. Restrict access to the OS account and protect the drive.
+
+### Backup and restore
+
+Stop the server. Use unused paths on a private local filesystem with hard links such as NTFS. Run from backend. Substitute the actual DATABASE_PATH if customized.
+
+```powershell
+.\.venv\Scripts\python.exe -m app.backup backup notes.db backups\manual-01.db
+.\.venv\Scripts\python.exe -m app.backup restore backups\manual-01.db recovered-01.db
+$env:DATABASE_PATH = 'recovered-01.db'
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Verify login and private notes before selecting a recovered database permanently. The commands use SQLite backup and integrity checks and refuse overwrite. A restore can bring back old sessions, deleted materials and past job payloads. Rotate the private JWT secret if restoring access from an earlier date, then sign back in. Preserve the prior database and use the matching application version for rollback. Manage retention of separate snapshots manually.
+
 ## Intake schema · revision 0
 
 ```mermaid

@@ -48,7 +48,7 @@ def _post(path: str, body: dict, timeout: float) -> dict:
 
 def check_local_model(settings: Settings) -> None:
     model = settings.ollama_model
-    if (not settings.ollama_enabled or "cloud" in model.lower()
+    if (not settings.ollama_enabled or settings.low_performance or "cloud" in model.lower()
             or not re.fullmatch(r"[\w.-]+(?::[\w.-]+)?", model)):
         raise OllamaUnavailable
     # Check for installed weights before transmitting any notes. A local Ollama
@@ -58,6 +58,14 @@ def check_local_model(settings: Settings) -> None:
     if (not isinstance(details, dict) or details.get("format") != "gguf"
             or not info.get("model_info") or info.get("remote_model") or info.get("remote_host")
             or details.get("remote_model") or details.get("remote_host")):
+        raise OllamaUnavailable
+    metadata = info["model_info"]
+    count = metadata.get("general.parameter_count") if isinstance(metadata, dict) else None
+    quant = str(details.get("quantization_level", "")).upper()
+    # Approximate weights + a working reserve. This is an admission estimate, not an OS cap.
+    bytes_per_weight = 0.68 if quant.startswith("Q4") else 1.1 if quant.startswith("Q8") else 2
+    if (not isinstance(count, int) or count <= 0
+            or count * bytes_per_weight / (1024 ** 2) + 1024 > settings.model_budget_mb):
         raise OllamaUnavailable
 
 
@@ -72,7 +80,9 @@ def _generate[T: BaseModel](
         "system": GROUNDING,
         "prompt": prompt,
         "format": schema.model_json_schema(),
-        "options": {"temperature": 0, "num_ctx": 3072, "num_predict": 256},
+        "keep_alive": "1m",
+        "options": {"temperature": 0, "num_ctx": 3072, "num_predict": 256,
+                    "num_thread": settings.cpu_threads},
     }, settings.ollama_timeout_seconds)
     if not data.get("done") or data.get("done_reason") == "length":
         raise OllamaUnavailable

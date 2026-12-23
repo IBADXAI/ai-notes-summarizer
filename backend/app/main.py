@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi_offline import FastAPIOffline
 from sqlalchemy import text
 
-from . import auth, documents, summaries, summarizer
+from . import auth, documents, jobs, summaries, summarizer
 from .config import Settings
 from .database import Database, initialize_database, make_engine
 
@@ -19,7 +19,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.engine = engine
         try:
             initialize_database(engine)
-            yield
+            with jobs.running_queue(engine, app.state.settings) as queue:
+                app.state.queue = queue
+                yield
         finally:
             engine.dispose()
 
@@ -67,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(documents.router)
     api.include_router(summarizer.router)
     api.include_router(summaries.router)
+    api.include_router(jobs.router)
     return api
 
 

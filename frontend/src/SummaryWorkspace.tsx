@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, List, ListTree, LoaderCircle } from 'lucide-react'
 import { api, ApiError, errorMessage } from './api'
 import SummaryView from './SummaryView'
+import JobQueue from './JobQueue'
 import type { TextPreview } from './useTextPreview'
 import type { History, Length, Note, Result, Style } from './useSavedNotes'
 
@@ -153,6 +154,7 @@ export default function SummaryWorkspace({
             Could not generate a summary. {error}
           </p>
         )}
+        <JobQueue preview={preview} file={file} history={history} length={length} style={style} />
       </section>
       {result && <SummaryView source={preview?.text} note={result} history={history} />}
     </>

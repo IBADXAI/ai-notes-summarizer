@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 
 from .auth import CurrentUser
@@ -25,10 +25,15 @@ OwnedSummary = Annotated[Summary, Depends(owned_summary)]
 
 
 @router.get("", response_model=list[SummaryOut])
-def list_summaries(user: CurrentUser, db: Database):
+def list_summaries(
+    user: CurrentUser, db: Database,
+    limit: Annotated[int | None, Query(ge=1, le=100)] = None,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
     return db.scalars(
         select(Summary).where(Summary.user_id == user.id)
         .order_by(Summary.updated_at.desc(), Summary.id.desc())
+        .offset(offset).limit(limit)
     ).all()
 
 

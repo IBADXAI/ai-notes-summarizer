@@ -1,5 +1,20 @@
 # Local API reference
 
+## Summary queue and paging · revision 1
+
+GET /api/summaries accepts optional limit (1–100) and offset (zero-based). Omitting limit preserves the original full list. Queue endpoints require an active session. Access to another owner's ID returns 404.
+
+|Under /api/jobs|Contract|
+|---|---|
+|POST /api/jobs|202 with ID, title, state, attempt, error and created_at. Requires retain_source true, source matching SummarizeRequest, optional filename and file_size. Maximum 30 jobs per owner.|
+|GET /api/jobs|Optional offset and limit (1–50). Returns items, more and retention_hours. Full source and output are excluded.|
+|GET /api/jobs/{id}|Job details, original submission and nullable result. Does not add to saved summaries.|
+|POST /api/jobs/{id}/cancel|Cancel queued or processing. Running calls can finish but their results are discarded.|
+|POST /api/jobs/{id}/retry|Requeue a cancelled, failed or interrupted job with a new attempt number. Invalid transitions return 409.|
+|DELETE /api/jobs/{id}|204 for inactive job. Cancel active work first.|
+
+## Core API
+
 FastAPI serves interactive [Swagger](http://127.0.0.1:8000/docs) and [OpenAPI](http://127.0.0.1:8000/openapi.json). React sends same-origin requests via /api. Use JSON except for multipart input and binary downloads. Mutations with a supplied Origin must match the Host and scheme. Do not forward credentials elsewhere.
 
 |Method and path under /api|Input|Success|

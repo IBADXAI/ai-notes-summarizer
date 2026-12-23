@@ -2,7 +2,8 @@
 
 import math
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from threading import Lock
 
 from fastapi import APIRouter, HTTPException, Request
 
@@ -14,6 +15,13 @@ from .extractive import distinct, key_terms, rank
 from .schemas import GeneratedSummary, SummarizeRequest
 
 router = APIRouter(tags=["Summarization"])
+heavy_slot = Lock()
+
+
+def _continue() -> None:
+    pass
+
+
 CHUNK_WORDS = 1200
 OVERLAP = 150
 LENGTHS = {"short": (3, 0.22), "medium": (6, 0.42), "long": (10, 0.68)}
@@ -80,12 +88,13 @@ def _local_candidates(sentences: list[str], title: str) -> list[str]:
 
 
 def _reduce(
-    chunks: list[list[str]], title: str, model: Settings | None
+    chunks: list[list[str]], title: str, model: Settings | None, checkpoint: Callable
 ) -> list[str]:
     """Summarize each chunk, then recursively merge bounded, non-overlapping digests."""
     while len(chunks) > 1:
         merged = []
         for chunk in chunks:
+            checkpoint()
             lines = _unique(chunk)
             if model:
                 lines = _local_candidates(lines, title)
@@ -121,9 +130,11 @@ def _format(points: list[str], style: str) -> str:
 
 
 def _summarize(
-    data: SummarizeRequest, chunks: list[list[str]], word_count: int, model: Settings | None
+    data: SummarizeRequest, chunks: list[list[str]], word_count: int, model: Settings | None,
+    checkpoint: Callable,
 ) -> GeneratedSummary:
-    lines = _reduce(chunks, data.title, model)
+    lines = _reduce(chunks, data.title, model, checkpoint)
+    checkpoint()
     if model:
         lines = _local_candidates(lines, data.title)
     cap, fraction = LENGTHS[data.length]
@@ -157,22 +168,33 @@ def _summarize(
     )
 
 
-def summarize(data: SummarizeRequest, settings: Settings) -> GeneratedSummary:
+def summarize(
+    data: SummarizeRequest, settings: Settings, checkpoint: Callable = _continue
+) -> GeneratedSummary:
+    checkpoint()
     text = clean_text(data.text)
     chunks = chunk_text(list(_sentences(text)))
     if not chunks:
         raise HTTPException(422, "Add some readable text to generate a summary.")
     words = len(text.split())
+    checkpoint()
     try:
         ollama.check_local_model(settings)
-        return _summarize(data, chunks, words, settings)
+        return _summarize(data, chunks, words, settings, checkpoint)
     except ollama.OllamaUnavailable:
         # Restart from the full input if even a single intermediate call failed.
-        return _summarize(data, chunks, words, None)
+        return _summarize(data, chunks, words, None, checkpoint)
 
 
 @router.post("/api/summarize")
 def generate_summary(
     data: SummarizeRequest, request: Request, _user: CurrentUser
 ) -> GeneratedSummary:
-    return summarize(data, request.app.state.settings)
+    if not heavy_slot.acquire(timeout=2):
+        raise HTTPException(409, "Another summary is running. Try again or use the queue.")
+    try:
+        return summarize(data, request.app.state.settings)
+    except MemoryError:
+        raise HTTPException(503, "Low memory. Try a smaller selection.") from None
+    finally:
+        heavy_slot.release()

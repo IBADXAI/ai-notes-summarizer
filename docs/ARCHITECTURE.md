@@ -47,6 +47,23 @@ sequenceDiagram
 
 ## Incremental target
 
+Revision 1 adds a separate opt-in durable queue alongside the transient quick path. Both share one in-process heavy workload lock. Each database has one active worker process. A busy quick request may return 409. Shutdown waits for work to reach a safe checkpoint. A restarted worker never silently resumes private input.
+
+```mermaid
+stateDiagram-v2
+  [*] --> queued
+  queued --> processing
+  queued --> cancelled
+  processing --> completed
+  processing --> failed
+  processing --> cancelled
+  queued --> interrupted
+  processing --> interrupted
+  interrupted --> queued : retry
+  failed --> queued : retry
+  cancelled --> queued : retry
+```
+
 ```mermaid
 flowchart TD
   F[Input] --> X[Validate and extract]
