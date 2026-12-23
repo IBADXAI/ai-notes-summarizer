@@ -1,6 +1,6 @@
 # Nukta · AI Notes Summarizer
 
-*Find the point. Keep what matters.*
+**Find the point. Keep what matters.** See the [project status](docs/PROJECT_STATUS.md), [requirements](docs/SRS.md), [technical audit](docs/AUDIT.md) and [offline policy](docs/ZERO_COST_POLICY.md) for the incremental learning platform work. Development edition, local use only.
 
 Nukta is a private academic workspace for reading lecture notes, making source-based summaries and studying with flashcards. The folded page represents a notebook. The terracotta dot marks the essential point.
 
@@ -399,7 +399,7 @@ npm.cmd run test:e2e
 
 - Pytest uses isolated SQLite files. It covers authentication, ownership, document extraction, single and multi-chunk summaries, fallback behavior, and rejection of non-local model requests.
 - The build checks TypeScript and produces `frontend/dist/`.
-- Playwright builds the app and starts an isolated API on port 8001 and a preview on port 5174. Tests use `backend/playwright.db` and fresh accounts. They cover the account flow, redirects, theme switch, drag and drop, paste, copying cleaned text, upload errors, and mobile scrolling. By default Playwright runs local Chrome. To use its bundled Chromium, run `npx playwright install chromium` and set `PW_CHANNEL=chromium` in the test environment.
+- Playwright builds the app and starts an isolated API on port 8001 and a preview on port 5174. Tests use a unique temporary database and fresh accounts. They cover the account flow, redirects, theme switch, drag and drop, paste, copying cleaned text, upload errors, and mobile scrolling. By default Playwright runs local Chrome. To use its bundled Chromium, run `npx playwright install chromium` and set `PW_CHANNEL=chromium` in the test environment.
 - Browser tests force the offline engine, verify both summary styles, watch for requests outside loopback, and exercise saving, searching, reopening, downloading, and deleting notes. API tests read back all three export formats and verify cross-account denial.
 - The added Playwright tests cover notebook controls, the sample pipeline, chart calculations, cancellation, card review, nested dialogs, library sorting and saved titles. Automated axe checks cover representative states. They supplement manual keyboard and screen-reader testing. For a Vite development-server check, set `$env:NUKTA_DEV_TEST='1'` and run `.\node_modules\.bin\playwright.cmd test study` inside `frontend`.
 - The normal development database is `backend/notes.db`. Virtual environments, dependency folders, secrets, SQLite files, test outputs, Hugging Face caches, and Parquet data are excluded from Git.

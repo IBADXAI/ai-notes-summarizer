@@ -1,0 +1,31 @@
+# Local API reference
+
+FastAPI serves interactive [Swagger](http://127.0.0.1:8000/docs) and [OpenAPI](http://127.0.0.1:8000/openapi.json). React sends same-origin requests via /api. Use JSON except for multipart input and binary downloads. Mutations with a supplied Origin must match the Host and scheme. Do not forward credentials elsewhere.
+
+|Method and path under /api|Input|Success|
+|---|---|---|
+|GET /health|Public|200 status ok after DB query|
+|POST /auth/register|email, password, optional name|201 public user and cookie|
+|POST /auth/login|email, password, optional remember_me|200 public user and cookie|
+|GET /auth/session|Optional cookie|200 user or null|
+|GET /auth/me|Active cookie|200 id, email, name|
+|POST /auth/logout|Optional cookie|204 revoke current session and clear cookie|
+|POST /documents/upload|Authenticated multipart file PDF, DOCX or TXT up to 10 MiB|200 filename, text, word_count, character_count. No saved row|
+|POST /summarize|text up to 10 Mi characters, optional title, length, style|200 summary, key_terms, key_takeaways, engine_used, chunk_count, compression_ratio|
+|GET /summaries|Active cookie|200 owned notes ordered by updated_at then id descending|
+|POST /summaries|SummaryCreate|201 stored note|
+|GET /summaries/{id}|Owned ID|200 stored note|
+|PATCH /summaries/{id}|Nonempty subset of title and content|200 updated note|
+|DELETE /summaries/{id}|Owned ID|204|
+|POST /summaries/export/{format}|SummaryCreate|200 attachment without saving|
+|GET /summaries/{id}/export/{format}|Owned ID|200 attachment|
+
+The session cookie is notes_session, HttpOnly, SameSite Strict, scoped to /api. Default expiry is 12 hours, remembered login 30 days. Registration requires at least 8 characters and passwords fit 72 UTF-8 bytes. Name limit is 80.
+
+SummaryCreate requires title (1–200) and content (1–100000, alias summary). Optional metadata is in [schema](DATABASE_SCHEMA.md). Styles are bullet_points and structured_headings. Length is short, medium (default) or long. Engine is extractive or ollama. Format is pdf, docx or txt. Stored notes add id, user_id, created_at and updated_at. Definitions are term/definition pairs.
+
+```json
+{"text":"Regression predicts a numerical value. Classification assigns a category.","length":"short","style":"bullet_points"}
+```
+
+Errors use a detail message. Expect 400 empty file, 401 missing or invalid credentials, 403 mismatched origin, 404 unavailable owned resource, 409 duplicate account, 413 size or expansion, 415 unsupported format, 422 invalid schema or unreadable material. Proposed retrieval, study, media and exchange interfaces are design work. Never call an unchecked model URL from the UI.

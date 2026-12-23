@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test'
 import { randomBytes } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const python = process.platform === 'win32' ? '.venv\\Scripts\\python.exe' : '.venv/bin/python'
 const api = 'http://127.0.0.1:8001'
@@ -16,7 +18,7 @@ export default defineConfig({
       env: {
         JWT_SECRET: randomBytes(48).toString('hex'),
         COOKIE_SECURE: 'false',
-        DATABASE_PATH: 'playwright.db',
+        DATABASE_PATH: join(tmpdir(), 'nukta-test-' + randomBytes(16).toString('hex') + '.db'),
         OLLAMA_ENABLED: 'false',
       },
       url: api + '/api/health',

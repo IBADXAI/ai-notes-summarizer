@@ -1,0 +1,21 @@
+# Local engine requirements
+
+The pure-Python path needs no weights. Set OLLAMA_ENABLED=false before starting the API for a deterministic CPU demonstration. The default optional tag is qwen2.5:7b. With no suitable running daemon or invalid metadata, the full source is reranked locally. No pull endpoint is used.
+
+## Intake inventory
+
+The following are manifest layer byte sums observed on this machine. They exclude overhead and may share layers. They do not establish available RAM, daemon readiness, speed, provenance or license clearance.
+
+|Candidate|Layer bytes|Decision|
+|---|---:|---|
+|qwen2.5:1.5b|986062262|Lower storage candidate. Verify exact variant before enabling.|
+|qwen2.5:3b|1929912802|Review its own license separately before use.|
+|qwen2.5:7b|4683087703|Existing default. Verify actual local GGUF through the service before selection.|
+
+Use one workload on the 4-core, 16 GB reference machine. Weights, context cache, desktop processes and integrated GPU share memory. Allow headroom and avoid concurrent speech and language models. Measure cold startup and peak working set. Baseline context 3072, generation cap 256, temperature zero, default per-call timeout 90 s. The [prior measurement](verification.md) is historical.
+
+## Installation boundary
+
+No weights are required for startup. Select only an already installed local tag via OLLAMA_MODEL, restart and verify engine_used. Do not treat a cloud alias as local. A future optional installation manager must show exact artifact, attribution, license, download bytes, expected footprint, available disk, CPU/RAM and compatibility before a separate explicit choice. Never infer permission from a missing model. A destination change must preserve existing storage. No automated acquisition is enabled.
+
+Tesseract, whisper-cli and FFmpeg were absent from PATH at intake. This does not rule out custom installations. OCR language packs, recognition weights and TTS voices each require local detection, license verification and resource testing. Do not silently use browser-hosted speech services.

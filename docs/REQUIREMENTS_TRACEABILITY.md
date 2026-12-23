@@ -1,0 +1,49 @@
+# Requirements traceability
+
+Each phase annex contains the detailed subcases. Tests in this table are acceptance targets. Actual evidence is in [project status](PROJECT_STATUS.md) and [baseline](AUDIT.md).
+
+|ID|Starting code and test surfaces|Required verification|
+|---|---|---|
+|[FR-001](codex-prompts/phase-00.md)|README.md, docs/verification.md, evaluation/, backend/tests/, frontend/e2e/|Reconcile recorded scores and counts, run all suites and verify 24 standalone prompts and links.|
+|[FR-002](codex-prompts/phase-01.md)|frontend/src/{Brand,StudyScene,AuthPage,Dashboard}.tsx, styles.css, scene.css, workspace.css, backend/app/exports.py|Inspect actual captures at seven widths, keyboard-only open/turn/close, theme reload, reduced motion, axe and export round trips.|
+|[FR-003](codex-prompts/phase-02.md)|backend/app/{database,models,main,auth,config,summaries,summarizer}.py, frontend/src/{api.ts,SummaryWorkspace.tsx}|Migrate a disposable legacy DB twice, log in, compare timestamps and exports, restore, interrupt, retry and deny a second account.|
+|[FR-004](codex-prompts/phase-03.md)|backend/app/documents.py, backend/tests/test_documents.py, frontend/src/{Dashboard,DocumentWorkspace}.tsx, useTextPreview.ts|Drop multiple formats and sample, locate page/slide/paragraph/time, reject unreadable files and duplicates, verify move, archive and deletion across accounts.|
+|[FR-005](codex-prompts/phase-04.md)|backend/app/{documents,extractive,ollama}.py, frontend/src/{Dashboard.tsx,api.ts}|Check exact locator and quote on annotated multi-source questions, deletion, irrelevant query, malicious instructions, no-model fallback and owner separation.|
+|[FR-006](codex-prompts/phase-05.md)|backend/app/{summarizer,extractive,schemas,summaries}.py, frontend/src/{SummaryView,SummaryWorkspace,SavedHistory}.tsx|Exercise all five concept states and exact-fit and insufficient budgets, reopen original and verify every restored quote.|
+|[FR-007](codex-prompts/phase-06.md)|backend/app/{extractive,summarizer}.py, evaluation/evaluate_summaries.py, frontend/src/SummaryWorkspace.tsx|Test absent vs zero signals, all unavailable, extreme weights, deterministic ties, zero budget, prerequisites and two contrasting learner profiles.|
+|[FR-008](codex-prompts/phase-07.md)|backend/app/{documents,summarizer}.py, frontend/src/{Dashboard,DocumentWorkspace}.tsx|Use hand-counted repeated questions, missing marks, unseen topics and all duration presets, prohibit predictions.|
+|[FR-009](codex-prompts/phase-08.md)|backend/app/{models,schemas,auth}.py, frontend/src/{Dashboard.tsx,metrics.ts}|Verify answer keys and distractors, no score from missing history, delayed feedback, reassessment and total reset.|
+|[FR-010](codex-prompts/phase-09.md)|frontend/src/{Flashcards,SummaryView}.tsx, flashcards.css, backend/app/models.py|Use a fixed clock for all ratings, lapses, restart, overdue boundary, deletion, shuffle, keyboard and touch.|
+|[FR-011](codex-prompts/phase-10.md)|backend/app/{documents,ollama,schemas}.py, frontend/src/{Dashboard,Modal}.tsx|Compare complete, incomplete and disputed answers against an annotated rubric and verify uploaded code remains inert.|
+|[FR-012](codex-prompts/phase-11.md)|backend/app/{exports,summarizer,config}.py, frontend/src/{Dashboard,SummaryView}.tsx|Decode complete and chapter files, compare durations and seek offsets, distinguish speakers and reject another owner or unavailable voice.|
+|[FR-013](codex-prompts/phase-12.md)|backend/app/{config,main}.py, frontend/src/{Dashboard.tsx,api.ts}|Deny permission, cancel mid-recording, inspect storage, test offline turns, interruption and missing recognition.|
+|[FR-014](codex-prompts/phase-13.md)|backend/app/{exports,schemas}.py, backend/tests/test_history.py, frontend/src/SummaryView.tsx|Reopen each format, inspect slide/print overflow, check citations, formula-safe CSV and source-derived numbers.|
+|[FR-015](codex-prompts/phase-14.md)|backend/app/{extractive,models}.py, frontend/src/{Dashboard,Engine}.tsx|Verify source vs inference labels, rejected links, keyboard navigation, removal and cross-account exclusions.|
+|[FR-016](codex-prompts/phase-15.md)|backend/app/{auth,schemas,exports}.py, frontend/src/{Dashboard,Modal}.tsx|Round-trip an approved concept between two synthetic accounts, inspect bytes for identifiers, reject malformed packs and test revocation.|
+|[FR-017](codex-prompts/phase-16.md)|frontend/src/{metrics.ts,Dashboard.tsx,Engine.tsx}, backend/app/summaries.py|Cross-check counts, ratios and time filters against known events, missing data, reset and another account.|
+|[FR-018](codex-prompts/phase-17.md)|evaluation/{evaluate_summaries.py,test_evaluation.py,data/}, frontend/src/Engine.tsx|Reproduce five legacy scores, verify labeled passage ranks by hand and record unavailable models and missing human ratings.|
+|[FR-019](codex-prompts/phase-18.md)|frontend/src/{Engine,DocumentWorkspace}.tsx, engine.css, backend/app/{extractive,summarizer}.py|Compare sample stage outputs against actual functions and distinguish optional, simulated and live stages.|
+|[FR-020](codex-prompts/phase-19.md)|frontend/src/{styles,scene,reading,workspace,engine,flashcards}.css, frontend/e2e/|Inspect each route and dialog in both themes across seven widths, keyboard, axe, overflow and animation idle state.|
+|[FR-021](codex-prompts/phase-20.md)|backend/app/{auth,config,main,documents,exports,database}.py, frontend/src/api.ts, backend/tests/|Test revoked and expired sessions, two owners for every resource, malformed inputs, offline traffic, export inspection and restored logins.|
+|[FR-022](codex-prompts/phase-21.md)|README.md, frontend/{package.json,vite.config.ts}, backend/app/{main,database,config}.py|Test clean Windows install, drive change, offline restart, port conflicts, shutdown, uninstall preservation and entitlement matrix.|
+|[FR-023](codex-prompts/phase-22.md)|backend/tests/, evaluation/test_evaluation.py, frontend/{e2e/,playwright.config.ts,package.json}|Run all 23 journey steps, type check, build, pytest, Playwright, consistency and configured lint checks, classify every failure and skip.|
+|[FR-024](codex-prompts/phase-23.md)|README.md, docs/, backend/requirements.txt, frontend/package-lock.json|Reinstall from an inspected allowlisted package, run demo offline and reconcile every count, risk, notice and handoff.|
+|NFR-001|02, 20 · database.py|Migrate a disposable copy twice and reopen original account and note with unchanged identity, content and dates.|
+|NFR-002|All · ollama.py, vite.config.ts|Exercise auth, upload, generation, export and study with outbound requests monitored and Ollama disabled. Reject remote model aliases.|
+|NFR-003|02–16, 20 · auth.py|Exercise two accounts plus a guest on every new endpoint. Inspect sharing bytes and deletion cascades.|
+|NFR-004|02, 11, 12, 22 · config.py|Record timings and working set on target hardware. Stress a large input, cancel a job and verify capacity recovers.|
+|NFR-005|01, 19, 22 · e2e/|Run axe and keyboard journeys, inspect both themes and seven widths. Include assistive technology review before release.|
+|NFR-006|04–15 · extractive.py|Inspect quoted spans against source IDs, remove evidence and confirm abstention. No fabricated scores.|
+|NFR-007|06, 17 · evaluation/|Record versioned inputs, budgets, actual engines, outputs, latency and sample counts. Separate human protocols.|
+|NFR-008|00, 21, 23 · release archive|Inventory final artifacts, inspect archive and test an offline clean install with no preexisting account or weights.|
+|NFR-009|02, 11, 22 · jobs|Interrupt during processing, restart, retry once, cancel and purge while checking other owners.|
+|NFR-010|02, 21 · local model settings|Show installed state, verified license, download bytes, disk use, memory and device fit before explicit consent. Exercise refusal without a request.|
+
+## Baseline regression mapping
+
+- UC1 → FR-002/004/006/010/014. Run test_api, test_documents, test_summarizer, test_history and all original browser specs.
+- UC2 → FR-003–005 and NFR-003/006. Require source selection and negative ownership tests.
+- UC3 → FR-006–011 and FR-017. Require annotated concept and learning history fixtures.
+- UC4 → FR-012/013. Require decoded media, permission, cancellation and fallback tests.
+- UC5 → FR-016/021. Require byte-level export inspection and revocation cases.
+- UC6 → FR-003/021/022. Require upgrade and restore using disposable copies.

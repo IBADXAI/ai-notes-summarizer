@@ -1,0 +1,49 @@
+# Nukta · project status
+
+23 December 2026 · local development only. Start with the [audit](AUDIT.md), [specification](SRS.md) and [traceability matrix](REQUIREMENTS_TRACEABILITY.md). Use the linked prompts to resume. A status covers the complete requirement. A tested subset does not imply a phase is finished.
+
+|Requirement|Phase and scope|Status|Evidence or next gap|
+|---|---|---|---|
+|FR-001|[00 · Audit and requirements](codex-prompts/phase-00.md)|Tested|See AUDIT.md for baseline and open risks|
+|FR-002|[01 · Identity and navigation](codex-prompts/phase-01.md)|In progress|Existing palette, assets, auth and study screens. Finish navigation and settings.|
+|FR-003|[02 · Persistence and jobs](codex-prompts/phase-02.md)|In progress|ORM and additive legacy handling exist. Versioning, recovery, paging and jobs pending.|
+|FR-004|[03 · Private notebooks](codex-prompts/phase-03.md)|In progress|Preview, sample and three parsers only. No retained notebooks.|
+|FR-005|[04 · Ask Nukta](codex-prompts/phase-04.md)|Not started|No retrieval or scoped citations.|
+|FR-006|[05 · Summary repair](codex-prompts/phase-05.md)|In progress|Three lengths, two formats, glossary and comparison. Repair pending.|
+|FR-007|[06 · Adaptive selection](codex-prompts/phase-06.md)|Not started|Test absent vs zero signals, all unavailable, extreme weights, deterministic ties, zero budget, prerequisites and two contrasting learner profiles.|
+|FR-008|[07 · Exam intelligence](codex-prompts/phase-07.md)|Not started|Use hand-counted repeated questions, missing marks, unseen topics and all duration presets, prohibit predictions.|
+|FR-009|[08 · Learning and assessments](codex-prompts/phase-08.md)|Not started|Verify answer keys and distractors, no score from missing history, delayed feedback, reassessment and total reset.|
+|FR-010|[09 · Spaced repetition](codex-prompts/phase-09.md)|In progress|Session-only cards and flip. Persistence and scheduling pending.|
+|FR-011|[10 · Practice viva](codex-prompts/phase-10.md)|Not started|Compare complete, incomplete and disputed answers against an annotated rubric and verify uploaded code remains inert.|
+|FR-012|[11 · Audio Studio](codex-prompts/phase-11.md)|Not started|Decode complete and chapter files, compare durations and seek offsets, distinguish speakers and reject another owner or unavailable voice.|
+|FR-013|[12 · Voice dialogue](codex-prompts/phase-12.md)|Not started|Deny permission, cancel mid-recording, inspect storage, test offline turns, interruption and missing recognition.|
+|FR-014|[13 · Content Studio](codex-prompts/phase-13.md)|Not started|PDF, DOCX, TXT summary exports only.|
+|FR-015|[14 · Knowledge maps](codex-prompts/phase-14.md)|Not started|Verify source vs inference labels, rejected links, keyboard navigation, removal and cross-account exclusions.|
+|FR-016|[15 · Knowledge Exchange](codex-prompts/phase-15.md)|Not started|Round-trip an approved concept between two synthetic accounts, inspect bytes for identifiers, reject malformed packs and test revocation.|
+|FR-017|[16 · Learning Insights](codex-prompts/phase-16.md)|In progress|Saved summary totals and estimates only.|
+|FR-018|[17 · Research evaluation](codex-prompts/phase-17.md)|In progress|Recorded five samples, no adaptive comparison.|
+|FR-019|[18 · How Nukta Works](codex-prompts/phase-18.md)|In progress|Seven existing stages. No retrieval or adaptive trace.|
+|FR-020|[19 · Motion and visual QA](codex-prompts/phase-19.md)|In progress|Motion on scene, folder, cards and generation. Broader review pending.|
+|FR-021|[20 · Security and privacy](codex-prompts/phase-20.md)|In progress|Authentication and owner checks for summaries. Privacy and rate controls incomplete.|
+|FR-022|[21 · Windows packaging](codex-prompts/phase-21.md)|Not started|Test clean Windows install, drive change, offline restart, port conflicts, shutdown, uninstall preservation and entitlement matrix.|
+|FR-023|[22 · Regression and performance](codex-prompts/phase-22.md)|In progress|Existing backend, evaluation and browser coverage. Full journey pending.|
+|FR-024|[23 · Delivery and viva](codex-prompts/phase-23.md)|In progress|Existing startup README and prior verification. No release package.|
+
+|Requirement|Cross-cutting obligation|Status|
+|---|---|---|
+|NFR-001|Preserve private data and working contracts through versioned upgrades and verified recovery.|In progress|
+|NFR-002|Keep processing local and free of paid services, external telemetry and model pulls.|In progress|
+|NFR-003|Require a current owner on every private operation and informed consent for retained material.|In progress|
+|NFR-004|Remain useful on the CPU without a model. Bound memory, CPU, concurrency, text sizes and time.|In progress|
+|NFR-005|Support keyboard, responsive themes, motion reduction and comprehensible errors.|In progress|
+|NFR-006|Tie educational claims to verifiable evidence, identify uncertainty and preserve versions.|In progress|
+|NFR-007|Reproduce research and distinguish evidence from speculation.|In progress|
+|NFR-008|Ship only redistributable, verified components with notices and no private files.|Not started|
+|NFR-009|Recover interrupted tasks safely with explicit states, no accidental replay and bounded retention.|Not started|
+|NFR-010|Limit optional installations to informed choices.|Not started|
+
+Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
+
+## Verification log
+
+- 00 · On baseline 871c0bd, backend 31 passed, evaluation 5 passed, Chrome 15 passed, type check and production build passed. See [audit](AUDIT.md). [Next session](NEXT_SESSION_HANDOFF.md).
