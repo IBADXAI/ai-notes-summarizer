@@ -1,5 +1,9 @@
 # Nukta change log
 
+## 2026-12-23 · 04
+- Added Ask Nukta, selected-source sparse retrieval, optional Ollama ranking, conversation history and quote streaming with clickable evidence.
+- Introduced revision 3 vectors and conversation ownership links. Source deletion, replacement or a move removes affected conversations. Updated notebook warnings accordingly.
+
 ## 2026-12-23 · 03
 - Added private notebook management and consented batch import, preview, search, source selection, folder labels, tags and combined summaries. The sample lecture is shared with Home.
 - Added PPTX slide ordering, CSV rows, Markdown headings, paragraph and PDF page references, installed Windows OCR and editable transcription. WAV is conditional on a separately installed local whisper.cpp engine.

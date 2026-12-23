@@ -13,6 +13,7 @@ from .database import Database
 from .documents import clean_text
 from .ingestion import MAX_CHARS, extract
 from .models import Notebook, Passage, Source, utc_now
+from .retrieval import vectorize
 from .schemas import Input
 
 router = APIRouter(prefix="/api/notebooks", tags=["Private notebooks"])
@@ -128,7 +129,7 @@ def store_parts(db: Database, source: Source, parts: list[tuple[str, str]]):
     try:
         db.flush()
         db.execute(insert(Passage), [
-            dict(source_id=source.id, position=i, locator=locator, text=value)
+            dict(source_id=source.id, position=i, locator=locator, text=value, vector=vectorize(value))
             for i, (locator, value) in enumerate(parts)
         ])
         db.commit()

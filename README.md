@@ -71,6 +71,12 @@ For persistent sources, go to **My Notebooks**. Create a notebook with a subject
 
 Notebook imports also accept Markdown, CSV, PPTX, PNG and JPEG. Images use the installed Windows OCR language. OCR confidence is unknown, so review and edit the transcription. Scanned PDFs require individual page images. WAV requires an existing local whisper.cpp CLI and model configured through WHISPER_EXECUTABLE and WHISPER_MODEL. Only 16 kHz mono 16-bit PCM WAV within the upload limit is accepted. No transcription model was downloaded or tested. Batch cancellation stops remaining files once the current file finishes.
 
+### Ask Nukta
+
+Choose a notebook, check the sources you want to use and enter a question. Try “What is regression?” on the sample. An answer consists of exact source passages. Click a citation to inspect the highlighted text at its recorded location. Try a comparison across two selected files, save an answer as a separate note, or search previous questions. Changing sources starts a new conversation. Removing, moving or correcting a linked source invalidates its conversations. Deleting a conversation leaves separately saved notes alone.
+
+Retrieval uses local sparse term counts with BM25 and TF-IDF cosine similarity. No embedding download is needed. Optional Ollama ranking may only reorder matching passages. The search can miss synonyms or return a passage that mentions a topic without answering the question. Inspect the evidence before relying on it.
+
 ### Quick notes on Home
 
 **Background summaries** on Home lets you queue a job after explicitly agreeing to retain the full source. Open the same section to check status, cancel, retry, read or remove a job. Save its summary separately to keep it in My Library. Inactive jobs expire after 24 hours by default. Ordinary quick generation remains transient. One heavy summary runs at a time. Use one API process per database.

@@ -10,7 +10,8 @@ from sqlalchemy.schema import CreateColumn
 
 from .backup import SCHEMA_VERSION, snapshot, validate
 from .config import ROOT, Settings
-from .models import Base, Summary
+from .models import Base, Passage, Summary
+from .retrieval import vectorize
 
 
 def make_engine(settings: Settings) -> Engine:
@@ -46,6 +47,24 @@ def initialize_database(engine: Engine) -> None:
         if version < 2:
             for name in ("notebooks", "sources", "passages"):
                 Base.metadata.tables[name].create(connection, checkfirst=True)
+        if version < 3:
+            if "vector" not in {c["name"] for c in inspect(connection).get_columns("passages")}:
+                connection.exec_driver_sql("ALTER TABLE passages ADD COLUMN vector JSON NOT NULL DEFAULT '{}'")
+                rows = connection.exec_driver_sql("SELECT id,text FROM passages")
+                for pid, text in rows:
+                    connection.execute(Passage.__table__.update().where(Passage.id == pid)
+                                       .values(vector=vectorize(text)))
+            for name in ("conversations", "conversation_sources", "turns"):
+                Base.metadata.tables[name].create(connection, checkfirst=True)
+            for action, event_name in (("DELETE", "delete"), ("UPDATE OF notebook_id, fingerprint", "change")):
+                connection.exec_driver_sql(f"""
+                    CREATE TRIGGER IF NOT EXISTS forget_source_{event_name} BEFORE {action} ON sources
+                    BEGIN
+                        DELETE FROM conversations WHERE id IN (
+                            SELECT conversation_id FROM conversation_sources WHERE source_id=OLD.id
+                        );
+                    END
+                """)
         for table in Base.metadata.sorted_tables:
             actual = {c["name"] for c in inspect(connection).get_columns(table.name)}
             if set(table.c.keys()) - actual:

@@ -108,6 +108,42 @@ class Passage(Base):
     position: Mapped[int]
     locator: Mapped[str] = mapped_column(String(120))
     text: Mapped[str] = mapped_column(Text)
+    vector: Mapped[dict[str, int]] = mapped_column(JSON, deferred=True)
+
+
+class Conversation(Base):
+    __tablename__ = "conversations"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    notebook_id: Mapped[int] = mapped_column(ForeignKey("notebooks.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    updated_at: Mapped[datetime] = mapped_column(default=utc_now)
+
+
+class ConversationSource(Base):
+    __tablename__ = "conversation_sources"
+
+    conversation_id: Mapped[int] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"), primary_key=True
+    )
+    source_id: Mapped[int] = mapped_column(
+        ForeignKey("sources.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+
+
+class Turn(Base):
+    __tablename__ = "turns"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conversation_id: Mapped[int] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"), index=True
+    )
+    question: Mapped[str] = mapped_column(String(500))
+    engine: Mapped[str] = mapped_column(String(16))
+    citations: Mapped[list[dict]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)
 
 
 class SummaryJob(Base):

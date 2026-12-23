@@ -1,5 +1,11 @@
 # Local API reference
 
+## Ask Nukta · revision 3
+
+Under /api/notebooks/{id}/conversations, GET returns up to 100 most recent owned threads, with optional search across question text. GET /{thread_id} returns selected source IDs and chronological turns. DELETE /{thread_id} deletes only the chat. POST /suggestions takes an ids array and returns definition-based prompts.
+
+POST to the collection with ids, question (1–500 characters), optional conversation_id and optional use_model. A follow-up must use the same source set. The response is application/x-ndjson, with a header containing conversation_id, turn id, question and engine, then zero to five citation objects, then a done record. No citations means insufficient evidence. A client stopping the stream can still find the committed turn in history. Ownership and source fingerprints are checked before commit. Source changes can return 409. Saved notes are independent copies.
+
 ## Private notebook API · revision 2
 
 All routes require authentication and owner matching. Use /api/notebooks as the prefix. Root GET orders pinned then recently opened notebooks and includes counts. Root POST creates a notebook from title, subject, color, cover, archived and pinned. Only title is required. PUT /{id} replaces those settings, DELETE /{id} cascades, and POST /{id}/open updates recency.

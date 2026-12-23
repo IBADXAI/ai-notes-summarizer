@@ -11,7 +11,7 @@ import type { History } from './useSavedNotes'
 import type { TextPreview } from './useTextPreview'
 import './notebooks.css'
 
-type Book = {
+export type Book = {
   id: number
   title: string
   subject: string
@@ -22,7 +22,7 @@ type Book = {
   count: number
   opened_at: string
 }
-type Source = {
+export type Source = {
   id: number
   filename: string
   folder: string
@@ -34,12 +34,12 @@ type Source = {
   corrected: boolean
 }
 type Part = { id: number; locator: string; text: string }
-type Preview = { source: Source; parts: Part[] }
+export type Preview = { source: Source; parts: Part[] }
 const base = '/notebooks'
 const matches = (text: string, query: string) =>
   text.toLowerCase().includes(query.trim().toLowerCase())
 
-function useRows<T>(path: string, history: History) {
+export function useRows<T>(path: string, history: History) {
   const [rows, setRows] = useState<T[]>()
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
@@ -521,7 +521,8 @@ function Reader({
               Review OCR · {source.corrected ? 'Manually edited' : 'Confidence unavailable'}
             </summary>
             <p>
-              Check the transcription against the image. Your changes replace the extracted text.
+              Check the transcription against the image. Saving replaces the extracted text and
+              removes conversations that reference this source.
             </p>
             <textarea
               aria-label="Correct transcription"
@@ -742,12 +743,13 @@ function Binder({
           <p>{selected.map((s) => s.filename).join(', ')}</p>
           {action === 'remove' ? (
             <p>
-              This deletes the selected sources and their extracted text. Saved summaries and jobs
-              stay separate.
+              This deletes the selected sources, their extracted text and linked conversations.
+              Saved summaries and jobs stay separate.
             </p>
           ) : (
             <>
-              <p>Replace folder and tags on all selected sources.</p>
+              <p>Replace folder and tags on all selected sources. Moving to another notebook
+                deletes linked conversations.</p>
               <label>
                 Notebook
                 <select name="destination" defaultValue={book.id}>

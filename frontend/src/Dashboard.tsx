@@ -6,6 +6,7 @@ import {
   Clock3,
   FileText,
   LibraryBig,
+  MessagesSquare,
   LogOut,
   NotebookPen,
   NotebookTabs,
@@ -34,10 +35,12 @@ function watchMenu(notify: () => void) {
 
 const Engine = lazy(() => import('./Engine'))
 const Notebooks = lazy(() => import('./Notebooks'))
+const Ask = lazy(() => import('./Ask'))
 const tabs = [
   { id: 'workspace', label: 'Home', icon: House },
   { id: 'history', label: 'My Library', icon: LibraryBig },
   { id: 'notebooks', label: 'My Notebooks', icon: NotebookTabs },
+  { id: 'ask', label: 'Ask Nukta', icon: MessagesSquare },
   { id: 'engine', label: 'How Nukta Works', icon: Route },
   { id: 'settings', label: 'Settings', icon: Settings2 },
 ] as const
@@ -179,7 +182,7 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
                 <Icon size={19} />
                 <span className="tab-wide">{label}</span>
                 <span className="tab-narrow" aria-hidden="true">
-                  {id === 'engine' ? 'Pipeline' : label.replace(/^My /, '')}
+                  {id === 'ask' ? 'Ask' : id === 'engine' ? 'Pipeline' : label.replace(/^My /, '')}
                 </span>
               </button>
             ))}
@@ -274,6 +277,13 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             hidden={active !== 'settings'}
           >
             {active === 'settings' && <Settings />}
+          </div>
+          <div role="tabpanel" id="ask-panel" aria-labelledby="ask-tab" hidden={active !== 'ask'}>
+            {active === 'ask' && (
+              <Suspense fallback={<p role="status">Loading sources…</p>}>
+                <Ask history={history} openBooks={() => setActive('notebooks')} />
+              </Suspense>
+            )}
           </div>
           <div
             role="tabpanel"

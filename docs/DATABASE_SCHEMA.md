@@ -1,5 +1,9 @@
 # SQLite ownership and recovery
 
+## Revision 3
+
+Passages gain a sparse term-frequency vector, backfilled for existing text. conversations belongs to a notebook. conversation_sources links the immutable selected sources. turns stores the question, actual ranking engine and checked source quotations with passage and source IDs. Each dependency cascades on parent deletion. SQLite triggers remove linked conversations before a source deletion, move to another notebook or fingerprint change. Folder and tag edits preserve history. Refreshing an OCR transcript changes the fingerprint when its text changes. Stored source excerpts and manually saved answers are private data, including in separate backups.
+
 ## Revision 2
 
 Notebook ownership follows users → notebooks → sources → passages. The foreign keys cascade and each table has non-reusable SQLite IDs. Notebooks carry title, subject, colour, cover inscription, pin, archive and last open time. Sources store filename, byte count, word and character counts, one folder label, JSON tags, OCR flags and a SHA-256 digest of extracted text unique within the notebook. Ordered passages carry source ID, position, locator and text. The unique source/position index preserves order. No binary is stored. One source can move only between notebooks owned by the signed-in user. Batch moves roll back on conflicts. Saved summaries and background jobs are independent records.
