@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-23 · 06
+- Added deterministic time-budgeted TF-IDF and adaptive comparison, per-topic missing-signal normalization, direct prerequisite handling, OCR discount, local feedback and explicit JSON export. Documented scoring and study design.
+
 ## 2026-12-23 · 05
 - Added local coverage analysis, budget-limited evidence restoration, source line and notebook citations and extractive study formats. Added private annotations, request time and a separate original in saved revisions.
 

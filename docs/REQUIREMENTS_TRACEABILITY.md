@@ -1,5 +1,7 @@
 # Requirements traceability
 
+FR-007 maps to adaptive.py, Adaptive.tsx, test_adaptive.py and adaptive.spec.ts. Verify distinct choices for the same two definitions when weakness is reversed, decimal minute rounding, budget exhaustion, absent versus zero signals, prerequisite handling and downloaded run settings.
+
 FR-006 maps to repair.py, Repair.tsx, test_repair.py and repair.spec.ts. The deterministic fixture covers all five states, missing evidence, exact-fit and too-small budgets. The browser flow checks individual and automatic restoration, source highlighting and a saved original with private notes.
 
 FR-005, UC2 and NFR-006 map to retrieval.py, chat.py, test_chat.py and ask.spec.ts. Inspect quoted substrings in the reader, source selection on follow-ups, malicious input, no-hit behavior, second account denial and invalidation on source changes. Live model ranking is distinct from the mocked ID check.

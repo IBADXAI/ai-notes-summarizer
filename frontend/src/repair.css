@@ -75,3 +75,49 @@
     font-size: 0.79rem;
   }
 }
+
+.adaptive-row label {
+  flex: 1 1 80px;
+  text-transform: capitalize;
+  min-width: 0;
+}
+.adaptive-row label:first-child {
+  flex: 2 1 150px;
+}
+.adaptive-row input {
+  width: 100%;
+}
+.comparison-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 20px 0;
+}
+.comparison-columns section {
+  border-top: 2px solid var(--color-clay);
+  padding-top: 16px;
+}
+.comparison-columns h3 {
+  font: 550 1.3rem/1.2 var(--font-display);
+}
+.comparison-columns p {
+  margin-top: 12px;
+  line-height: 1.6;
+  font-size: 0.92rem;
+}
+.comparison-columns .text-link {
+  text-align: left;
+  font-size: 0.84rem;
+}
+.review textarea {
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid var(--color-check);
+  border-radius: 4px;
+  padding: 10px;
+}
+@media (max-width: 700px) {
+  .comparison-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -101,6 +101,8 @@ The cleaner normalizes Unicode to NFC, collapses horizontal whitespace, removes 
 
 ## Saved notes and exports
 
+**Adaptive revision** appears after generation. Set reading speed in Settings and enter study and practice time. You can provide a topic, syllabus importance, self-assessed weakness and historical occurrence between 0 and 1. Unknowns stay blank. Compare the same word budget under both selectors. Click evidence links to check the source, save the adaptive draft or explicitly download a private comparison log. See the [algorithm](docs/ADAPTIVE_ALGORITHM.md) and [research design](docs/RESEARCH_METHODOLOGY.md).
+
 After generating a summary, open **Review coverage & repair summary**. Enter one syllabus topic per line and set a total word limit. **Check coverage** compares topic phrases and definitions with the draft. Inspect the source link, restore individual supported omissions or apply **Repair automatically**. A separate draft can be saved with the original preserved. For other study formats choose definitions, possible formulas, selected topics, headings, executive or exam revision. These are extractive heuristics. A missing phrase may have a synonym. A match does not establish mastery or correct mathematics.
 
 **Personal notes** are stored with a saved summary and excluded from exports. Generation timing measures elapsed client request time, including local transport. The review table compares the original with the selected material. Reopen a saved revision to inspect its original text. The interactive coverage report and citation buttons are available while the source preview is open.

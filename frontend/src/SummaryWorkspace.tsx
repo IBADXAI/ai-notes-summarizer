@@ -4,6 +4,7 @@ import { api, ApiError, errorMessage } from './api'
 import SummaryView from './SummaryView'
 import JobQueue from './JobQueue'
 import Repair from './Repair'
+import Adaptive from './Adaptive'
 import type { TextPreview } from './useTextPreview'
 import type { History, Length, Note, Result, Style } from './useSavedNotes'
 
@@ -165,6 +166,7 @@ export default function SummaryWorkspace({
       </section>
       {result && <SummaryView source={preview?.text} note={result} history={history} />}
       {result && preview && <Repair note={result} preview={preview} history={history} />}
+      {result && preview && <Adaptive note={result} preview={preview} history={history} />}
     </>
   )
 }

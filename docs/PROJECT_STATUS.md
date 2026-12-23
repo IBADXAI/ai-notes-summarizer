@@ -10,7 +10,7 @@
 |FR-004|[03 · Private notebooks](codex-prompts/phase-03.md)|In progress|Notebook management, private sources, import, organization, search, preview, printed English OCR correction and combined summaries tested. WAV needs local whisper.cpp. No numeric OCR confidence or handwriting model.|
 |FR-005|[04 · Ask Nukta](codex-prompts/phase-04.md)|In progress|Selected-source hybrid lexical retrieval, citation streaming, highlighting, history, follow-ups and abstention tested. Sparse term vectors only. Optional model reranking tested with mock selection.|
 |FR-006|[05 · Summary repair](codex-prompts/phase-05.md)|In progress|Quick and multi-source coverage, six additional study modes, evidence, manual/automatic repair, original version and annotations tested. Saved coverage links and richer comparison tables remain open.|
-|FR-007|[06 · Adaptive selection](codex-prompts/phase-06.md)|Not started|Test absent vs zero signals, all unavailable, extreme weights, deterministic ties, zero budget, prerequisites and two contrasting learner profiles.|
+|FR-007|[06 · Adaptive selection](codex-prompts/phase-06.md)|Tested|Experimental selector with observed gap, editable signals, equal budgets and local feedback log. Automatic history integration belongs to phases 07–08. No superiority claim.|
 |FR-008|[07 · Exam intelligence](codex-prompts/phase-07.md)|Not started|Use hand-counted repeated questions, missing marks, unseen topics and all duration presets, prohibit predictions.|
 |FR-009|[08 · Learning and assessments](codex-prompts/phase-08.md)|Not started|Verify answer keys and distractors, no score from missing history, delayed feedback, reassessment and total reset.|
 |FR-010|[09 · Spaced repetition](codex-prompts/phase-09.md)|In progress|Session-only cards and flip. Persistence and scheduling pending.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 06 · 57 backend, 5 evaluation and 21 Playwright tests passed with TypeScript and production build. Inspected the actual side-by-side drafts. Excluded heading-only lines and added a decimal budget and prerequisite test. Profiles use synthetic contrasting weaknesses, not student study outcomes.
 
 - 05 · All 53 backend tests passed. Targeted repair browser flow passed. Full run initially had 19 passes and one ambiguous details selector in history. After specifying the filename, all 20 Playwright tests passed with type check and build. Inspected real repair table. Verified every original column on a disposable upgraded database.
 

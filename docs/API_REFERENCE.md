@@ -1,5 +1,9 @@
 # Local API reference
 
+## Adaptive comparison
+
+POST /api/summarize/adaptive takes authenticated text, minutes, practice, speed, optional weights and signals, and optional unverified_ocr_lines. Each signal has a topic and nullable syllabus, weakness and exam numbers in [0,1]. The response includes algorithm, source_sha256, budget, priorities, baseline, adaptive and elapsed_ms. The two draft objects return selected items and word counts. No automatic storage occurs. See [algorithm](ADAPTIVE_ALGORITHM.md).
+
 ## Coverage and revision · revision 4
 
 POST /api/summarize/review requires an active owner, text (up to 2 million characters), original (generated summary), budget (1–10000 words) and optional topics (up to 40 labels). Use mode repair, topic, definitions, formulas, executive, exam or chapters. For repair, restore [] inspects only, null considers all supported omissions and a list applies the requested order. The response includes concepts with state, reason and evidence, selected items with original lines and sections, original_words and words. This endpoint is transient. A budget too small to preserve the original returns 422.
