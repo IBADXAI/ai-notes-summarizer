@@ -1,5 +1,7 @@
 # Requirements traceability
 
+FR-006 maps to repair.py, Repair.tsx, test_repair.py and repair.spec.ts. The deterministic fixture covers all five states, missing evidence, exact-fit and too-small budgets. The browser flow checks individual and automatic restoration, source highlighting and a saved original with private notes.
+
 FR-005, UC2 and NFR-006 map to retrieval.py, chat.py, test_chat.py and ask.spec.ts. Inspect quoted substrings in the reader, source selection on follow-ups, malicious input, no-hit behavior, second account denial and invalidation on source changes. Live model ranking is distinct from the mocked ID check.
 
 FR-004 and UC2 source selection map to test_notebooks.py and notebooks.spec.ts. Windows OCR is tested using an in-memory rendered lecture. WAV checks cover the missing-engine path. Numeric confidence and handwriting quality remain unverified.

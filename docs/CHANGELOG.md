@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-23 · 05
+- Added local coverage analysis, budget-limited evidence restoration, source line and notebook citations and extractive study formats. Added private annotations, request time and a separate original in saved revisions.
+
 ## 2026-12-23 · 04
 - Added Ask Nukta, selected-source sparse retrieval, optional Ollama ranking, conversation history and quote streaming with clickable evidence.
 - Introduced revision 3 vectors and conversation ownership links. Source deletion, replacement or a move removes affected conversations. Updated notebook warnings accordingly.

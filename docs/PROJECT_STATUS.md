@@ -9,7 +9,7 @@
 |FR-003|[02 · Persistence and jobs](codex-prompts/phase-02.md)|In progress|Version 1, recovery, API paging and summary worker tested. Add domain tables with their consumers. Summary library UI still loads all records.|
 |FR-004|[03 · Private notebooks](codex-prompts/phase-03.md)|In progress|Notebook management, private sources, import, organization, search, preview, printed English OCR correction and combined summaries tested. WAV needs local whisper.cpp. No numeric OCR confidence or handwriting model.|
 |FR-005|[04 · Ask Nukta](codex-prompts/phase-04.md)|In progress|Selected-source hybrid lexical retrieval, citation streaming, highlighting, history, follow-ups and abstention tested. Sparse term vectors only. Optional model reranking tested with mock selection.|
-|FR-006|[05 · Summary repair](codex-prompts/phase-05.md)|In progress|Three lengths, two formats, glossary and comparison. Repair pending.|
+|FR-006|[05 · Summary repair](codex-prompts/phase-05.md)|In progress|Quick and multi-source coverage, six additional study modes, evidence, manual/automatic repair, original version and annotations tested. Saved coverage links and richer comparison tables remain open.|
 |FR-007|[06 · Adaptive selection](codex-prompts/phase-06.md)|Not started|Test absent vs zero signals, all unavailable, extreme weights, deterministic ties, zero budget, prerequisites and two contrasting learner profiles.|
 |FR-008|[07 · Exam intelligence](codex-prompts/phase-07.md)|Not started|Use hand-counted repeated questions, missing marks, unseen topics and all duration presets, prohibit predictions.|
 |FR-009|[08 · Learning and assessments](codex-prompts/phase-08.md)|Not started|Verify answer keys and distractors, no score from missing history, delayed feedback, reassessment and total reset.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 05 · All 53 backend tests passed. Targeted repair browser flow passed. Full run initially had 19 passes and one ambiguous details selector in history. After specifying the filename, all 20 Playwright tests passed with type check and build. Inspected real repair table. Verified every original column on a disposable upgraded database.
 
 - 04 · 45 backend and 5 evaluation tests passed. First browser check found ambiguous citation text in saved and active views. Targeted the visible citation button, then 19 Playwright tests passed with the production build. Inspected the chat in light desktop and dark mobile views. Migration rehearsal passed twice on a disposable intake snapshot.
 

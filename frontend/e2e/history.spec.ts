@@ -91,7 +91,7 @@ test('exports a draft, saves, finds, reopens, downloads and deletes a note local
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByText(notice)).toBeVisible()
   await expect(dialog.locator('dt').first()).toBeVisible()
-  await dialog.locator('summary').click()
+  await dialog.locator('summary').filter({ hasText: 'Geography.txt' }).click()
   await expect(dialog.getByText(source, { exact: true })).toBeVisible()
   await checkDownloads(rows[0].id)
   await page.setViewportSize({ width: 375, height: 812 })

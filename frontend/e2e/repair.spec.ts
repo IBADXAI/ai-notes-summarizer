@@ -1,0 +1,53 @@
+import { randomUUID } from 'node:crypto'
+import { expect, test } from '@playwright/test'
+
+test('check an outline, restore evidence and reopen both versions', async ({ page }) => {
+  test.setTimeout(40000)
+  await page.request.post('/api/auth/register', {
+    data: { name: 'Student', email: randomUUID() + '@example.com', password: 'test-password' },
+  })
+  await page.goto('/dashboard')
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
+  await click('Try Sample Notes')
+  await click('Short')
+  await click('Generate Summary')
+  await page.getByText('Review coverage & repair summary').click()
+  await page.getByLabel('Outline topics, one per line').fill('Regression\nClustering\nAquifers')
+  await page.getByLabel('Word budget').fill('220')
+  await click('Check coverage')
+  await expect(page.getByText('Missing from supplied material').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Restore', exact: true }).first().click()
+  await expect(page.getByRole('heading', { name: 'Revision draft' })).toBeVisible()
+  await click('Repair automatically')
+  await expect(page.locator('.coverage').getByText('Restored').first()).toBeVisible()
+  await page
+    .locator('.coverage')
+    .getByRole('button', { name: /Source line/ })
+    .first()
+    .click()
+  await expect(page.getByRole('dialog').locator('mark')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page
+    .locator('.coverage')
+    .screenshot({ path: test.info().outputPath('repair.png'), animations: 'disabled' })
+  const draft = page.getByRole('region', { name: 'Revision draft' })
+  await draft.getByText('Personal notes', { exact: true }).click()
+  await draft.getByLabel('Personal notes').fill('Check this with the lecturer.')
+  await draft.getByLabel('Summary title').fill('Week one repair')
+  await draft.getByRole('button', { name: 'Save Summary' }).click()
+  await expect(draft.getByText('Saved to history')).toBeVisible()
+  await page.reload()
+  await page.getByRole('tab', { name: /My Library/ }).click()
+  await page
+    .locator('#history-panel')
+    .getByRole('button', { name: 'Week one repair', exact: true })
+    .click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByText('Original generated summary').click()
+  await dialog.getByText(/Personal notes/).click()
+  await expect(dialog.getByLabel('Personal notes')).toHaveValue('Check this with the lecturer.')
+  await click('Edit personal notes')
+  await dialog.getByLabel('Personal notes').fill('Reviewed.')
+  await click('Save changes')
+  await expect(dialog.getByLabel('Personal notes')).toHaveValue('Reviewed.')
+})

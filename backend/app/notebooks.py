@@ -213,8 +213,15 @@ def combine(data: Selection, book: Book, db: Database):
     sources = selected(book, data.ids, db)
     if sum(s.character_count for s in sources) > MAX_CHARS:
         raise HTTPException(413, "Choose fewer sources to summarize together.")
-    parts = db.scalars(select(Passage.text).where(Passage.source_id.in_(data.ids))
-                       .order_by(Passage.source_id, Passage.position))
-    text = "\n".join(parts)
+    parts = db.execute(select(Passage.text, Passage.locator, Source.filename).join(Source)
+                       .where(Source.notebook_id == book.id, Passage.source_id.in_(data.ids))
+                       .order_by(Passage.source_id, Passage.position)).all()
+    text = "\n".join(p.text for p in parts)
+    references = []
+    line = 1
+    for part in parts:
+        references.append(dict(line=line, label=part.filename + " · " + part.locator))
+        line += 1 + part.text.count("\n")
     return {"filename": book.title, "text": text,
+            "references": references,
             "word_count": len(text.split()), "character_count": len(text)}

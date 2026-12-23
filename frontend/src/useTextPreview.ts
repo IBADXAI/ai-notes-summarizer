@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, ApiError, errorMessage } from './api'
 
 export type TextPreview = {
+  references?: { line: number; label: string }[]
   filename: string
   text: string
   word_count: number

@@ -36,6 +36,9 @@ class Summary(Base):
     user: Mapped[User] = relationship(back_populates="summaries")
     title: Mapped[str] = mapped_column(String(200))
     content: Mapped[str] = mapped_column(Text)
+    original_content: Mapped[str | None] = mapped_column(Text)
+    personal_notes: Mapped[str] = mapped_column(Text, server_default="")
+    duration_ms: Mapped[int | None]
     source_type: Mapped[str] = mapped_column(String(12), server_default="unknown")
     filename: Mapped[str | None] = mapped_column(String(255))
     file_size: Mapped[int | None]

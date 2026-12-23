@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import {
   BookOpen,
   BookmarkPlus,
@@ -137,7 +137,8 @@ function Analytics({ note }: { note: Note }) {
         )}
         {source != null && (
           <p>
-            Est. <b>{readingTime(Math.max(0, source - output), speed)}</b> saved at {speed} words/min
+            Est. <b>{readingTime(Math.max(0, source - output), speed)}</b> saved at {speed}{' '}
+            words/min
           </p>
         )}
       </div>
@@ -200,6 +201,7 @@ export default function SummaryView({
   const reopened = 'id' in note
   const includeExcerpt = useExcerpt()
   const [title, setTitle] = useState(note.title)
+  const [annotation, setAnnotation] = useState(note.personal_notes ?? '')
   const [savedId, setSavedId] = useState<number>()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -207,8 +209,8 @@ export default function SummaryView({
   const [editing, setEditing] = useState(false)
   const saved = reopened ? note : history.notes?.find((item) => item.id === savedId)
   const id = saved?.id
-  const headingId = reopened ? 'saved-summary-heading' : 'generated-heading'
-  const insightsId = reopened ? 'saved-insights-heading' : 'insights-heading'
+  const headingId = useId()
+  const insightsId = useId()
   const currentNote = saved ?? { ...note, title: title.trim() || note.title }
 
   useEffect(() => {
@@ -226,9 +228,10 @@ export default function SummaryView({
     setPending(true)
     try {
       const row = id
-        ? await history.rename(id, title.trim())
+        ? await history.rename(id, title.trim(), annotation)
         : await history.save({
             ...note,
+            personal_notes: annotation,
             title: title.trim(),
             source_snippet: includeExcerpt ? note.source_snippet : '',
           })
@@ -248,7 +251,11 @@ export default function SummaryView({
         <div className="panel-title">
           <h2 id={headingId} className="workspace-heading">
             <FileCheck2 />
-            {reopened ? 'Saved Summary' : 'Generated Summary'}
+            {reopened
+              ? 'Saved Summary'
+              : note.original_content
+                ? 'Revision draft'
+                : 'Generated Summary'}
           </h2>
           <CopyButton text={note.content} />
         </div>
@@ -266,6 +273,41 @@ export default function SummaryView({
             </p>
           </div>
         </aside>
+        {note.duration_ms != null && (
+          <p className="save-privacy">
+            Generation request · {note.duration_ms.toLocaleString()} ms
+          </p>
+        )}
+        {note.original_content && (
+          <details className="source-details">
+            <summary>Original generated summary</summary>
+            <p className="whitespace-pre-wrap">{note.original_content}</p>
+          </details>
+        )}
+        <details className="source-details">
+          <summary>Personal notes</summary>
+          <textarea
+            className="note-input"
+            aria-label="Personal notes"
+            maxLength={10000}
+            value={saved && !editing ? (saved.personal_notes ?? '') : annotation}
+            readOnly={Boolean(saved && !editing)}
+            onChange={(e) => setAnnotation(e.target.value)}
+          />
+          <p>Saved with the summary. Excluded from document exports.</p>
+          {saved && !editing && (
+            <button
+              className="workspace-action"
+              onClick={() => {
+                setTitle(saved.title)
+                setAnnotation(saved.personal_notes ?? '')
+                setEditing(true)
+              }}
+            >
+              Edit personal notes
+            </button>
+          )}
+        </details>
         <form className="save-row" onSubmit={save}>
           <label>
             Summary title
@@ -296,6 +338,7 @@ export default function SummaryView({
                 className="secondary-button"
                 onClick={() => {
                   setTitle(saved.title)
+                  setAnnotation(saved.personal_notes ?? '')
                   setEditing(true)
                 }}
               >
@@ -307,7 +350,11 @@ export default function SummaryView({
             <>
               <button type="submit" className="primary-button" disabled={pending}>
                 {pending ? <LoaderCircle className="animate-spin" /> : <BookmarkPlus />}
-                {editing ? 'Save title' : 'Save Summary'}
+                {editing
+                  ? annotation !== (saved?.personal_notes ?? '')
+                    ? 'Save changes'
+                    : 'Save title'
+                  : 'Save Summary'}
               </button>
               {editing && (
                 <button

@@ -1,5 +1,9 @@
 # SQLite ownership and recovery
 
+## Revision 4
+
+Three additive summary fields preserve the original generated content separately from a revised draft, an editable private annotation and client-measured request duration in milliseconds. The public edit route cannot overwrite the original. Deleting the summary removes these fields. Existing summaries use null for unavailable timing and original content, and empty notes.
+
 ## Revision 3
 
 Passages gain a sparse term-frequency vector, backfilled for existing text. conversations belongs to a notebook. conversation_sources links the immutable selected sources. turns stores the question, actual ranking engine and checked source quotations with passage and source IDs. Each dependency cascades on parent deletion. SQLite triggers remove linked conversations before a source deletion, move to another notebook or fingerprint change. Folder and tag edits preserve history. Refreshing an OCR transcript changes the fingerprint when its text changes. Stored source excerpts and manually saved answers are private data, including in separate backups.

@@ -101,6 +101,10 @@ The cleaner normalizes Unicode to NFC, collapses horizontal whitespace, removes 
 
 ## Saved notes and exports
 
+After generating a summary, open **Review coverage & repair summary**. Enter one syllabus topic per line and set a total word limit. **Check coverage** compares topic phrases and definitions with the draft. Inspect the source link, restore individual supported omissions or apply **Repair automatically**. A separate draft can be saved with the original preserved. For other study formats choose definitions, possible formulas, selected topics, headings, executive or exam revision. These are extractive heuristics. A missing phrase may have a synonym. A match does not establish mastery or correct mathematics.
+
+**Personal notes** are stored with a saved summary and excluded from exports. Generation timing measures elapsed client request time, including local transport. The review table compares the original with the selected material. Reopen a saved revision to inspect its original text. The interactive coverage report and citation buttons are available while the source preview is open.
+
 1. Check the **AI Limitations & Factuality Notice** on each generated or reopened summary. Verify names, numbers, and claims against the original material before using a summary for study or citation.
 2. Edit the **Summary title**. It starts with the uploaded filename or a short excerpt from pasted text. Select **Save Summary** to add it to **My Library**.
 3. Select the **My Library** tab. Search by title, filename, snippet, summary, key term, or takeaway. **Open** displays the saved result without rerunning the model. Expand the source details to review the excerpt. The trash button asks for confirmation before permanent deletion. Return to **Home** to continue your draft. You can also use the arrow keys when a tab has focus.

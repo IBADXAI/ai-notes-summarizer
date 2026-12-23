@@ -1,5 +1,11 @@
 # Local API reference
 
+## Coverage and revision · revision 4
+
+POST /api/summarize/review requires an active owner, text (up to 2 million characters), original (generated summary), budget (1–10000 words) and optional topics (up to 40 labels). Use mode repair, topic, definitions, formulas, executive, exam or chapters. For repair, restore [] inspects only, null considers all supported omissions and a list applies the requested order. The response includes concepts with state, reason and evidence, selected items with original lines and sections, original_words and words. This endpoint is transient. A budget too small to preserve the original returns 422.
+
+SummaryCreate also accepts original_content, personal_notes and duration_ms. Only personal_notes may be edited alongside the existing title and content update fields. Exporters exclude original content and annotations. For notebook drafts /selection now supplies line-to-source references.
+
 ## Ask Nukta · revision 3
 
 Under /api/notebooks/{id}/conversations, GET returns up to 100 most recent owned threads, with optional search across question text. GET /{thread_id} returns selected source IDs and chronological turns. DELETE /{thread_id} deletes only the chat. POST /suggestions takes an ids array and returns definition-based prompts.

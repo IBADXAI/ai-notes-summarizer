@@ -3,6 +3,7 @@ import { ArrowRight, List, ListTree, LoaderCircle } from 'lucide-react'
 import { api, ApiError, errorMessage } from './api'
 import SummaryView from './SummaryView'
 import JobQueue from './JobQueue'
+import Repair from './Repair'
 import type { TextPreview } from './useTextPreview'
 import type { History, Length, Note, Result, Style } from './useSavedNotes'
 
@@ -52,6 +53,7 @@ export default function SummaryWorkspace({
     setResult(undefined)
     try {
       const title = notebook ?? (file ? preview.filename.replace(/\.[^.]+$/, '').slice(0, 200) : '')
+      const started = performance.now()
       const data = await api<Result>('/summarize', {
         method: 'POST',
         body: JSON.stringify({ text: preview.text, title, length, style }),
@@ -62,6 +64,7 @@ export default function SummaryWorkspace({
         const firstLine = preview.text.split(/[\n.!?]/, 1)[0].trim()
         setResult({
           ...details,
+          duration_ms: Math.round(performance.now() - started),
           content: summary,
           length,
           style,
@@ -161,6 +164,7 @@ export default function SummaryWorkspace({
         )}
       </section>
       {result && <SummaryView source={preview?.text} note={result} history={history} />}
+      {result && preview && <Repair note={result} preview={preview} history={history} />}
     </>
   )
 }

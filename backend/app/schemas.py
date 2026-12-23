@@ -86,6 +86,9 @@ class GeneratedSummary(BaseModel):
 
 class SummaryCreate(Input):
     title: Title
+    original_content: Content | None = None
+    personal_notes: str = Field(default="", max_length=10000)
+    duration_ms: int | None = Field(default=None, ge=0, le=2**31 - 1)
     content: Content = Field(validation_alias=AliasChoices("content", "summary"))
     source_type: Literal["file", "paste", "notebook", "unknown"] = "unknown"
     filename: str | None = Field(default=None, max_length=255)
@@ -107,6 +110,7 @@ class SummaryCreate(Input):
 class SummaryUpdate(Input):
     title: Title | None = None
     content: Content | None = None
+    personal_notes: str | None = Field(default=None, max_length=10000)
 
     @model_validator(mode="after")
     def require_changes(self) -> Self:

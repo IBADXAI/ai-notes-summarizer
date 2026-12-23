@@ -13,6 +13,9 @@ export type Result = {
 }
 
 export type Note = Pick<Result, 'key_terms' | 'key_takeaways'> & {
+  original_content?: string | null
+  personal_notes?: string
+  duration_ms?: number | null
   title: string
   content: string
   source_type: 'file' | 'paste' | 'notebook' | 'unknown'
@@ -63,10 +66,10 @@ export function useSavedNotes(onLogout: () => void) {
     return saved
   }
 
-  async function rename(id: number, title: string) {
+  async function rename(id: number, title: string, personal_notes?: string) {
     const updated = await api<SavedNote>('/summaries/' + id, {
       method: 'PATCH',
-      body: JSON.stringify({ title }),
+      body: JSON.stringify({ title, personal_notes }),
     })
     setNotes((rows) => [updated, ...(rows ?? []).filter((row) => row.id !== id)])
     return updated
