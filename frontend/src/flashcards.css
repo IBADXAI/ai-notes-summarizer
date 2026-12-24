@@ -22,6 +22,7 @@
   transition: width 0.3s;
 }
 .stack {
+  touch-action: pan-y;
   position: relative;
   perspective: 1100px;
   margin: 8px 8px 36px;

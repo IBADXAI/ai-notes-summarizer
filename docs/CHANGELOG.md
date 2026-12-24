@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-24 · 09
+- Added persistent notebook flashcards, an SM-2 adaptation for daily review, four ratings, editing, swipe navigation, separate practice, history and reset. SQLite revision 7 records review events and invalidates cards when linked material is removed.
+
 ## 2026-12-24 · 08
 - Added resumable and timed mock exams, six grounded question formats, difficulty selection, immediate or delayed feedback, practice history and reset. SQLite revision 6 stores outcomes without typed responses. Recent evidence with sufficient variety informs exam priorities and adaptive notes.
 

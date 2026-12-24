@@ -19,6 +19,8 @@ Estimate recall as (1 + sum of weights for correct responses) / (2 + sum of weig
 
 ## Data and verification
 
+The [daily flashcard collection](SPACED_REPETITION.md) keeps self-rated recall and its own history separately from graded evidence. Quiz errors and weak topics can seed the collection. Clearing graded history removes cards attached to the erased attempts.
+
 SQLite revision 6 adds quiz_runs and attempts. The authenticated notebook API under /learn serves the current question, profile and latest 50 attempts. /start, /answer, /finish and /cancel use POST. The server keeps the key private until feedback is due. It checks the session token, index and deadline. A late response cannot change the score. The browser timer is advisory. Closing a tab leaves a resumable run and its deadline continues. Typed answers are graded in memory. Attempts retain evidence, outcome, timing and optional confidence. Changing a linked source invalidates dependent material. DELETE on /learn resets this notebook's quiz data only.
 
 See backend/tests/test_quiz.py for fixed-time checks, evidence thresholds, answer verification, privacy, stale submissions and reset. See frontend/e2e/learning.spec.ts for timed reload, both feedback modes and the reset path.

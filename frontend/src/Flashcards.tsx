@@ -4,6 +4,65 @@ import type { Note } from './useSavedNotes'
 import Modal from './Modal'
 import './flashcards.css'
 
+export function StudyFace({
+  front,
+  back,
+  label,
+  caption,
+  context,
+  flipped,
+  flip,
+  swipe,
+}: {
+  front: string
+  back: string
+  label: string
+  caption: string
+  context?: string
+  flipped: boolean
+  flip: () => void
+  swipe: (direction: number) => void
+}) {
+  const start = useRef<[number, number] | null>(null)
+  return (
+    <div
+      className="stack"
+      onTouchStart={(e) => {
+        const point = e.touches[0]
+        start.current = e.touches.length === 1 ? [point.clientX, point.clientY] : null
+      }}
+      onTouchEnd={(e) => {
+        if (!start.current) return
+        const point = e.changedTouches[0]
+        const dx = point.clientX - start.current[0]
+        const dy = point.clientY - start.current[1]
+        start.current = null
+        if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+          e.preventDefault()
+          swipe(dx < 0 ? 1 : -1)
+        }
+      }}
+    >
+      <button data-start-focus className="card-flip" aria-pressed={flipped} onClick={flip}>
+        <span className="card-face" aria-hidden={flipped}>
+          <small>{caption}</small>
+          <strong dir="auto">{front}</strong>
+          <span>Tap or press Space to reveal</span>
+        </span>
+        <span className="card-face back" aria-hidden={!flipped}>
+          <small>{label}</small>
+          <span dir="auto">{back}</span>
+          {context && (
+            <span dir="auto" className="support">
+              {context}
+            </span>
+          )}
+        </span>
+      </button>
+    </div>
+  )
+}
+
 export default function Flashcards({ note, close }: { note: Note; close: () => void }) {
   const cards = note.key_terms.filter((card) => card.term.trim() && card.definition.trim())
   const [order, setOrder] = useState(() => cards.map((_, i) => i))
@@ -100,31 +159,19 @@ export default function Flashcards({ note, close }: { note: Note; close: () => v
               </button>
             </div>
             <progress max={cards.length} value={learned.size} aria-label="Study progress" />
-            <div className="stack" key={id}>
-              <button
-                data-start-focus
-                className="card-flip"
-                aria-pressed={flipped}
-                onClick={() => setFlipped(!flipped)}
-              >
-                <span className="card-face" aria-hidden={flipped}>
-                  <small>
-                    Card {index + 1} / {cards.length} {learned.has(id) && ' · Learned'}
-                  </small>
-                  <strong dir="auto">{card.term}</strong>
-                  <span>Tap or press Space to reveal</span>
-                </span>
-                <span className="card-face back" aria-hidden={!flipped}>
-                  <small>From your source</small>
-                  <span dir="auto">{card.definition}</span>
-                  {context && (
-                    <span dir="auto" className="support">
-                      {context}
-                    </span>
-                  )}
-                </span>
-              </button>
-            </div>
+            <StudyFace
+              key={id}
+              front={card.term}
+              back={card.definition}
+              label="From your source"
+              context={context}
+              caption={
+                'Card ' + (index + 1) + ' / ' + cards.length + (learned.has(id) ? ' · Learned' : '')
+              }
+              flipped={flipped}
+              flip={() => setFlipped(!flipped)}
+              swipe={(direction) => move(index + direction)}
+            />
             <div className="study-nav">
               <button
                 className="icon-button"

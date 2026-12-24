@@ -17,8 +17,10 @@ Read [status](PROJECT_STATUS.md), [audit](AUDIT.md), [requirements](SRS.md) and 
 
 - 08 revision 6, quiz.py, questions.py, learning.py, Learning.tsx and exam integration with backend and browser tests. 69 backend, 5 evaluation and 23 browser passes with production build. See LEARNING_PROFILE.md for assumptions and limitations.
 
+- 09 revision 7, cards.py, Cards.tsx, Flashcards.tsx, notebook and deletion warnings, README and review tests. 74 backend, 5 evaluation and 24 browser passes with production build. See SPACED_REPETITION.md.
+
 ## Continue
 
-Next implement phase 09 durable flashcards and scheduling. Retain the existing summary flashcard modal and connect private review history to learning. Continue the remaining sequence in the ledger. Keep optional model management, private exports, backup retention and full release checks open.
+Next implement phase 10 practice viva. Start with inert source-code ingestion, source-linked rubrics, challenge and adaptive follow-ups. Keep multilingual quality claims limited to what can be verified. Windows has two local English desktop voices. No ffmpeg, piper or whisper-cli was found on PATH. Continue the remaining sequence in the ledger. Keep optional model management, private exports, backup retention and full release checks open.
 
 Never send inputs or derivatives to other providers. Only free local processing and approved loopback routes are permitted. No paid APIs, billing, remote inference, automatic model downloads, synchronization, publication or push. Test against disposable copies, preserve existing accounts, environment and benchmark. Review Git status and stage only relevant changes.

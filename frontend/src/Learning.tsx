@@ -466,7 +466,8 @@ export default function Learning({ path, history, plan, topics, setTaking, refre
                 <div key={t.topic} className="quiz-topic">
                   <strong>{t.topic}</strong>
                   <p>
-                    <Evidence item={t} /> · {t.variants} variants · {t.seconds}s elapsed
+                    <Evidence item={t} /> · {t.variants} {t.variants === 1 ? 'variant' : 'variants'}{' '}
+                    · {t.seconds}s elapsed
                   </p>
                   <p>{t.advice}</p>
                 </div>
@@ -483,8 +484,8 @@ export default function Learning({ path, history, plan, topics, setTaking, refre
               ))}
               {confirm === 'reset' && (
                 <p role="alert">
-                  This permanently clears all graded quiz attempts for this notebook. Saved course
-                  files and the exam setup stay in place.
+                  This permanently clears all graded quiz attempts for this notebook and flashcards
+                  created from those attempts. Saved course files and the exam setup stay in place.
                 </p>
               )}
               <button

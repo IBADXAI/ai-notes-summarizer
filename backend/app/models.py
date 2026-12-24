@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from sqlalchemy import JSON, CheckConstraint, ForeignKey, Index, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -184,6 +184,40 @@ class Attempt(Base):
     confidence: Mapped[int | None]
     seconds: Mapped[int]
     submitted: Mapped[int]
+
+
+class Flashcard(Base):
+    __tablename__ = "flashcards"
+    __table_args__ = (UniqueConstraint("notebook_id", "digest"), {"sqlite_autoincrement": True})
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    notebook_id: Mapped[int] = mapped_column(ForeignKey("notebooks.id", ondelete="CASCADE"))
+    source_id: Mapped[int | None] = mapped_column(ForeignKey("sources.id", ondelete="CASCADE"), index=True)
+    summary_id: Mapped[int | None] = mapped_column(ForeignKey("summaries.id", ondelete="CASCADE"), index=True)
+    attempt_id: Mapped[int | None] = mapped_column(ForeignKey("attempts.id", ondelete="CASCADE"), index=True)
+    front: Mapped[str] = mapped_column(String(200))
+    back: Mapped[str] = mapped_column(Text)
+    label: Mapped[str] = mapped_column(String(450))
+    edited: Mapped[bool] = mapped_column(default=False)
+    digest: Mapped[str] = mapped_column(String(64))
+    revision: Mapped[int] = mapped_column(default=1)
+    due: Mapped[date]
+    interval: Mapped[int] = mapped_column(default=0)
+    repetitions: Mapped[int] = mapped_column(default=0)
+    ease: Mapped[int] = mapped_column(default=250)
+
+
+class CardReview(Base):
+    __tablename__ = "card_reviews"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    card_id: Mapped[int] = mapped_column(ForeignKey("flashcards.id", ondelete="CASCADE"), index=True)
+    rating: Mapped[str] = mapped_column(String(8))
+    reviewed_at: Mapped[datetime] = mapped_column(default=utc_now)
+    due: Mapped[date]
+    interval: Mapped[int]
+    ease: Mapped[int]
 
 
 class SummaryJob(Base):

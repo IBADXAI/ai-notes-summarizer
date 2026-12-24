@@ -90,7 +90,8 @@ export function HistoryDialog({
       {action === 'delete' ? (
         <>
           <p className="text-sm leading-relaxed wrap-anywhere">
-            “{note.title}” and its saved details will be permanently removed from My Library.
+            “{note.title}” and its saved details will be permanently removed from My Library. This
+            also removes flashcards created from this note and their review history.
           </p>
           <div className="mt-6 flex justify-end gap-3">
             <button className="workspace-action" disabled={removing} onClick={close}>

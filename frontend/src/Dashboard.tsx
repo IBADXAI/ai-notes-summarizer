@@ -8,6 +8,7 @@ import {
   LibraryBig,
   MessagesSquare,
   GraduationCap,
+  Layers,
   LogOut,
   NotebookPen,
   NotebookTabs,
@@ -38,12 +39,14 @@ const Engine = lazy(() => import('./Engine'))
 const Notebooks = lazy(() => import('./Notebooks'))
 const Ask = lazy(() => import('./Ask'))
 const Exam = lazy(() => import('./Exam'))
+const Cards = lazy(() => import('./Cards'))
 const tabs = [
   { id: 'workspace', label: 'Home', icon: House },
   { id: 'history', label: 'My Library', icon: LibraryBig },
   { id: 'notebooks', label: 'My Notebooks', icon: NotebookTabs },
   { id: 'ask', label: 'Ask Nukta', icon: MessagesSquare },
   { id: 'exam', label: 'Exam Intelligence', icon: GraduationCap },
+  { id: 'cards', label: 'Flashcards', icon: Layers },
   { id: 'engine', label: 'How Nukta Works', icon: Route },
   { id: 'settings', label: 'Settings', icon: Settings2 },
 ] as const
@@ -185,13 +188,15 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
                 <Icon size={19} />
                 <span className="tab-wide">{label}</span>
                 <span className="tab-narrow" aria-hidden="true">
-                  {id === 'exam'
-                    ? 'Exam'
-                    : id === 'ask'
-                      ? 'Ask'
-                      : id === 'engine'
-                        ? 'Pipeline'
-                        : label.replace(/^My /, '')}
+                  {id === 'cards'
+                    ? 'Cards'
+                    : id === 'exam'
+                      ? 'Exam'
+                      : id === 'ask'
+                        ? 'Ask'
+                        : id === 'engine'
+                          ? 'Pipeline'
+                          : label.replace(/^My /, '')}
                 </span>
               </button>
             ))}
@@ -296,6 +301,18 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             {active === 'exam' && (
               <Suspense fallback={<p role="status">Loading exam tools…</p>}>
                 <Exam history={history} openBooks={() => setActive('notebooks')} />
+              </Suspense>
+            )}
+          </div>
+          <div
+            role="tabpanel"
+            id="cards-panel"
+            aria-labelledby="cards-tab"
+            hidden={active !== 'cards'}
+          >
+            {active === 'cards' && (
+              <Suspense fallback={<p role="status">Loading flashcards…</p>}>
+                <Cards history={history} openBooks={() => setActive('notebooks')} />
               </Suspense>
             )}
           </div>

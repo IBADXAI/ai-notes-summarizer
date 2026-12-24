@@ -12,8 +12,8 @@
 |FR-006|[05 · Summary repair](codex-prompts/phase-05.md)|In progress|Quick and multi-source coverage, six additional study modes, evidence, manual/automatic repair, original version and annotations tested. Saved coverage links and richer comparison tables remain open.|
 |FR-007|[06 · Adaptive selection](codex-prompts/phase-06.md)|Tested|Experimental selector with observed gap, editable signals, equal budgets and local feedback log. Automatic history integration belongs to phases 07–08. No superiority claim.|
 |FR-008|[07 · Exam intelligence](codex-prompts/phase-07.md)|Tested|Private setup, syllabus, summary comparison, historical counts, classifications and explicit whole marks, schedule, countdown, cited practice, graded mock and measured weakness. Matching uses explicit terms.|
-|FR-009|[08 · Learning and assessments](codex-prompts/phase-08.md)|In progress|Verified resumable timed and untimed quizzes, feedback, adaptive targeting, minimum evidence, history and reset. Scenario and numeric recall require explicit evidence. Flashcard tracking follows with FR-010.|
-|FR-010|[09 · Spaced repetition](codex-prompts/phase-09.md)|In progress|Session-only cards and flip. Persistence and scheduling pending.|
+|FR-009|[08 · Learning and assessments](codex-prompts/phase-08.md)|Tested|Verified resumable timed and untimed quizzes, feedback, adaptive targeting, minimum evidence, history and reset. Scenario and numeric recall require explicit evidence. Flashcard ratings tracked separately in FR-010.|
+|FR-010|[09 · Spaced repetition](codex-prompts/phase-09.md)|Tested|Session cards preserved. Daily cards support sources, summaries, terms, errors, weak topics, manual input, review, ratings, keyboard, swipe, edit and erasure.|
 |FR-011|[10 · Practice viva](codex-prompts/phase-10.md)|Not started|Compare complete, incomplete and disputed answers against an annotated rubric and verify uploaded code remains inert.|
 |FR-012|[11 · Audio Studio](codex-prompts/phase-11.md)|Not started|Decode complete and chapter files, compare durations and seek offsets, distinguish speakers and reject another owner or unavailable voice.|
 |FR-013|[12 · Voice dialogue](codex-prompts/phase-12.md)|Not started|Deny permission, cancel mid-recording, inspect storage, test offline turns, interruption and missing recognition.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 09 · 74 backend, 5 evaluation and 24 browser passes with type check and production build. Verified revision 7 twice against the isolated intake backup. Reviewed daily cards in desktop and phone captures. Initial browser edit test timed out on the prefilled label. Targeted the accessible textbox and passed the rerun and full suite. Synthetic touch through Chrome, no physical device test.
 
 - 08 · 69 backend, 5 evaluation and 23 Playwright passes including TypeScript and production build. Reviewed desktop timed mode and dark phone results. Two targeted browser checks initially matched collapsed history. Scoped them to visible results and table cells before full rerun. Verified the revision 6 migration twice on an isolated backup. pip check and npm ls passed.
 
