@@ -302,8 +302,8 @@ export default function Notebooks({
           submit={() => api(base + '/' + removing.id, { method: 'DELETE' })}
         >
           <p>
-            Delete “{removing.title}”, its sources, conversations, exam data and flashcards?
-            Separately saved summaries and jobs will remain.
+            Delete “{removing.title}”, its sources, conversations, exam data, viva records and
+            flashcards? Separately saved summaries and jobs will remain.
           </p>
         </Action>
       )}
@@ -384,7 +384,7 @@ function Importer({
         multiple
         ref={picker}
         aria-label="Source files"
-        accept=".pdf,.docx,.pptx,.md,.txt,.csv,.png,.jpg,.jpeg,.wav"
+        accept=".pdf,.docx,.pptx,.md,.txt,.csv,.png,.jpg,.jpeg,.wav,.py,.js,.jsx,.ts,.tsx,.java,.c,.h,.cpp,.cs,.go,.rs,.rb,.sql"
         onChange={(e) => {
           choose(Array.from(e.target.files ?? []))
           e.target.value = ''
@@ -404,7 +404,8 @@ function Importer({
       </button>
       <p>
         PDF, DOCX, PPTX, Markdown, TXT, CSV, PNG, JPEG or WAV · 10 MiB each. Images need Windows
-        OCR. WAV needs local whisper.cpp.
+        OCR. WAV needs local whisper.cpp. Python, JS, TS, Java, C, C++, C#, Go, Rust, Ruby and SQL
+        files are read as text only. Remove credentials before import.
       </p>
       <button
         disabled={busy}
@@ -522,8 +523,8 @@ function Reader({
             </summary>
             <p>
               Check the transcription against the image. Saving replaces the extracted text and
-              removes conversations, exam plans, quiz history and flashcards that reference this
-              source.
+              removes conversations, exam plans, quiz history, viva records and flashcards that
+              reference this source.
             </p>
             <textarea
               aria-label="Correct transcription"
@@ -745,13 +746,14 @@ function Binder({
           {action === 'remove' ? (
             <p>
               This deletes the selected sources, their extracted text, linked conversations, exam
-              plans, quiz history and flashcards. Saved summaries and jobs stay separate.
+              plans, quiz history, viva records and flashcards. Saved summaries and jobs stay
+              separate.
             </p>
           ) : (
             <>
               <p>
                 Replace folder and tags on all selected sources. Moving to another notebook deletes
-                linked conversations, exam plans, quiz history and flashcards.
+                linked conversations, exam plans, quiz history, viva records and flashcards.
               </p>
               <label>
                 Notebook

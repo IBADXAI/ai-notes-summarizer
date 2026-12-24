@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-24 · 10
+- Added inert code ingestion and resumable viva practice, partial and strict scoring, cited answers, challenges, localized study prompts and a cumulative report. Revision 8 stores consented sessions and invalidates them when a linked source changes.
+
 ## 2026-12-24 · 09
 - Added persistent notebook flashcards, an SM-2 adaptation for daily review, four ratings, editing, swipe navigation, separate practice, history and reset. SQLite revision 7 records review events and invalidates cards when linked material is removed.
 

@@ -220,6 +220,21 @@ class CardReview(Base):
     ease: Mapped[int]
 
 
+class Viva(Base):
+    __tablename__ = "vivas"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    notebook_id: Mapped[int] = mapped_column(ForeignKey("notebooks.id", ondelete="CASCADE"), index=True)
+    source_ids: Mapped[list[int]] = mapped_column(JSON)
+    settings: Mapped[dict] = mapped_column(JSON)
+    queue: Mapped[list[dict]] = mapped_column(JSON)
+    turns: Mapped[list[dict]] = mapped_column(JSON)
+    level: Mapped[int]
+    asked_at: Mapped[float]
+    closed: Mapped[bool] = mapped_column(default=False)
+
+
 class SummaryJob(Base):
     __tablename__ = "summary_jobs"
     __table_args__ = (

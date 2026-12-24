@@ -102,6 +102,16 @@ def initialize_database(engine: Engine) -> None:
                     DELETE FROM flashcards WHERE source_id=OLD.id;
                 END
             """)
+        if version < 8:
+            Base.metadata.tables["vivas"].create(connection, checkfirst=True)
+            for action, event_name in (("DELETE", "delete"), ("UPDATE OF notebook_id, fingerprint", "change")):
+                connection.exec_driver_sql(f"""
+                    CREATE TRIGGER IF NOT EXISTS forget_viva_{event_name} BEFORE {action} ON sources
+                    BEGIN
+                        DELETE FROM vivas WHERE notebook_id=OLD.notebook_id
+                            AND OLD.id IN (SELECT value FROM json_each(source_ids));
+                    END
+                """)
         for table in Base.metadata.sorted_tables:
             actual = {c["name"] for c in inspect(connection).get_columns(table.name)}
             if set(table.c.keys()) - actual:

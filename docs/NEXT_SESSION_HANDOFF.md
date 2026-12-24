@@ -19,8 +19,10 @@ Read [status](PROJECT_STATUS.md), [audit](AUDIT.md), [requirements](SRS.md) and 
 
 - 09 revision 7, cards.py, Cards.tsx, Flashcards.tsx, notebook and deletion warnings, README and review tests. 74 backend, 5 evaluation and 24 browser passes with production build. See SPACED_REPETITION.md.
 
+- 10 revision 8, ingestion.py, viva.py, Viva.tsx, navigation and source warnings. 78 backend, 5 evaluation and 25 browser passes plus type check and build. PRACTICE_VIVA.md explains the rubric and language limits. Each phase has its own tests, documentation and checkpoint.
+
 ## Continue
 
-Next implement phase 10 practice viva. Start with inert source-code ingestion, source-linked rubrics, challenge and adaptive follow-ups. Keep multilingual quality claims limited to what can be verified. Windows has two local English desktop voices. No ffmpeg, piper or whisper-cli was found on PATH. Continue the remaining sequence in the ledger. Keep optional model management, private exports, backup retention and full release checks open.
+Next implement phase 11 Audio Studio. Windows has two local English desktop voices. No ffmpeg, piper or whisper-cli was found on PATH. Verify installed voices, genuine encoding, playback and source privacy with synthetic fixtures. Use only local tools, no automatic weights or speech services. Continue the remaining sequence in the ledger. Keep optional model management, private exports, backup retention and full release checks open.
 
 Never send inputs or derivatives to other providers. Only free local processing and approved loopback routes are permitted. No paid APIs, billing, remote inference, automatic model downloads, synchronization, publication or push. Test against disposable copies, preserve existing accounts, environment and benchmark. Review Git status and stage only relevant changes.

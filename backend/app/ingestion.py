@@ -21,6 +21,8 @@ from .summarizer import heavy_slot
 
 MAX_CHARS = 2_000_000
 MAX_PARTS = 5000
+CODE_EXTENSIONS = {".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".c", ".h", ".cpp", ".cs",
+                   ".go", ".rs", ".rb", ".sql"}
 
 
 def slides(data: bytes):
@@ -119,6 +121,9 @@ def sections(extension: str, data: bytes, settings: Settings):
         rows = csv.reader(StringIO(documents._plain_text(data)), strict=True)
         for n, row in enumerate(rows, 1):
             yield f"Row {n}", " | ".join(row)
+    elif extension in CODE_EXTENSIONS:
+        for n, line in enumerate(documents._plain_text(data).splitlines(), 1):
+            yield f"Code line {n}", line
     elif extension in (".docx", ".txt", ".md"):
         if extension == ".docx":
             lines = documents._docx_blocks(data)
@@ -130,7 +135,7 @@ def sections(extension: str, data: bytes, settings: Settings):
                 heading = documents.clean_text(line.lstrip("#"))[:80]
             yield f"Paragraph {n}" + (f" · {heading}" if heading else ""), line
     else:
-        raise HTTPException(415, "Choose PDF, DOCX, PPTX, TXT, MD, CSV, PNG, JPEG or WAV.")
+        raise HTTPException(415, "Choose PDF, DOCX, PPTX, TXT, MD, CSV, PNG, JPEG, WAV or a supported source file.")
 
 
 def extract(file: UploadFile, settings: Settings):

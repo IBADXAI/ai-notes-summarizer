@@ -15,6 +15,7 @@ Nukta is a private academic workspace for reading lecture notes, making source-b
 7. In **Exam Intelligence**, mark the lecture as course notes. Enter its concepts one per line, plus a topic absent from the lecture. Build a revision plan and inspect the missing evidence. Optionally select past papers separately and [save this setup](docs/EXAM_INTELLIGENCE.md).
 8. Start a [mock examination](docs/LEARNING_PROFILE.md). Review the supporting sentences. A small number of responses shows counts only. Reset the notebook's quiz history from its review section.
 9. For [persistent practice](docs/SPACED_REPETITION.md), open **Flashcards**. Add cards from the lecture, a saved summary or a graded mistake. Rate due cards and reload to check the next dates. Practice all leaves the schedule unchanged.
+10. Open **Viva** for a [practice defence](docs/PRACTICE_VIVA.md). Choose a document or a source file free of credentials. Respond to a question, inspect its assessed terms and challenge a disputed score. The final report excludes disputed responses.
 
 The default setup can use an already installed Ollama model. For fast, repeatable classroom demonstrations, run the following in the API terminal before starting Uvicorn. This setting only affects that PowerShell process and its children.
 

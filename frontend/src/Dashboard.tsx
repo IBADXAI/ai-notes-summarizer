@@ -9,6 +9,7 @@ import {
   MessagesSquare,
   GraduationCap,
   Layers,
+  Speech,
   LogOut,
   NotebookPen,
   NotebookTabs,
@@ -40,6 +41,7 @@ const Notebooks = lazy(() => import('./Notebooks'))
 const Ask = lazy(() => import('./Ask'))
 const Exam = lazy(() => import('./Exam'))
 const Cards = lazy(() => import('./Cards'))
+const Viva = lazy(() => import('./Viva'))
 const tabs = [
   { id: 'workspace', label: 'Home', icon: House },
   { id: 'history', label: 'My Library', icon: LibraryBig },
@@ -47,6 +49,7 @@ const tabs = [
   { id: 'ask', label: 'Ask Nukta', icon: MessagesSquare },
   { id: 'exam', label: 'Exam Intelligence', icon: GraduationCap },
   { id: 'cards', label: 'Flashcards', icon: Layers },
+  { id: 'viva', label: 'Viva', icon: Speech },
   { id: 'engine', label: 'How Nukta Works', icon: Route },
   { id: 'settings', label: 'Settings', icon: Settings2 },
 ] as const
@@ -313,6 +316,18 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             {active === 'cards' && (
               <Suspense fallback={<p role="status">Loading flashcards…</p>}>
                 <Cards history={history} openBooks={() => setActive('notebooks')} />
+              </Suspense>
+            )}
+          </div>
+          <div
+            role="tabpanel"
+            id="viva-panel"
+            aria-labelledby="viva-tab"
+            hidden={active !== 'viva'}
+          >
+            {active === 'viva' && (
+              <Suspense fallback={<p role="status">Opening viva…</p>}>
+                <Viva history={history} openBooks={() => setActive('notebooks')} />
               </Suspense>
             )}
           </div>

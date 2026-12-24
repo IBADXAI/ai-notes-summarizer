@@ -14,7 +14,7 @@
 |FR-008|[07 · Exam intelligence](codex-prompts/phase-07.md)|Tested|Private setup, syllabus, summary comparison, historical counts, classifications and explicit whole marks, schedule, countdown, cited practice, graded mock and measured weakness. Matching uses explicit terms.|
 |FR-009|[08 · Learning and assessments](codex-prompts/phase-08.md)|Tested|Verified resumable timed and untimed quizzes, feedback, adaptive targeting, minimum evidence, history and reset. Scenario and numeric recall require explicit evidence. Flashcard ratings tracked separately in FR-010.|
 |FR-010|[09 · Spaced repetition](codex-prompts/phase-09.md)|Tested|Session cards preserved. Daily cards support sources, summaries, terms, errors, weak topics, manual input, review, ratings, keyboard, swipe, edit and erasure.|
-|FR-011|[10 · Practice viva](codex-prompts/phase-10.md)|Not started|Compare complete, incomplete and disputed answers against an annotated rubric and verify uploaded code remains inert.|
+|FR-011|[10 · Practice viva](codex-prompts/phase-10.md)|In progress|Inert source files, practice modes, difficulty, term rubrics, timing, follow-ups, disputes and reports tested. Six authored feedback styles. Multilingual model quality and semantic scoring remain unevaluated.|
 |FR-012|[11 · Audio Studio](codex-prompts/phase-11.md)|Not started|Decode complete and chapter files, compare durations and seek offsets, distinguish speakers and reject another owner or unavailable voice.|
 |FR-013|[12 · Voice dialogue](codex-prompts/phase-12.md)|Not started|Deny permission, cancel mid-recording, inspect storage, test offline turns, interruption and missing recognition.|
 |FR-014|[13 · Content Studio](codex-prompts/phase-13.md)|Not started|PDF, DOCX, TXT summary exports only.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 10 · 78 backend, 5 evaluation and 25 browser passes with type check and production build. Verified revision 8 twice on the intake copy. Reviewed the desktop Urdu feedback and the dark mobile report. Checked a harmless sentinel file was never created by an uploaded Python example. No language model evaluation.
 
 - 09 · 74 backend, 5 evaluation and 24 browser passes with type check and production build. Verified revision 7 twice against the isolated intake backup. Reviewed daily cards in desktop and phone captures. Initial browser edit test timed out on the prefilled label. Targeted the accessible textbox and passed the rerun and full suite. Synthetic touch through Chrome, no physical device test.
 
