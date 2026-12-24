@@ -15,8 +15,10 @@ Read [status](PROJECT_STATUS.md), [audit](AUDIT.md), [requirements](SRS.md) and 
 
 - 07 revision 5, exam.py, Exam.tsx, exam.css, notebook warnings and exam tests. Verified the planning flow and explicit storage. 60 backend, 5 evaluation and 22 Playwright passes with build.
 
+- 08 revision 6, quiz.py, questions.py, learning.py, Learning.tsx and exam integration with backend and browser tests. 69 backend, 5 evaluation and 23 browser passes with production build. See LEARNING_PROFILE.md for assumptions and limitations.
+
 ## Continue
 
-Phase 08 should use the verified phase 07 source-backed questions to complete timed mocks, attempts and weakness. Replace the unknown assessment column only with measured evidence. Continue the remaining sequence in the ledger. Keep optional model management, private exports, backup retention and full release checks open.
+Next implement phase 09 durable flashcards and scheduling. Retain the existing summary flashcard modal and connect private review history to learning. Continue the remaining sequence in the ledger. Keep optional model management, private exports, backup retention and full release checks open.
 
 Never send inputs or derivatives to other providers. Only free local processing and approved loopback routes are permitted. No paid APIs, billing, remote inference, automatic model downloads, synchronization, publication or push. Test against disposable copies, preserve existing accounts, environment and benchmark. Review Git status and stage only relevant changes.

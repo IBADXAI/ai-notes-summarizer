@@ -11,8 +11,8 @@
 |FR-005|[04 · Ask Nukta](codex-prompts/phase-04.md)|In progress|Selected-source hybrid lexical retrieval, citation streaming, highlighting, history, follow-ups and abstention tested. Sparse term vectors only. Optional model reranking tested with mock selection.|
 |FR-006|[05 · Summary repair](codex-prompts/phase-05.md)|In progress|Quick and multi-source coverage, six additional study modes, evidence, manual/automatic repair, original version and annotations tested. Saved coverage links and richer comparison tables remain open.|
 |FR-007|[06 · Adaptive selection](codex-prompts/phase-06.md)|Tested|Experimental selector with observed gap, editable signals, equal budgets and local feedback log. Automatic history integration belongs to phases 07–08. No superiority claim.|
-|FR-008|[07 · Exam intelligence](codex-prompts/phase-07.md)|In progress|Private exam setup, editable syllabus, summary comparison, historical counts, classifications and marks, schedule, countdown and cited practice tested. Graded mock and weakness depend on FR-009.|
-|FR-009|[08 · Learning and assessments](codex-prompts/phase-08.md)|Not started|Verify answer keys and distractors, no score from missing history, delayed feedback, reassessment and total reset.|
+|FR-008|[07 · Exam intelligence](codex-prompts/phase-07.md)|Tested|Private setup, syllabus, summary comparison, historical counts, classifications and explicit whole marks, schedule, countdown, cited practice, graded mock and measured weakness. Matching uses explicit terms.|
+|FR-009|[08 · Learning and assessments](codex-prompts/phase-08.md)|In progress|Verified resumable timed and untimed quizzes, feedback, adaptive targeting, minimum evidence, history and reset. Scenario and numeric recall require explicit evidence. Flashcard tracking follows with FR-010.|
 |FR-010|[09 · Spaced repetition](codex-prompts/phase-09.md)|In progress|Session-only cards and flip. Persistence and scheduling pending.|
 |FR-011|[10 · Practice viva](codex-prompts/phase-10.md)|Not started|Compare complete, incomplete and disputed answers against an annotated rubric and verify uploaded code remains inert.|
 |FR-012|[11 · Audio Studio](codex-prompts/phase-11.md)|Not started|Decode complete and chapter files, compare durations and seek offsets, distinguish speakers and reject another owner or unavailable voice.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 08 · 69 backend, 5 evaluation and 23 Playwright passes including TypeScript and production build. Reviewed desktop timed mode and dark phone results. Two targeted browser checks initially matched collapsed history. Scoped them to visible results and table cells before full rerun. Verified the revision 6 migration twice on an isolated backup. pip check and npm ls passed.
 
 - 07 · 60 backend, 5 evaluation and 22 Playwright passes with type check and build. Reviewed desktop and dark phone captures, widened file role controls and added a scrolling cue. Reran the targeted three backend cases and exam browser flow after refinements. Verified revision 5 twice on a disposable backup including legacy fields and foreign keys.
 

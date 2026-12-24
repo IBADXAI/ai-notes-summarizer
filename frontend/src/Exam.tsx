@@ -7,6 +7,7 @@ import type { TextPreview } from './useTextPreview'
 import { Citation, type Quote } from './Repair'
 import { useReadingSpeed } from './Settings'
 import CopyButton from './CopyButton'
+import Learning, { Evidence, type Assessment } from './Learning'
 import './exam.css'
 
 type Role = 'ignore' | 'lecture' | 'outline' | 'past'
@@ -14,6 +15,7 @@ type Topic = {
   topic: string
   chapter: string
   score: number
+  assessment: Assessment | null
   source: Quote | null
   summary: boolean | null
   papers: number
@@ -104,6 +106,7 @@ function Planner({
   const [days, setDays] = useState(1)
   const [date, setDate] = useState('')
   const [summary, setSummary] = useState('')
+  const [taking, setTaking] = useState(false)
   const [report, setReport] = useState<Report>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(true)
@@ -149,6 +152,18 @@ function Planner({
   const today = new Date().toLocaleDateString('sv-SE')
   const remaining = date ? Math.round((Date.parse(date) - Date.parse(today)) / 86400000) : null
 
+  const plan = {
+    lectures,
+    papers,
+    outlines: byRole('outline'),
+    topics,
+    summary_id: summary ? Number(summary) : null,
+    minutes,
+    speed,
+    days,
+    deadline: date || null,
+  }
+
   function clear() {
     setConfirm(false)
     setStatus('')
@@ -164,17 +179,7 @@ function Planner({
     current.current = control
     setBusy(true)
     try {
-      const body = JSON.stringify({
-        lectures,
-        papers,
-        outlines: byRole('outline'),
-        topics,
-        summary_id: summary ? Number(summary) : null,
-        minutes,
-        speed,
-        days,
-        deadline: date || null,
-      })
+      const body = JSON.stringify(plan)
       if (action === 'remove' || action === 'save') {
         await api(path + '/exam', {
           method: action === 'remove' ? 'DELETE' : 'PUT',
@@ -222,184 +227,196 @@ function Planner({
 
   return (
     <>
-      <div className="panel exam-sheet">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            void run('plan')
-          }}
-        >
-          <fieldset disabled={busy} onChange={clear}>
-            <div className="exam-grid">
-              <section>
-                <div className="panel-title">
-                  <h2 className="workspace-heading">Course material</h2>
-                  <button type="button" className="workspace-action" onClick={openBooks}>
-                    Manage files
-                  </button>
-                </div>
-                <p>
-                  Keep past papers separate from lecture evidence. Use course notes for slides,
-                  assignments or marking schemes.
-                </p>
-                {files.status}
-                <div className="exam-files">
-                  {files.rows?.map((f) => (
-                    <label key={f.id}>
-                      <span>{f.filename}</span>
-                      <select
-                        aria-label={'Role for ' + f.filename}
-                        value={roles[f.id] ?? 'ignore'}
-                        onChange={(e) => setRoles({ ...roles, [f.id]: e.target.value as Role })}
-                      >
-                        <option value="ignore">Exclude</option>
-                        <option value="lecture">Course notes</option>
-                        <option value="outline">Outline</option>
-                        <option value="past">Past paper</option>
-                      </select>
-                    </label>
+      <div hidden={taking}>
+        <div className="panel exam-sheet">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              void run('plan')
+            }}
+          >
+            <fieldset disabled={busy} onChange={clear}>
+              <div className="exam-grid">
+                <section>
+                  <div className="panel-title">
+                    <h2 className="workspace-heading">Course material</h2>
+                    <button type="button" className="workspace-action" onClick={openBooks}>
+                      Manage files
+                    </button>
+                  </div>
+                  <p>
+                    Keep past papers separate from lecture evidence. Use course notes for slides,
+                    assignments or marking schemes.
+                  </p>
+                  {files.status}
+                  <div className="exam-files">
+                    {files.rows?.map((f) => (
+                      <label key={f.id}>
+                        <span>{f.filename}</span>
+                        <select
+                          aria-label={'Role for ' + f.filename}
+                          value={roles[f.id] ?? 'ignore'}
+                          onChange={(e) => setRoles({ ...roles, [f.id]: e.target.value as Role })}
+                        >
+                          <option value="ignore">Exclude</option>
+                          <option value="lecture">Course notes</option>
+                          <option value="outline">Outline</option>
+                          <option value="past">Past paper</option>
+                        </select>
+                      </label>
+                    ))}
+                  </div>
+                  <label>
+                    Compare a saved summary
+                    <select value={summary} onChange={(e) => setSummary(e.target.value)}>
+                      <option value="">Skip comparison</option>
+                      {history.notes?.map((note) => (
+                        <option key={note.id} value={note.id}>
+                          {note.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </section>
+                <section>
+                  <h2 className="workspace-heading">Syllabus topics</h2>
+                  <p>
+                    Up to 40 lines. Use Chapter &gt; Topic to group concepts. Start a priority topic
+                    with * to increase its syllabus weight.
+                  </p>
+                  <textarea
+                    aria-label="Syllabus topics"
+                    required
+                    rows={6}
+                    maxLength={4200}
+                    value={outline}
+                    onChange={(e) => setOutline(e.target.value)}
+                    placeholder={'Regression\n* Classification\nDecision trees'}
+                  />
+                  {byRole('outline').length > 0 && (
+                    <button type="button" className="workspace-action" onClick={() => run('load')}>
+                      Import outline topics
+                    </button>
+                  )}
+                  {topics.length > 40 && (
+                    <p role="alert" className="error">
+                      Reduce the outline to 40 topics.
+                    </p>
+                  )}
+                  {status && <p role="status">{status}</p>}
+                </section>
+              </div>
+              <div className="exam-controls">
+                <label>
+                  Study minutes
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    max={480}
+                    value={minutes || ''}
+                    onChange={(e) => setMinutes(Number(e.target.value))}
+                  />
+                </label>
+                <div className="exam-presets" aria-label="Study presets" role="group">
+                  {[15, 30, 60, 120].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      aria-pressed={minutes === n}
+                      onClick={() => {
+                        clear()
+                        setMinutes(n)
+                      }}
+                    >
+                      {n} min
+                    </button>
                   ))}
                 </div>
                 <label>
-                  Compare a saved summary
-                  <select value={summary} onChange={(e) => setSummary(e.target.value)}>
-                    <option value="">Skip comparison</option>
-                    {history.notes?.map((note) => (
-                      <option key={note.id} value={note.id}>
-                        {note.title}
-                      </option>
-                    ))}
-                  </select>
+                  Study days
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    max={30}
+                    value={days || ''}
+                    onChange={(e) => setDays(Number(e.target.value))}
+                  />
                 </label>
-              </section>
-              <section>
-                <h2 className="workspace-heading">Syllabus topics</h2>
-                <p>
-                  Up to 40 lines. Use Chapter &gt; Topic to group concepts. Start a priority topic
-                  with * to increase its syllabus weight.
-                </p>
-                <textarea
-                  aria-label="Syllabus topics"
-                  required
-                  rows={6}
-                  maxLength={4200}
-                  value={outline}
-                  onChange={(e) => setOutline(e.target.value)}
-                  placeholder={'Regression\n* Classification\nDecision trees'}
-                />
-                {byRole('outline').length > 0 && (
-                  <button type="button" className="workspace-action" onClick={() => run('load')}>
-                    Import outline topics
-                  </button>
-                )}
-                {topics.length > 40 && (
-                  <p role="alert" className="error">
-                    Reduce the outline to 40 topics.
-                  </p>
-                )}
-                {status && <p role="status">{status}</p>}
-              </section>
-            </div>
-            <div className="exam-controls">
-              <label>
-                Study minutes
-                <input
-                  type="number"
-                  required
-                  min={1}
-                  max={480}
-                  value={minutes || ''}
-                  onChange={(e) => setMinutes(Number(e.target.value))}
-                />
-              </label>
-              <div className="exam-presets" aria-label="Study presets" role="group">
-                {[15, 30, 60, 120].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    aria-pressed={minutes === n}
-                    onClick={() => {
-                      clear()
-                      setMinutes(n)
-                    }}
-                  >
-                    {n} min
-                  </button>
-                ))}
+                <label>
+                  Exam date
+                  <input
+                    type="date"
+                    value={date}
+                    min={today}
+                    onChange={(e) => setDate(e.target.value)}
+                  />
+                </label>
               </div>
-              <label>
-                Study days
-                <input
-                  type="number"
-                  required
-                  min={1}
-                  max={30}
-                  value={days || ''}
-                  onChange={(e) => setDays(Number(e.target.value))}
-                />
-              </label>
-              <label>
-                Exam date
-                <input
-                  type="date"
-                  value={date}
-                  min={today}
-                  onChange={(e) => setDate(e.target.value)}
-                />
-              </label>
-            </div>
-            {remaining !== null && (
-              <p className="exam-date">
-                <CalendarDays size={16} />
-                {remaining === 0
-                  ? 'Exam today'
-                  : remaining < 0
-                    ? 'Exam date has passed'
-                    : remaining + ' days until the exam'}
-              </p>
-            )}
-            <button
-              className="primary-button"
-              disabled={!lectures.length || !topics.length || topics.length > 40}
-            >
-              Build revision plan
-            </button>
-            {report && (
-              <button type="button" className="workspace-action ml-4" onClick={() => run('save')}>
-                {saved ? 'Update saved setup' : 'Save setup locally'}
-              </button>
-            )}
-            {saved && (
+              {remaining !== null && (
+                <p className="exam-date">
+                  <CalendarDays size={16} />
+                  {remaining === 0
+                    ? 'Exam today'
+                    : remaining < 0
+                      ? 'Exam date has passed'
+                      : remaining + ' days until the exam'}
+                </p>
+              )}
               <button
-                type="button"
-                className="workspace-action ml-4"
-                onClick={() => (confirm ? run('remove') : setConfirm(true))}
+                className="primary-button"
+                disabled={!lectures.length || !topics.length || topics.length > 40}
               >
-                {confirm ? 'Confirm deletion' : 'Delete saved setup'}
+                Build revision plan
               </button>
-            )}
-            <p>
-              Saving keeps the topics, schedule settings and file selections in this notebook.
-              Changing linked sources clears the saved setup.
+              {report && (
+                <button type="button" className="workspace-action ml-4" onClick={() => run('save')}>
+                  {saved ? 'Update saved setup' : 'Save setup locally'}
+                </button>
+              )}
+              {saved && (
+                <button
+                  type="button"
+                  className="workspace-action ml-4"
+                  onClick={() => (confirm ? run('remove') : setConfirm(true))}
+                >
+                  {confirm ? 'Confirm deletion' : 'Delete saved setup'}
+                </button>
+              )}
+              <p>
+                Saving keeps the topics, schedule settings and file selections in this notebook.
+                Changing linked sources clears the saved setup.
+              </p>
+              {!lectures.length && <p>Select at least one file as course notes.</p>}
+            </fieldset>
+          </form>
+          {busy && (
+            <p role="status">
+              Checking the selected sources…{' '}
+              <button className="text-link" onClick={() => current.current?.abort()}>
+                Cancel
+              </button>
             </p>
-            {!lectures.length && <p>Select at least one file as course notes.</p>}
-          </fieldset>
-        </form>
-        {busy && (
-          <p role="status">
-            Checking the selected sources…{' '}
-            <button className="text-link" onClick={() => current.current?.abort()}>
-              Cancel
-            </button>
-          </p>
-        )}
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
+          )}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
       </div>
-      {report && <Results report={report} papers={papers.length} />}
+      <Learning
+        history={history}
+        path={path + '/learn'}
+        plan={report ? plan : null}
+        topics={report?.topics ?? []}
+        setTaking={setTaking}
+        refresh={() => {
+          if (report) void run('plan')
+        }}
+      />
+      {report && !taking && <Results report={report} papers={papers.length} />}
     </>
   )
 }
@@ -418,10 +435,10 @@ function Results({ report, papers }: { report: Report; papers: number }) {
       </div>
       <progress max={topics.length} value={count} aria-label="Lecture coverage" />
       <p>
-        Priority considers syllabus importance, missing coverage and historical frequency. A mention
-        in a summary is not evidence of mastery. Past papers cannot predict future questions or
-        grades. Counts include matching lines, even when the question type is unclear. Only
-        unambiguous whole marks are assigned.
+        Priority considers syllabus importance, missing coverage, assessed weakness and historical
+        frequency. A mention in a summary is not evidence of mastery. Past papers cannot predict
+        future questions or grades. Counts include matching lines, even when the question type is
+        unclear. Only unambiguous whole marks are assigned.
       </p>
       <p className="lg:hidden">Scroll the table sideways to see assessments and past papers.</p>
       <div className="coverage" tabIndex={0} role="region" aria-label="Topic evidence">
@@ -451,7 +468,9 @@ function Results({ report, papers }: { report: Report; papers: number }) {
                   )}
                 </td>
                 <td>{t.summary === null ? 'Unselected' : t.summary ? 'Mentioned' : 'Absent'}</td>
-                <td>Unknown</td>
+                <td>
+                  <Evidence item={t.assessment} />
+                </td>
                 <td>
                   {papers ? (
                     <details>

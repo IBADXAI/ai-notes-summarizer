@@ -157,6 +157,35 @@ class ExamPlan(Base):
     settings: Mapped[dict] = mapped_column(JSON)
 
 
+class QuizRun(Base):
+    __tablename__ = "quiz_runs"
+
+    notebook_id: Mapped[int] = mapped_column(ForeignKey("notebooks.id", ondelete="CASCADE"), primary_key=True)
+    token: Mapped[str] = mapped_column(String(32))
+    questions: Mapped[list[dict]] = mapped_column(JSON)
+    results: Mapped[list[dict]] = mapped_column(JSON)
+    source_ids: Mapped[list[int]] = mapped_column(JSON)
+    delayed: Mapped[bool]
+    deadline: Mapped[int | None]
+    asked_at: Mapped[float]
+
+
+class Attempt(Base):
+    __tablename__ = "attempts"
+    __table_args__ = (Index("ix_attempts_book", "notebook_id", "id"), {"sqlite_autoincrement": True})
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    notebook_id: Mapped[int] = mapped_column(ForeignKey("notebooks.id", ondelete="CASCADE"))
+    source_id: Mapped[int] = mapped_column(ForeignKey("sources.id", ondelete="CASCADE"), index=True)
+    topic: Mapped[str] = mapped_column(String(100))
+    question_key: Mapped[str] = mapped_column(String(64))
+    details: Mapped[dict] = mapped_column(JSON)
+    correct: Mapped[bool]
+    confidence: Mapped[int | None]
+    seconds: Mapped[int]
+    submitted: Mapped[int]
+
+
 class SummaryJob(Base):
     __tablename__ = "summary_jobs"
     __table_args__ = (

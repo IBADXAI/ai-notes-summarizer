@@ -37,3 +37,5 @@ For T tokens, N sentences, C topics, pool size M, K selections and maximum keywo
 Use the comparison download to keep a private JSON record of inputs, source digest, selected quotes, contribution vectors, elapsed server time and student feedback. Retain the corresponding local input and Git revision separately. The log is exported only by explicit action and contains sensitive excerpts. Replaying the same input and settings should reproduce selection and priorities. Wall time will vary.
 
 Tests in backend/tests/test_adaptive.py use controlled contrasting weaknesses, missing and zero signals, invalid inputs, fixed budgets and direct prerequisites. See [research methodology](RESEARCH_METHODOLOGY.md).
+
+The Exam Intelligence integration derives weakness from [recent graded practice](LEARNING_PROFILE.md) when enough evidence is available. The standalone comparison continues to use explicitly entered signals for controlled experiments.

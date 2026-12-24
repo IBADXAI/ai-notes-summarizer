@@ -12,6 +12,7 @@ from sqlalchemy import select
 from .adaptive import Experiment, Signal, Weights, compare, priority, readable
 from .auth import CurrentUser
 from .database import Database
+from .learning import profile
 from .models import ExamPlan, Passage, Source, Summary
 from .notebooks import Book, Document, Selection, combine, selected
 from .repair import Topic, coverage, normalize
@@ -166,6 +167,7 @@ def analyze(data: Plan, book: Book, db: Database, user: CurrentUser):
         lines = readable(raw["text"])
         report = coverage(lines, summary or "", topics)
         normalized_summary = normalize(summary or "")
+        assessments = profile(db, book.id, data.lectures)
         rows, signals = [], []
         for r in report[:len(topics)]:
             topic = r["topic"]
@@ -174,13 +176,17 @@ def analyze(data: Plan, book: Book, db: Database, user: CurrentUser):
             included = normalize(topic) in normalized_summary if summary is not None else None
             source = r["evidence"]
             gap = 1 if not source or included is False else 0 if included else None
+            assessment = assessments.get(normalize(topic))
+            estimate = assessment["score"] if assessment else None
             signal = Signal(topic=topic, syllabus=1 if topic in important else 0.5,
+                            weakness=round(1-estimate, 3) if estimate is not None else None,
                             exam=count/len(data.papers) if data.papers else None)
             signals.append(signal)
             marks = [e["marks"] for e in occurrences if e["marks"] is not None]
             score = priority(signal, gap, Weights())
             rows.append({
-                **score, "chapter": chapters[topic], "summary":included, "source":source, "papers":count,
+                **score, "chapter": chapters[topic], "summary": included, "assessment": assessment,
+                "source": source, "papers": count,
                 "occurrences":len(occurrences), "history":occurrences[:10],
                 "marks":sum(marks) if marks else None,
                 "question":cloze(topic, source["quote"]) if source else None,

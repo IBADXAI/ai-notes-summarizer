@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-24 · 08
+- Added resumable and timed mock exams, six grounded question formats, difficulty selection, immediate or delayed feedback, practice history and reset. SQLite revision 6 stores outcomes without typed responses. Recent evidence with sufficient variety informs exam priorities and adaptive notes.
+
 ## 2026-12-24 · 07
 - Added Exam Intelligence with editable chapter and topic extraction, evidence and historical marks, time budgets, countdown, adaptive notes and cited practice. SQLite revision 5 remembers an optional private setup per notebook. Changing a referenced source invalidates that setup.
 

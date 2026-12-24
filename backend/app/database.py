@@ -79,6 +79,19 @@ def initialize_database(engine: Engine) -> None:
                                     AND path IN ('$.lectures','$.papers','$.outlines'));
                     END
                 """)
+        if version < 6:
+            for name in ("attempts", "quiz_runs"):
+                Base.metadata.tables[name].create(connection, checkfirst=True)
+            for action, event_name in (("DELETE", "delete"), ("UPDATE OF notebook_id, fingerprint", "change")):
+                connection.exec_driver_sql(f"""
+                    CREATE TRIGGER IF NOT EXISTS forget_quiz_{event_name} BEFORE {action} ON sources
+                    BEGIN
+                        DELETE FROM quiz_runs WHERE notebook_id=OLD.notebook_id
+                            AND OLD.id IN (SELECT value FROM json_each(source_ids));
+                        DELETE FROM attempts WHERE notebook_id=OLD.notebook_id
+                            AND (source_id=OLD.id OR OLD.id IN (SELECT value FROM json_each(details,'$.related')));
+                    END
+                """)
         for table in Base.metadata.sorted_tables:
             actual = {c["name"] for c in inspect(connection).get_columns(table.name)}
             if set(table.c.keys()) - actual:

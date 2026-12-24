@@ -14,4 +14,6 @@ Create a notebook and import class materials, outlines and historical papers sep
 
 GET and DELETE on /api/notebooks/{book_id}/exam read and clear the saved setup. PUT explicitly saves or replaces one setup per owned notebook. SQLite revision 5 saves identifiers, roles, topics, deadline and study settings. It omits paper text and results. Moving, correcting or removing referenced sources clears the setup. Deleting a summary clears its optional link. POST recomputes evidence from the current authorized material. No export, external model or automatic download is required.
 
+The [learning profile](LEARNING_PROFILE.md) adds targeted mock exams, observed assessment counts and a weakness signal based on recent graded responses. It excludes attempts from unrelated lectures.
+
 Verification is in backend/tests/test_exam.py and frontend/e2e/exam.spec.ts.

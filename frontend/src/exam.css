@@ -1,3 +1,70 @@
+.quiz h3 {
+  font: 550 1.35rem/1.45 var(--font-display);
+  margin-block: 18px;
+}
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 14px;
+  align-items: center;
+}
+.quiz label {
+  min-width: 0;
+  display: block;
+  font-size: 0.9rem;
+  margin-block: 10px;
+}
+.quiz-options :is(select, input),
+.quiz input[type='text'] {
+  width: 100%;
+}
+.quiz .quiz-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  line-height: 1.55;
+  margin-block: 18px;
+}
+.quiz .quiz-check input {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+}
+.quiz-actions {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 18px;
+}
+.quiz details {
+  border-top: 1px solid var(--color-line);
+  padding: 12px 0;
+}
+.quiz-log {
+  margin-top: 22px;
+}
+.quiz-explanation,
+.quiz-topic {
+  margin: 14px 0;
+  border-left: 3px solid var(--color-accent);
+  padding: 6px 16px;
+}
+.quiz-explanation blockquote {
+  font: 500 1.2rem/1.5 var(--font-display);
+  margin-top: 8px;
+}
+.quiz-explanation small {
+  font: 500 0.83rem/1.5 var(--font-sans);
+}
+.quiz .panel-title {
+  margin: 20px 0 12px;
+}
+.quiz:focus {
+  outline: none;
+}
 .exam {
   overflow-wrap: anywhere;
 }
