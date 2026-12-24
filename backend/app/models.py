@@ -149,6 +149,14 @@ class Turn(Base):
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
 
 
+class ExamPlan(Base):
+    __tablename__ = "exam_plans"
+
+    notebook_id: Mapped[int] = mapped_column(ForeignKey("notebooks.id", ondelete="CASCADE"), primary_key=True)
+    summary_id: Mapped[int | None] = mapped_column(ForeignKey("summaries.id", ondelete="SET NULL"))
+    settings: Mapped[dict] = mapped_column(JSON)
+
+
 class SummaryJob(Base):
     __tablename__ = "summary_jobs"
     __table_args__ = (

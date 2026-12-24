@@ -67,6 +67,18 @@ def initialize_database(engine: Engine) -> None:
                 """)
         if version < 4:
             _add_summary_columns(connection, ("original_content", "personal_notes", "duration_ms"))
+        if version < 5:
+            Base.metadata.tables["exam_plans"].create(connection, checkfirst=True)
+            for action, event_name in (("DELETE", "delete"), ("UPDATE OF notebook_id, fingerprint", "change")):
+                connection.exec_driver_sql(f"""
+                    CREATE TRIGGER IF NOT EXISTS forget_plan_{event_name} BEFORE {action} ON sources
+                    BEGIN
+                        DELETE FROM exam_plans WHERE notebook_id=OLD.notebook_id AND
+                            EXISTS (SELECT 1 FROM json_tree(settings)
+                                    WHERE type='integer' AND atom=OLD.id
+                                    AND path IN ('$.lectures','$.papers','$.outlines'));
+                    END
+                """)
         for table in Base.metadata.sorted_tables:
             actual = {c["name"] for c in inspect(connection).get_columns(table.name)}
             if set(table.c.keys()) - actual:

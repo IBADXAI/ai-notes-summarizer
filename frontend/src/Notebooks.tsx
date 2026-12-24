@@ -522,7 +522,7 @@ function Reader({
             </summary>
             <p>
               Check the transcription against the image. Saving replaces the extracted text and
-              removes conversations that reference this source.
+              removes conversations and exam plans that reference this source.
             </p>
             <textarea
               aria-label="Correct transcription"
@@ -743,13 +743,15 @@ function Binder({
           <p>{selected.map((s) => s.filename).join(', ')}</p>
           {action === 'remove' ? (
             <p>
-              This deletes the selected sources, their extracted text and linked conversations.
-              Saved summaries and jobs stay separate.
+              This deletes the selected sources, their extracted text, linked conversations and exam
+              plans. Saved summaries and jobs stay separate.
             </p>
           ) : (
             <>
-              <p>Replace folder and tags on all selected sources. Moving to another notebook
-                deletes linked conversations.</p>
+              <p>
+                Replace folder and tags on all selected sources. Moving to another notebook deletes
+                linked conversations and exam plans.
+              </p>
               <label>
                 Notebook
                 <select name="destination" defaultValue={book.id}>

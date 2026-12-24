@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-24 · 07
+- Added Exam Intelligence with editable chapter and topic extraction, evidence and historical marks, time budgets, countdown, adaptive notes and cited practice. SQLite revision 5 remembers an optional private setup per notebook. Changing a referenced source invalidates that setup.
+
 ## 2026-12-23 · 06
 - Added deterministic time-budgeted TF-IDF and adaptive comparison, per-topic missing-signal normalization, direct prerequisite handling, OCR discount, local feedback and explicit JSON export. Documented scoring and study design.
 

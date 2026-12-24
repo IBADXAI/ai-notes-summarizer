@@ -56,13 +56,17 @@ def priority(signal: Signal, gap: Score | None, weights: Weights) -> dict:
     }
 
 
+def readable(text: str):
+    return [s for s in segment(text) if FORMULA.search(s.text)
+            or (len(s.text.split()) >= 3 and s.text.lstrip("# ") != s.section)]
+
+
 def compare(data: Experiment):
     started = perf_counter()
     budget = max(0, int((Decimal(str(data.minutes)) - Decimal(str(data.practice))) * data.speed))
     if budget > 10000:
         raise HTTPException(422, "Use a shorter reading session, up to 10,000 words.")
-    lines = [s for s in segment(data.text) if FORMULA.search(s.text)
-             or (len(s.text.split()) >= 3 and s.text.lstrip("# ") != s.section)]
+    lines = readable(data.text)
     if not lines:
         raise HTTPException(422, "No complete passages available for revision.")
     if len(lines) > 5000:
