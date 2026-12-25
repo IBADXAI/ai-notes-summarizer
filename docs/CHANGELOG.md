@@ -1,5 +1,9 @@
 # Nukta change log
 
+## Phase 20 · 25 December 2026
+
+Added password-confirmed account data export, session controls, pack withdrawal and local account erasure. Added account numbering, request limits and host checks. SQLite revision 14.
+
 ## Phase 19 · 25 December 2026
 
 Unified short feedback, loading, panel and fold timing. Paused polling on hidden panels. Added a visual regression suite and fixed reduced-motion backdrop and visible label mismatches.

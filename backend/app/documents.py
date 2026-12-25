@@ -78,7 +78,10 @@ def _pdf_text(data: bytes) -> str:
 def _docx_blocks(data: bytes) -> list[str]:
     stream = BytesIO(data)
     with ZipFile(stream) as archive:
-        if sum(part.file_size for part in archive.infolist()) > MAX_DOCX_EXPANDED_BYTES:
+        parts = archive.infolist()
+        if len(parts) > 4000 or len(set(archive.namelist())) != len(parts):
+            raise HTTPException(422, "Use a DOCX with at most 4,000 distinct parts.")
+        if sum(part.file_size for part in parts) > MAX_DOCX_EXPANDED_BYTES:
             raise HTTPException(413, "This DOCX expands beyond 50 MB. Try a smaller document.")
     document = Document(stream)
     # Paragraph.text normally omits hard page and column breaks, joining adjacent words.

@@ -4,11 +4,13 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi_offline import FastAPIOffline
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from sqlalchemy import text
 
 from . import adaptive, audio, auth, cards, chat, content, documents, exam, exchange, jobs, maps, notebooks, quiz, repair, summaries, summarizer, viva, voice
 from .config import Settings
-from . import demonstration, insights
+from . import demonstration, insights, privacy
+from .limits import RequestLimits
 from .database import Database, initialize_database, make_engine
 
 
@@ -33,15 +35,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         swagger_ui_parameters={"validatorUrl": None},
     )
 
+    api.add_middleware(RequestLimits)
+    api.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+
     @api.middleware("http")
     async def same_origin(request: Request, call_next):
         # Vite proxies /api with the original Host. CLI clients may omit Origin.
         if request.method not in {"GET", "HEAD", "OPTIONS"}:
             origin = request.headers.get("origin")
-            if origin and origin != f"{request.url.scheme}://{request.url.netloc}":
+            if (origin and origin != f"{request.url.scheme}://{request.url.netloc}") or (
+                request.headers.get("sec-fetch-site") in {"cross-site", "same-site"}
+            ):
                 return JSONResponse({"detail": "Cross-origin request denied."}, status_code=403)
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Frame-Options"] = "DENY"
         if request.url.path in {"/docs", "/redoc"}:
             # ReDoc tries to load a remote logo even with its bundle installed locally.
             response.headers["Content-Security-Policy"] = (
@@ -67,6 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok"}
 
     api.include_router(auth.router)
+    api.include_router(privacy.router)
     api.include_router(documents.router)
     api.include_router(summarizer.router)
     api.include_router(summaries.router)

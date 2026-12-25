@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import { BookOpen, Gauge, ShieldCheck } from 'lucide-react'
+import Privacy from './Privacy'
 
 const speeds = [100, 150, 200, 250, 300, 350, 400]
 
@@ -12,7 +13,9 @@ export function usePreferences(id: number) {
   const [excerpt, setExcerpt] = useState(() => localStorage.getItem(key + 'excerpt') !== 'off')
   const [quiet, setQuiet] = useState(() => document.documentElement.classList.contains('quiet'))
   return {
-    speed, excerpt, quiet,
+    speed,
+    excerpt,
+    quiet,
     changeSpeed(value: number) {
       localStorage.setItem(key + 'speed', String(value))
       setSpeed(value)
@@ -33,7 +36,7 @@ export const Preferences = createContext<ReturnType<typeof usePreferences> | nul
 export const useReadingSpeed = () => useContext(Preferences)?.speed ?? 200
 export const useExcerpt = () => useContext(Preferences)?.excerpt ?? true
 
-export default function Settings() {
+export default function Settings({ userId, onLogout }: { userId: number; onLogout: () => void }) {
   const prefs = useContext(Preferences)!
   const [message, setMessage] = useState('')
   function apply(change: () => void) {
@@ -47,7 +50,9 @@ export default function Settings() {
   return (
     <section className="preferences" aria-labelledby="preferences-heading">
       <div className="heading-row">
-        <h1 className="page-title" id="preferences-heading">Settings<span>.</span></h1>
+        <h1 className="page-title" id="preferences-heading">
+          Settings<span>.</span>
+        </h1>
         <span role="status">{message}</span>
       </div>
       <div className="panel">
@@ -57,34 +62,56 @@ export default function Settings() {
             <label htmlFor="speed">Reading speed</label>
             <p>Adjust the reading times shown beside your sources and summaries.</p>
           </div>
-          <select id="speed" value={prefs.speed}
-            onChange={(e) => apply(() => prefs.changeSpeed(Number(e.target.value)))}>
-            {speeds.map((speed) => <option key={speed} value={speed}>{speed} words/min</option>)}
+          <select
+            id="speed"
+            value={prefs.speed}
+            onChange={(e) => apply(() => prefs.changeSpeed(Number(e.target.value)))}
+          >
+            {speeds.map((speed) => (
+              <option key={speed} value={speed}>
+                {speed} words/min
+              </option>
+            ))}
           </select>
         </div>
         <div className="preference-row">
           <ShieldCheck aria-hidden="true" />
           <div>
             <label htmlFor="excerpt">Keep a source excerpt</label>
-            <p>Include the first 500 characters with newly saved summaries. The summary,
-              terms and takeaways can still quote your source. Existing notes stay unchanged.</p>
+            <p>
+              Include the first 500 characters with newly saved summaries. The summary, terms and
+              takeaways can still quote your source. Existing notes stay unchanged.
+            </p>
           </div>
-          <input type="checkbox" id="excerpt" checked={prefs.excerpt}
-            onChange={(e) => apply(() => prefs.changeExcerpt(e.target.checked))} />
+          <input
+            type="checkbox"
+            id="excerpt"
+            checked={prefs.excerpt}
+            onChange={(e) => apply(() => prefs.changeExcerpt(e.target.checked))}
+          />
         </div>
         <div className="preference-row">
           <Gauge aria-hidden="true" />
           <div>
             <label htmlFor="quiet">Reduce motion</label>
-            <p>Turn off transitions and pointer tilt for everyone using this browser.
-              Your device’s reduced motion setting always takes priority.</p>
+            <p>
+              Turn off transitions and pointer tilt for everyone using this browser. Your device’s
+              reduced motion setting always takes priority.
+            </p>
           </div>
-          <input type="checkbox" id="quiet" checked={prefs.quiet}
-            onChange={(e) => apply(() => prefs.changeQuiet(e.target.checked))} />
+          <input
+            type="checkbox"
+            id="quiet"
+            checked={prefs.quiet}
+            onChange={(e) => apply(() => prefs.changeQuiet(e.target.checked))}
+          />
         </div>
       </div>
-      <p>Reading speed and excerpt preferences apply to your account in this browser.
-        Clearing browser data resets these choices.</p>
+      <p>
+        Reading speed and excerpt preferences apply to your account in this browser. Clearing
+        browser data resets these choices.
+      </p>
+      <Privacy userId={userId} onLogout={onLogout} />
     </section>
   )
 }

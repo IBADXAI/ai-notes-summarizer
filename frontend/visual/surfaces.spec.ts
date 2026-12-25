@@ -132,6 +132,8 @@ test('review all routes, tabs and dialogs', async ({ page, context }) => {
     await expect(page.locator('#' + id + '-panel')).toBeVisible()
     await review(id)
   }
+  await modal('personal-export', 'Export my data')
+  await modal('erase-account', 'Delete my account')
   await tab('notebooks')
   await modal('new-book', 'New notebook')
   await modal('edit-book', 'Edit')

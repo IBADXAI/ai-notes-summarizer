@@ -474,4 +474,4 @@ The dashboard, flashcards and pipeline load in separate JavaScript chunks. The b
 - **Login succeeds but the session disappears** — Use the same host in every tab. Check that `COOKIE_SECURE=false` for local HTTP.
 - **Port in use** — Reuse the running server or stop it before starting a second instance. The test suite requires ports 8001 and 5174 to be free.
 
-Startup creates missing tables and adds the history columns to earlier versions of the summaries table in place. Existing titles, content, timestamps, IDs, and ownership are preserved. Older notes can be reopened and exported without generation metadata.
+Startup snapshots older databases before upgrading through revision 14. Existing titles, content, timestamps, IDs and ownership are preserved. Older notes can be reopened and exported without generation metadata. See [security, account export, deletion and backup recovery](docs/SECURITY_AND_PRIVACY.md).

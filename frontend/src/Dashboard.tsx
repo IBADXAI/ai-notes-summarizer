@@ -369,7 +369,7 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             id="settings-panel"
             hidden={active !== 'settings'}
           >
-            {active === 'settings' && <Settings />}
+            {active === 'settings' && <Settings userId={user.id} onLogout={onLogout} />}
           </div>
           <div
             role="tabpanel"

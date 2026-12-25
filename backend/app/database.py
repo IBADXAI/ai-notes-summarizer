@@ -160,6 +160,15 @@ def initialize_database(engine: Engine) -> None:
                 ("card_reviews", "card_id, reviewed_at"),
             ):
                 connection.exec_driver_sql(f"CREATE INDEX IF NOT EXISTS ix_insights_{table} ON {table}({keys})")
+        if version < 14:
+            # Keep the high-water mark after erasure, including on legacy SQLite tables.
+            connection.exec_driver_sql(
+                "CREATE TABLE IF NOT EXISTS account_counter (singleton INTEGER PRIMARY KEY "
+                "CHECK (singleton=1), last_id INTEGER NOT NULL)"
+            )
+            connection.exec_driver_sql(
+                "INSERT OR IGNORE INTO account_counter SELECT 1, COALESCE(MAX(id), 0) FROM users"
+            )
         for table in Base.metadata.sorted_tables:
             actual = {c["name"] for c in inspect(connection).get_columns(table.name)}
             if set(table.c.keys()) - actual:

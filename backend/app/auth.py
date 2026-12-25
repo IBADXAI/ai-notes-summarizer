@@ -87,7 +87,13 @@ def register(data: Register, request: Request, response: Response, db: Database)
     password_hash = bcrypt.hashpw(
         data.password.get_secret_value().encode(), bcrypt.gensalt()
     ).decode()
-    user = User(name=data.name, email=data.email, password_hash=password_hash)
+    connection = db.connection()
+    connection.exec_driver_sql("BEGIN IMMEDIATE")
+    account_id = connection.exec_driver_sql(
+        "UPDATE account_counter SET last_id=max(last_id, (SELECT COALESCE(MAX(id),0) FROM users))+1 "
+        "WHERE singleton=1 RETURNING last_id"
+    ).scalar_one()
+    user = User(id=account_id, name=data.name, email=data.email, password_hash=password_hash)
     db.add(user)
     try:
         db.flush()

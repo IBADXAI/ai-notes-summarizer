@@ -87,3 +87,7 @@ erDiagram
 ```
 
 Model ownership through required parent relations and composite constraints if two paths carry an owner. Resolve all parent IDs in one authorized query. Delete derived indexes and generated files with their parents. Keep full documents opt-in and shared snapshots independent. Keep model inventory machine-local. Add tables with their consuming features. No placeholder tables. Use additive revisions, verify integrity and foreign keys, and never down-migrate the sole copy.
+
+## Revision 14
+
+The singleton account_counter records the greatest allocated user ID. It is seeded from users and advanced inside registration's write transaction to prevent reuse after account erasure. It contains no account fields. Existing rows and keys are unchanged. See [local recovery and erasure](SECURITY_AND_PRIVACY.md). The current tables and triggers are defined in backend/app/models.py and database.py.
