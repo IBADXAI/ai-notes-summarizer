@@ -27,7 +27,7 @@ def keywords(text: str) -> list[str]:
             if w.casefold() not in STOP and len(w) > 1 and not w.isdecimal()]
 
 
-def rank(sentences: list[str], title: str = "") -> list[int]:
+def sentence_scores(sentences: list[str], title: str = "") -> list[float]:
     """Score TF-IDF across sentences, rewarding recurring topics and title matches."""
     bags = [Counter(keywords(s)) for s in sentences]
     frequency = Counter(word for bag in bags for word in bag)
@@ -43,7 +43,12 @@ def rank(sentences: list[str], title: str = "") -> list[int]:
         if len(sentences[index].split()) < 4:
             score *= 0.45
         scores.append(score * (1.15 if index == 0 else 1))
-    return sorted(range(len(bags)), key=scores.__getitem__, reverse=True)
+    return scores
+
+
+def rank(sentences: list[str], title: str = "") -> list[int]:
+    scores = sentence_scores(sentences, title)
+    return sorted(range(len(scores)), key=scores.__getitem__, reverse=True)
 
 
 def distinct(sentences: list[str], order: list[int], count: int) -> list[int]:

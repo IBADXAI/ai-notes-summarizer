@@ -22,7 +22,7 @@
 |FR-016|[15 · Knowledge Exchange](codex-prompts/phase-15.md)|Tested|One approved item per manual pack, consent, duplicate and conflict checks, separate imports, group filters, feedback, local teacher review and local withdrawal. Heuristic screening requires human review. No external service.|
 |FR-017|[16 · Learning Insights](codex-prompts/phase-16.md)|Tested|Subject and date filters, comparisons, activity chart, topic evidence, review dates, estimates, saved syllabus, opt-in playback and local reports. Legacy session counts and listening times stay unknown.|
 |FR-018|[17 · Research evaluation](codex-prompts/phase-17.md)|In progress|Five exact replays, four labeled lectures, equal-budget comparison, 24 retrieval checks and UI tested. Live Qwen run blocked by low free memory. No human outcome study. See EVALUATION_REPORT.md.|
-|FR-019|[18 · How Nukta Works](codex-prompts/phase-18.md)|In progress|Seven existing stages. No retrieval or adaptive trace.|
+|FR-019|[18 · How Nukta Works](codex-prompts/phase-18.md)|Tested|Fourteen steps with explicit inputs, outputs, algorithms, limitations, two budgets and two simulated histories. See PIPELINE_DEMO.md.|
 |FR-020|[19 · Motion and visual QA](codex-prompts/phase-19.md)|In progress|Motion on scene, folder, cards and generation. Broader review pending.|
 |FR-021|[20 · Security and privacy](codex-prompts/phase-20.md)|In progress|Authentication and owner checks for summaries. Privacy and rate controls incomplete.|
 |FR-022|[21 · Windows packaging](codex-prompts/phase-21.md)|Not started|Test clean Windows install, drive change, offline restart, port conflicts, shutdown, uninstall preservation and entitlement matrix.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 18 · demonstration.py, extractive helpers, Engine and Walkthrough, API, browser tests and PIPELINE_DEMO.md. Passed 112 backend, 10 evaluation, build and 8 targeted Chrome tests. Verified no writes, model calls or personal inputs in this example. Inspected desktop and phone views including selected-step scrolling.
 
 - 17 · 111 backend, 10 evaluation and 33 Chrome tests passed with the production build. The first full run passed 32 and hit one ambiguous Model evaluation label. Scoped the test to the heading and reran the suite. Reviewed the comparison and paraphrase miss in desktop and phone captures. The installed GGUF passed metadata checks but just 1,447 MiB was available against the 6,144 MiB budget. No LLM results. All original benchmark data preserved.
 

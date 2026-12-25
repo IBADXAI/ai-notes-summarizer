@@ -14,6 +14,7 @@ import stats from '../../evaluation/data/dataset_stats.json'
 import results from '../../evaluation/data/predictions.json'
 import './engine.css'
 import Research from './Research'
+import Walkthrough from './Walkthrough'
 
 const stages = [
   {
@@ -189,6 +190,7 @@ export default function Engine() {
           </button>
         </section>
       </div>
+      <Walkthrough />
       <Evaluation />
       <Research />
     </>

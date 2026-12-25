@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-25 · 18
+- Added a fourteen-step demonstration with a fixed lesson, real processing functions and explicitly simulated assessment inputs. Reading budgets and learner scenarios can be varied without persisting any results.
+
 ## 2026-12-25 · 17
 - Replayed five original benchmark predictions exactly. Added four synthetic lessons, original and paraphrased retrieval checks, a common 30-word cap, separate memory and timing measurements, a recorded comparison screen and a consent protocol. The installed GGUF did not have sufficient available memory to run.
 

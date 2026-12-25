@@ -8,7 +8,7 @@ from sqlalchemy import text
 
 from . import adaptive, audio, auth, cards, chat, content, documents, exam, exchange, jobs, maps, notebooks, quiz, repair, summaries, summarizer, viva, voice
 from .config import Settings
-from . import insights
+from . import demonstration, insights
 from .database import Database, initialize_database, make_engine
 
 
@@ -85,6 +85,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(maps.router)
     api.include_router(exchange.router)
     api.include_router(insights.router)
+    api.include_router(demonstration.router)
     return api
 
 
