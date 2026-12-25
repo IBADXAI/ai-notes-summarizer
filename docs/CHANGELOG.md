@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-25 · 11
+- Added Audio Studio and private MP3 storage in SQLite revision 9. Windows desktop voices render approved scripts locally. The optional imageio-ffmpeg wheel supplies an encoder and decoder for normalized recordings, chapters and waveform inspection. Added synchronized text, export, playback position, rename, deletion and notebook invalidation.
+
 ## 2026-12-24 · 10
 - Added inert code ingestion and resumable viva practice, partial and strict scoring, cited answers, challenges, localized study prompts and a cumulative report. Revision 8 stores consented sessions and invalidates them when a linked source changes.
 

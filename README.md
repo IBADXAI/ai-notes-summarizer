@@ -16,6 +16,7 @@ Nukta is a private academic workspace for reading lecture notes, making source-b
 8. Start a [mock examination](docs/LEARNING_PROFILE.md). Review the supporting sentences. A small number of responses shows counts only. Reset the notebook's quiz history from its review section.
 9. For [persistent practice](docs/SPACED_REPETITION.md), open **Flashcards**. Add cards from the lecture, a saved summary or a graded mistake. Rate due cards and reload to check the next dates. Practice all leaves the schedule unchanged.
 10. Open **Viva** for a [practice defence](docs/PRACTICE_VIVA.md). Choose a document or a source file free of credentials. Respond to a question, inspect its assessed terms and challenge a disputed score. The final report excludes disputed responses.
+11. On Windows use [Audio Studio](docs/AUDIO_STUDIO.md) to review a script, choose an installed desktop voice and generate a local MP3. The optional FFmpeg wheel is pinned in backend/requirements-audio.txt. Use two voices for a podcast. Click transcript lines to seek and reopen the recording from My Library.
 
 The default setup can use an already installed Ollama model. For fast, repeatable classroom demonstrations, run the following in the API terminal before starting Uvicorn. This setting only affects that PowerShell process and its children.
 

@@ -21,8 +21,10 @@ Read [status](PROJECT_STATUS.md), [audit](AUDIT.md), [requirements](SRS.md) and 
 
 - 10 revision 8, ingestion.py, viva.py, Viva.tsx, navigation and source warnings. 78 backend, 5 evaluation and 25 browser passes plus type check and build. PRACTICE_VIVA.md explains the rubric and language limits. Each phase has its own tests, documentation and checkpoint.
 
+- 11 revision 9, audio.py, audio_script.py, narration.py, speech.ps1, Studio.tsx, AudioPlayer.tsx, styles and navigation. 83 backend, 5 evaluation and 26 Playwright tests passed with build and isolated upgrade. Real two-voice MP3 and chapter decoding passed. Optional imageio-ffmpeg 0.8.2 installed. Its FFmpeg reports GPLv3 or later. See AUDIO_STUDIO.md.
+
 ## Continue
 
-Next implement phase 11 Audio Studio. Windows has two local English desktop voices. No ffmpeg, piper or whisper-cli was found on PATH. Verify installed voices, genuine encoding, playback and source privacy with synthetic fixtures. Use only local tools, no automatic weights or speech services. Continue the remaining sequence in the ledger. Keep optional model management, private exports, backup retention and full release checks open.
+Next implement phase 12 voice dialogue. Windows desktop voices David and Zira and the MS-1033-80-DESK en-US recognizer are installed. No piper or whisper-cli was found on PATH. Use Windows offline recognition on in-memory synthetic WAV, then explicit microphone controls, editable transcription and spoken answers in Ask and Viva. Exercise denial, cancellation and interruption. Use only local tools, no automatic weights or speech services. Keep optional model management, private exports, backup retention and full release checks open.
 
 Never send inputs or derivatives to other providers. Only free local processing and approved loopback routes are permitted. No paid APIs, billing, remote inference, automatic model downloads, synchronization, publication or push. Test against disposable copies, preserve existing accounts, environment and benchmark. Review Git status and stage only relevant changes.

@@ -1,0 +1,2 @@
+# Optional Windows FFmpeg binary for the offline audio studio
+imageio-ffmpeg==0.8.2

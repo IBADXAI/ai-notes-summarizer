@@ -1,6 +1,6 @@
 # Nukta · project status
 
-24 December 2026 · local development only. Start with the [audit](AUDIT.md), [specification](SRS.md) and [traceability matrix](REQUIREMENTS_TRACEABILITY.md). Use the linked prompts to resume. A status covers the complete requirement. A tested subset does not imply a phase is finished.
+25 December 2026 · local development only. Start with the [audit](AUDIT.md), [specification](SRS.md) and [traceability matrix](REQUIREMENTS_TRACEABILITY.md). Use the linked prompts to resume. A status covers the complete requirement. A tested subset does not imply a phase is finished.
 
 |Requirement|Phase and scope|Status|Evidence or next gap|
 |---|---|---|---|
@@ -15,7 +15,7 @@
 |FR-009|[08 · Learning and assessments](codex-prompts/phase-08.md)|Tested|Verified resumable timed and untimed quizzes, feedback, adaptive targeting, minimum evidence, history and reset. Scenario and numeric recall require explicit evidence. Flashcard ratings tracked separately in FR-010.|
 |FR-010|[09 · Spaced repetition](codex-prompts/phase-09.md)|Tested|Session cards preserved. Daily cards support sources, summaries, terms, errors, weak topics, manual input, review, ratings, keyboard, swipe, edit and erasure.|
 |FR-011|[10 · Practice viva](codex-prompts/phase-10.md)|In progress|Inert source files, practice modes, difficulty, term rubrics, timing, follow-ups, disputes and reports tested. Six authored feedback styles. Multilingual model quality and semantic scoring remain unevaluated.|
-|FR-012|[11 · Audio Studio](codex-prompts/phase-11.md)|Not started|Decode complete and chapter files, compare durations and seek offsets, distinguish speakers and reject another owner or unavailable voice.|
+|FR-012|[11 · Audio Studio](codex-prompts/phase-11.md)|In progress|Eight extractive script modes, two local English voices, chapter MP3s, seek, position, waveform, library, transcript export and cancellation tested. No Urdu voice installed. Long-form quality and pronunciation review pending.|
 |FR-013|[12 · Voice dialogue](codex-prompts/phase-12.md)|Not started|Deny permission, cancel mid-recording, inspect storage, test offline turns, interruption and missing recognition.|
 |FR-014|[13 · Content Studio](codex-prompts/phase-13.md)|Not started|PDF, DOCX, TXT summary exports only.|
 |FR-015|[14 · Knowledge maps](codex-prompts/phase-14.md)|Not started|Verify source vs inference labels, rejected links, keyboard navigation, removal and cross-account exclusions.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 11 · 83 backend, 5 evaluation and 26 Playwright passes with type check and production build. Revision 9 upgraded twice against a disposable snapshot. A speed-control test selector failed first. After adjusting it, actual chapter seek rounding left the previous button disabled. Fixed with 10 ms playhead tolerance. Reviewed desktop studio, desktop player and dark phone results. Windows speech and FFmpeg generated and decoded complete and individual MP3s. Explicit cancellation prevented storage in a controlled renderer test.
 
 - 10 · 78 backend, 5 evaluation and 25 browser passes with type check and production build. Verified revision 8 twice on the intake copy. Reviewed the desktop Urdu feedback and the dark mobile report. Checked a harmless sentinel file was never created by an uploaded Python example. No language model evaluation.
 

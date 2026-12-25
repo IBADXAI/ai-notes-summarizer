@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Layers,
   Speech,
+  Headphones,
   LogOut,
   NotebookPen,
   NotebookTabs,
@@ -42,6 +43,9 @@ const Ask = lazy(() => import('./Ask'))
 const Exam = lazy(() => import('./Exam'))
 const Cards = lazy(() => import('./Cards'))
 const Viva = lazy(() => import('./Viva'))
+const Studio = lazy(() => import('./Studio'))
+const AudioShelf = lazy(() => import('./AudioPlayer').then((m) => ({ default: m.AudioShelf })))
+const AudioPlayer = lazy(() => import('./AudioPlayer'))
 const tabs = [
   { id: 'workspace', label: 'Home', icon: House },
   { id: 'history', label: 'My Library', icon: LibraryBig },
@@ -50,6 +54,7 @@ const tabs = [
   { id: 'exam', label: 'Exam Intelligence', icon: GraduationCap },
   { id: 'cards', label: 'Flashcards', icon: Layers },
   { id: 'viva', label: 'Viva', icon: Speech },
+  { id: 'audio', label: 'Audio Studio', icon: Headphones },
   { id: 'engine', label: 'How Nukta Works', icon: Route },
   { id: 'settings', label: 'Settings', icon: Settings2 },
 ] as const
@@ -114,6 +119,12 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
   const history = useSavedNotes(onLogout)
   const preferences = usePreferences(user.id)
   const [visitedBooks, setVisitedBooks] = useState(false)
+  const [recording, setRecording] = useState<number>()
+  function listen(id: number) {
+    setRecording(id)
+    setActive('audio')
+    window.scrollTo(0, 0)
+  }
   const [active, setActive] = useState<(typeof tabs)[number]['id']>('workspace')
   const [collapsed, setCollapsed] = useState(localStorage.getItem('sidebar') === 'compact')
   const [selection, setSelection] = useState<Selection>()
@@ -191,15 +202,17 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
                 <Icon size={19} />
                 <span className="tab-wide">{label}</span>
                 <span className="tab-narrow" aria-hidden="true">
-                  {id === 'cards'
-                    ? 'Cards'
-                    : id === 'exam'
-                      ? 'Exam'
-                      : id === 'ask'
-                        ? 'Ask'
-                        : id === 'engine'
-                          ? 'Pipeline'
-                          : label.replace(/^My /, '')}
+                  {id === 'audio'
+                    ? 'Audio'
+                    : id === 'cards'
+                      ? 'Cards'
+                      : id === 'exam'
+                        ? 'Exam'
+                        : id === 'ask'
+                          ? 'Ask'
+                          : id === 'engine'
+                            ? 'Pipeline'
+                            : label.replace(/^My /, '')}
                 </span>
               </button>
             ))}
@@ -286,6 +299,36 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             hidden={active !== 'history'}
           >
             <SavedHistory history={history} select={setSelection} />
+            {active === 'history' && (
+              <Suspense fallback={null}>
+                <AudioShelf history={history} listen={listen} />
+              </Suspense>
+            )}
+          </div>
+          <div
+            role="tabpanel"
+            id="audio-panel"
+            aria-labelledby="audio-tab"
+            hidden={active !== 'audio'}
+          >
+            <Suspense fallback={<p role="status">Opening audio…</p>}>
+              {recording ? (
+                <AudioPlayer
+                  key={recording}
+                  id={recording}
+                  history={history}
+                  close={() => setRecording(undefined)}
+                />
+              ) : (
+                active === 'audio' && (
+                  <Studio
+                    history={history}
+                    listen={listen}
+                    openBooks={() => setActive('notebooks')}
+                  />
+                )
+              )}
+            </Suspense>
           </div>
           <div
             role="tabpanel"

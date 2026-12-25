@@ -235,6 +235,28 @@ class Viva(Base):
     closed: Mapped[bool] = mapped_column(default=False)
 
 
+class Recording(Base):
+    __tablename__ = "recordings"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    notebook_id: Mapped[int] = mapped_column(ForeignKey("notebooks.id", ondelete="CASCADE"), index=True)
+    source_ids: Mapped[list[int]] = mapped_column(JSON)
+    title: Mapped[str] = mapped_column(String(200))
+    position: Mapped[float] = mapped_column(default=0)
+    duration: Mapped[float]
+    size: Mapped[int]
+    details: Mapped[dict] = mapped_column(JSON, deferred=True)
+
+
+class AudioTrack(Base):
+    __tablename__ = "audio_tracks"
+
+    recording_id: Mapped[int] = mapped_column(ForeignKey("recordings.id", ondelete="CASCADE"), primary_key=True)
+    track: Mapped[int] = mapped_column(primary_key=True)
+    mp3: Mapped[bytes] = mapped_column(deferred=True)
+
+
 class SummaryJob(Base):
     __tablename__ = "summary_jobs"
     __table_args__ = (
