@@ -33,9 +33,11 @@ Read [status](PROJECT_STATUS.md), [audit](AUDIT.md), [requirements](SRS.md) and 
 
 - 16 revision 13, insights.py, Insights.tsx, InsightCharts.tsx, playback opt-in, summary links, quiz metadata and tests. 111 backend, 5 evaluation, 32 Chrome passes and production build. Verified isolated migration twice. No new dependencies. See LEARNING_INSIGHTS.md.
 
+- 17 evaluation/compare_learning.py, test_learning.py, four fixtures, paraphrase probes, learning_results.json, Research.tsx, Engine integration, browser tests and research reports. All five original predictions reproduced exactly. 111 backend, 10 evaluation, 33 Chrome passes plus production build. Local Qwen metadata accepted but only 1,447 MiB free of 6,144 MiB required. No model weights loaded. See EVALUATION_REPORT.md.
+
 ## Continue
 
-Next run phase 17. Preserve evaluation/data/benchmark.json and predictions.json. Reproduce the original five records in memory on a synthetic account and evaluate labeled passages under equal budgets. Only use an admitted, local GGUF if there is sufficient free memory. During browser testing just 829 MiB was free. No model downloads. Then extend the evidence screen, test, document and checkpoint.
+Next implement phase 18 with an isolated teaching example using the actual processing functions. Keep the existing seven-stage flow and show the new walkthrough separately. Continue with visual QA in phase 19. No model downloads.
 
 Windows desktop voices David and Zira and the MS-1033-80-DESK en-US recognizer are installed. No piper or whisper-cli was found on PATH. Use only local tools, no automatic weights or speech services. Keep optional model management, backup retention and full release checks open.
 

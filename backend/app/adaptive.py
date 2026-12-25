@@ -61,6 +61,18 @@ def readable(text: str):
             or (len(s.text.split()) >= 3 and s.text.lstrip("# ") != s.section)]
 
 
+def select_baseline(order, costs, normalized, budget):
+    chosen, used, left = [], set(), budget
+    for i in order:
+        if costs[i] <= left and normalized[i] not in used:
+            chosen.append(i)
+            used.add(normalized[i])
+            left -= costs[i]
+        if not left or len(chosen) == 100:
+            break
+    return chosen
+
+
 def compare(data: Experiment):
     started = perf_counter()
     budget = max(0, int((Decimal(str(data.minutes)) - Decimal(str(data.practice))) * data.speed))
@@ -74,16 +86,7 @@ def compare(data: Experiment):
     order = rank([s.text for s in lines])
     costs = [len(s.text.split()) for s in lines]
     normalized = [normalize(s.text) for s in lines]
-    baseline = []
-    used = set()
-    left = budget
-    for i in order:
-        if costs[i] <= left and normalized[i] not in used:
-            baseline.append(i)
-            used.add(normalized[i])
-            left -= costs[i]
-        if not left or len(baseline) == 100:
-            break
+    baseline = select_baseline(order, costs, normalized, budget)
 
     supplied = {s.topic.casefold(): s for s in data.signals}
     report = coverage(lines, "\n".join(lines[i].text for i in baseline), [s.topic for s in supplied.values()])

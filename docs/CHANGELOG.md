@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-25 · 17
+- Replayed five original benchmark predictions exactly. Added four synthetic lessons, original and paraphrased retrieval checks, a common 30-word cap, separate memory and timing measurements, a recorded comparison screen and a consent protocol. The installed GGUF did not have sufficient available memory to run.
+
 ## 2026-12-25 · 16
 - Added Learning Insights with observed daily activity, quiz and topic comparisons, review dates, syllabus phrase counts and local text reports. Revision 13 links future notebook summaries, tracks completed quiz groups, indexes activity and supports separate opt-in playback timing and deletion.
 

@@ -1,0 +1,670 @@
+{
+  "algorithm": "nukta-selection-v1",
+  "python": "3.15.0",
+  "os": "Windows",
+  "paraphrases": {
+    "queries": 8,
+    "recall_at_3": 0.25,
+    "mrr_at_5": 0.25
+  },
+  "paraphrase_sha256": "e5c71bdeb3052ff25f2e692c5672af40a473c3052028d6556793d3e43dd2e956",
+  "budget": 30,
+  "trials": 7,
+  "fixture_sha256": "2776671b2b9e3ed604067401b88892efd16d24570e837e2f2247e72585502036",
+  "benchmark_sha256": "3bfb83cb248431db9a36a0b88de78682b5f6759261d0666823d9fe26f8cd5a8e",
+  "replay": [
+    {
+      "id": "scitldr-test-0359",
+      "api_and_scoring_ms": 21.912
+    },
+    {
+      "id": "scitldr-test-0172",
+      "api_and_scoring_ms": 9.977
+    },
+    {
+      "id": "scitldr-test-0298",
+      "api_and_scoring_ms": 10.695
+    },
+    {
+      "id": "arxiv-summarization-test-5337",
+      "api_and_scoring_ms": 26.112
+    },
+    {
+      "id": "arxiv-summarization-test-2004",
+      "api_and_scoring_ms": 27.619
+    }
+  ],
+  "model": {
+    "model": "qwen2.5:7b",
+    "available_mib": 1447,
+    "required_mib": 6144,
+    "status": "insufficient verified free RAM"
+  },
+  "means": {
+    "adaptive": {
+      "coverage": 0.4226190476190476,
+      "omission": 0.16666666666666666,
+      "priority": 0.5969662058371736,
+      "citations": 1.0,
+      "unsupported": 0.0,
+      "redundancy": 0.0,
+      "retained": 0.38469451347058176,
+      "rouge_1": 0.5141135225850495,
+      "rouge_2": 0.26291559008071375,
+      "rouge_l": 0.4517830052717412,
+      "median_ms": 1.1246
+    },
+    "baseline": {
+      "coverage": 0.35119047619047616,
+      "omission": 0.5,
+      "priority": 0.43185981680605334,
+      "citations": 1.0,
+      "unsupported": 0.0,
+      "redundancy": 0.0,
+      "retained": 0.3659967581743548,
+      "rouge_1": 0.46096951524237884,
+      "rouge_2": 0.2007512836001208,
+      "rouge_l": 0.3399050474762619,
+      "median_ms": 0.3242
+    }
+  },
+  "retrieval": {
+    "queries": 12,
+    "recall_at_3": 1.0,
+    "mrr_at_5": 1.0,
+    "negative": 4,
+    "abstained": 4
+  },
+  "cases": [
+    {
+      "title": "Model evaluation",
+      "source_sha256": "c14c468edc1bd4cf5b2e527155ae6a4baa6ef8cb3bbce6d8cfaba2d24780d7b5",
+      "methods": {
+        "baseline": {
+          "lines": [
+            1,
+            6,
+            7
+          ],
+          "words": 29,
+          "covered": [
+            "Regression",
+            "Test data",
+            "Data leakage"
+          ],
+          "coverage": 0.5,
+          "omission": 0.3333333333333333,
+          "priority": 0.6,
+          "citations": 1.0,
+          "unsupported": 0.0,
+          "redundancy": 0.0,
+          "retained": 0.43283582089552236,
+          "rouge_1": 0.34782608695652173,
+          "rouge_2": 0.09090909090909091,
+          "rouge_l": 0.2608695652173913,
+          "latencies_ms": [
+            0.4113,
+            0.3822,
+            0.3584,
+            0.3703,
+            0.4061,
+            0.462,
+            0.4196
+          ],
+          "median_ms": 0.4061,
+          "python_peak_bytes": 8623
+        },
+        "adaptive": {
+          "lines": [
+            4,
+            6,
+            7
+          ],
+          "words": 30,
+          "covered": [
+            "Validation data",
+            "Test data",
+            "Data leakage"
+          ],
+          "coverage": 0.5,
+          "omission": 0.0,
+          "priority": 0.7857142857142857,
+          "citations": 1.0,
+          "unsupported": 0.0,
+          "redundancy": 0.0,
+          "retained": 0.44776119402985076,
+          "rouge_1": 0.46808510638297873,
+          "rouge_2": 0.17777777777777778,
+          "rouge_l": 0.3829787234042553,
+          "latencies_ms": [
+            1.36,
+            1.2891,
+            1.253,
+            1.4091,
+            1.8014,
+            1.3921,
+            1.3505
+          ],
+          "median_ms": 1.36,
+          "python_peak_bytes": 21144
+        }
+      },
+      "retrieval": [
+        {
+          "question": "Regression numerical outcomes",
+          "expected": [
+            1,
+            8
+          ],
+          "hits": [
+            1,
+            8
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Which data guides model selection?",
+          "expected": [
+            4
+          ],
+          "hits": [
+            4,
+            3,
+            5,
+            7,
+            6
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Data leakage",
+          "expected": [
+            6
+          ],
+          "hits": [
+            6,
+            3,
+            4,
+            5,
+            7
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Gradient clipping",
+          "expected": [],
+          "hits": [],
+          "recall": null,
+          "reciprocal": null,
+          "abstained": true
+        }
+      ],
+      "paraphrases": [
+        {
+          "question": "Which subset helps choose a model before final testing?",
+          "expected": [
+            4
+          ],
+          "hits": [],
+          "recall": 0.0,
+          "reciprocal": 0,
+          "abstained": true
+        },
+        {
+          "question": "How could information unavailable at prediction time distort training?",
+          "expected": [
+            6
+          ],
+          "hits": [
+            6,
+            3
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        }
+      ]
+    },
+    {
+      "title": "Relational databases",
+      "source_sha256": "e6446ecb6ced3e2d2b301a5ea03784653ac4f1db83db9b6c0cc5e8b03d378d82",
+      "methods": {
+        "baseline": {
+          "lines": [
+            3,
+            8
+          ],
+          "words": 25,
+          "covered": [
+            "Foreign key",
+            "Atomicity"
+          ],
+          "coverage": 0.3333333333333333,
+          "omission": 0.3333333333333333,
+          "priority": 0.4814814814814815,
+          "citations": 1.0,
+          "unsupported": 0.0,
+          "redundancy": 0.0,
+          "retained": 0.3125,
+          "rouge_1": 0.6086956521739131,
+          "rouge_2": 0.2727272727272727,
+          "rouge_l": 0.5217391304347826,
+          "latencies_ms": [
+            0.2501,
+            0.2485,
+            0.2454,
+            0.2708,
+            0.2793,
+            0.2546,
+            0.3458
+          ],
+          "median_ms": 0.2546,
+          "python_peak_bytes": 7559
+        },
+        "adaptive": {
+          "lines": [
+            1,
+            5,
+            8
+          ],
+          "words": 30,
+          "covered": [
+            "Inner join",
+            "Atomicity"
+          ],
+          "coverage": 0.3333333333333333,
+          "omission": 0.6666666666666666,
+          "priority": 0.345679012345679,
+          "citations": 1.0,
+          "unsupported": 0.0,
+          "redundancy": 0.0,
+          "retained": 0.375,
+          "rouge_1": 0.39215686274509803,
+          "rouge_2": 0.12244897959183673,
+          "rouge_l": 0.35294117647058826,
+          "latencies_ms": [
+            0.8796,
+            0.8266,
+            0.9122,
+            1.095,
+            1.0559,
+            1.1057,
+            1.1428
+          ],
+          "median_ms": 1.0559,
+          "python_peak_bytes": 21510
+        }
+      },
+      "retrieval": [
+        {
+          "question": "What identifies each row?",
+          "expected": [
+            2
+          ],
+          "hits": [
+            2,
+            6
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Join matching rows",
+          "expected": [
+            4
+          ],
+          "hits": [
+            4,
+            5,
+            6
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Atomicity transaction",
+          "expected": [
+            8
+          ],
+          "hits": [
+            8,
+            7
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Recursive triggers",
+          "expected": [],
+          "hits": [],
+          "recall": null,
+          "reciprocal": null,
+          "abstained": true
+        }
+      ],
+      "paraphrases": [
+        {
+          "question": "Which operation preserves unmatched records from the first input?",
+          "expected": [
+            6
+          ],
+          "hits": [],
+          "recall": 0.0,
+          "reciprocal": 0,
+          "abstained": true
+        },
+        {
+          "question": "What guarantees all or nothing behavior?",
+          "expected": [
+            8
+          ],
+          "hits": [],
+          "recall": 0.0,
+          "reciprocal": 0,
+          "abstained": true
+        }
+      ]
+    },
+    {
+      "title": "Descriptive statistics",
+      "source_sha256": "d81a1eb72db038301546684dc6fdb463341fd326487d0d2325f28a944adc235c",
+      "methods": {
+        "baseline": {
+          "lines": [
+            3,
+            4
+          ],
+          "words": 24,
+          "covered": [
+            "Median"
+          ],
+          "coverage": 0.14285714285714285,
+          "omission": 1.0,
+          "priority": 0.13978494623655913,
+          "citations": 1.0,
+          "unsupported": 0.0,
+          "redundancy": 0.0,
+          "retained": 0.3076923076923077,
+          "rouge_1": 0.26666666666666666,
+          "rouge_2": 0.046511627906976744,
+          "rouge_l": 0.26666666666666666,
+          "latencies_ms": [
+            0.2538,
+            0.2618,
+            0.2384,
+            0.4654,
+            0.4394,
+            0.3753,
+            0.4269
+          ],
+          "median_ms": 0.3753,
+          "python_peak_bytes": 7788
+        },
+        "adaptive": {
+          "lines": [
+            5,
+            6,
+            8
+          ],
+          "words": 27,
+          "covered": [
+            "Outlier",
+            "Interquartile range",
+            "Standard deviation"
+          ],
+          "coverage": 0.42857142857142855,
+          "omission": 0.0,
+          "priority": 0.6021505376344085,
+          "citations": 1.0,
+          "unsupported": 0.0,
+          "redundancy": 0.0,
+          "retained": 0.34615384615384615,
+          "rouge_1": 0.5416666666666666,
+          "rouge_2": 0.2608695652173913,
+          "rouge_l": 0.4166666666666667,
+          "latencies_ms": [
+            1.0108,
+            0.8765,
+            0.8994,
+            0.8613,
+            0.8227,
+            0.813,
+            0.7963
+          ],
+          "median_ms": 0.8613,
+          "python_peak_bytes": 20627
+        }
+      },
+      "retrieval": [
+        {
+          "question": "Median ordered value",
+          "expected": [
+            3,
+            4
+          ],
+          "hits": [
+            3,
+            4
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Difference between quartiles",
+          "expected": [
+            6
+          ],
+          "hits": [
+            6
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Square root variance",
+          "expected": [
+            8
+          ],
+          "hits": [
+            8,
+            7
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Causal inference",
+          "expected": [],
+          "hits": [],
+          "recall": null,
+          "reciprocal": null,
+          "abstained": true
+        }
+      ],
+      "paraphrases": [
+        {
+          "question": "How should the midpoint be computed for an even count?",
+          "expected": [
+            4
+          ],
+          "hits": [],
+          "recall": 0.0,
+          "reciprocal": 0,
+          "abstained": true
+        },
+        {
+          "question": "Which statistic is sensitive to extreme observations?",
+          "expected": [
+            5
+          ],
+          "hits": [],
+          "recall": 0.0,
+          "reciprocal": 0,
+          "abstained": true
+        }
+      ]
+    },
+    {
+      "title": "Search and traversal",
+      "source_sha256": "33e6242101f896b1f798fd924362b4ad469e2232eb2c267f8c49124210ab8fce",
+      "methods": {
+        "baseline": {
+          "lines": [
+            1,
+            5,
+            8
+          ],
+          "words": 30,
+          "covered": [
+            "Graph",
+            "Breadth first search",
+            "Depth first search"
+          ],
+          "coverage": 0.42857142857142855,
+          "omission": 0.3333333333333333,
+          "priority": 0.5061728395061729,
+          "citations": 1.0,
+          "unsupported": 0.0,
+          "redundancy": 0.0,
+          "retained": 0.410958904109589,
+          "rouge_1": 0.6206896551724138,
+          "rouge_2": 0.39285714285714285,
+          "rouge_l": 0.3103448275862069,
+          "latencies_ms": [
+            0.2445,
+            0.2419,
+            0.2636,
+            0.7028,
+            0.4021,
+            0.2608,
+            0.2312
+          ],
+          "median_ms": 0.2608,
+          "python_peak_bytes": 7183
+        },
+        "adaptive": {
+          "lines": [
+            3,
+            5,
+            7
+          ],
+          "words": 27,
+          "covered": [
+            "Breadth first search",
+            "Depth first search",
+            "Visited set"
+          ],
+          "coverage": 0.42857142857142855,
+          "omission": 0.0,
+          "priority": 0.6543209876543211,
+          "citations": 1.0,
+          "unsupported": 0.0,
+          "redundancy": 0.0,
+          "retained": 0.3698630136986301,
+          "rouge_1": 0.6545454545454545,
+          "rouge_2": 0.49056603773584906,
+          "rouge_l": 0.6545454545454545,
+          "latencies_ms": [
+            0.8827,
+            1.1368,
+            1.4006,
+            1.3888,
+            1.0986,
+            1.3234,
+            1.2212
+          ],
+          "median_ms": 1.2212,
+          "python_peak_bytes": 19914
+        }
+      },
+      "retrieval": [
+        {
+          "question": "Explores vertices in layers",
+          "expected": [
+            3
+          ],
+          "hits": [
+            3,
+            5,
+            2,
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Which search gives shortest path?",
+          "expected": [
+            8
+          ],
+          "hits": [
+            8,
+            2,
+            3,
+            5
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Repeated expansion",
+          "expected": [
+            7
+          ],
+          "hits": [
+            7
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Minimum spanning tree",
+          "expected": [],
+          "hits": [],
+          "recall": null,
+          "reciprocal": null,
+          "abstained": true
+        }
+      ],
+      "paraphrases": [
+        {
+          "question": "What prevents revisiting the same vertex?",
+          "expected": [
+            7
+          ],
+          "hits": [
+            7
+          ],
+          "recall": 1.0,
+          "reciprocal": 1.0,
+          "abstained": false
+        },
+        {
+          "question": "Which structure uses last in first out ordering?",
+          "expected": [
+            6
+          ],
+          "hits": [],
+          "recall": 0.0,
+          "reciprocal": 0,
+          "abstained": true
+        }
+      ]
+    }
+  ]
+}

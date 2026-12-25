@@ -13,6 +13,7 @@ import {
 import stats from '../../evaluation/data/dataset_stats.json'
 import results from '../../evaluation/data/predictions.json'
 import './engine.css'
+import Research from './Research'
 
 const stages = [
   {
@@ -104,7 +105,8 @@ function Evaluation() {
           <p>
             The benchmark pairs {stats.datasets['allenai/scitldr'].sample_count} SciTLDR abstracts
             with short references and {stats.datasets['ccdv/arxiv-summarization'].sample_count}{' '}
-            arXiv papers with their abstracts.
+            arXiv papers with their abstracts. Local subsets come from allenai/scitldr and
+            ccdv/arxiv-summarization test splits.
           </p>
           <p>
             The offline test uses three abstracts and two papers selected by length. FastAPI
@@ -188,6 +190,7 @@ export default function Engine() {
         </section>
       </div>
       <Evaluation />
+      <Research />
     </>
   )
 }

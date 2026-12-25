@@ -37,3 +37,6 @@ The browser script runs the production build first. Reserve ports 5174 and 8001.
 The [phase 22 test inventory](codex-prompts/phase-22.md) defines all 23 ordered actions. Retain tests for current functionality during additions. Use a known lecture and outline with one omitted and one absent topic, two disjoint accounts and a reviewed exchange item. Verify a real downloaded file with a decoder/parser, reauthenticate after logout, then repeat with outbound network blocked. Record cases without implementations as pending. A skipped or unavailable case cannot count as a pass.
 
 Every phase records commands, counts, screenshots reviewed, warnings and fixes in the status ledger. The [intake evidence](AUDIT.md) and [earlier verification](verification.md) are dated separately.
+### Research replay
+
+Run the [isolated replay](EVALUATION_REPORT.md) in a separate output location. Compare the five published records without rewriting them. Check all synthetic concept labels and query ranks, including misses and absent topics. Compare scores with their respective denominators. Check the model status independently and exclude missing arms. No user data is required.

@@ -1,5 +1,7 @@
 # Adaptive selection v1
 
+The [reproducible comparison](EVALUATION_REPORT.md) uses this algorithm and the same shared baseline selector in backend/app/adaptive.py. The observed differences are specific to the annotated examples. See [limitations](RESULTS_LIMITATIONS.md) for cases where a selected phrase loses an important qualification.
+
 The experiment is a deterministic, CPU-only comparison of **two extractive selectors**. It runs from the current full preview. The normal three-length summarizer is unchanged. The comparison baseline reuses its TF-IDF ranker with an explicit word budget and identical input segmentation to the adaptive selector.
 
 ## Inputs and missing evidence

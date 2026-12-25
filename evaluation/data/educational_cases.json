@@ -1,0 +1,355 @@
+[
+  {
+    "title": "Model evaluation",
+    "lines": [
+      "Regression predicts numerical outcomes from measured features.",
+      "Classification predicts discrete labels from measured features.",
+      "Training data is used to fit model parameters.",
+      "Validation data guides model selection before final evaluation.",
+      "Test data estimates performance on previously unseen examples.",
+      "Data leakage occurs when training uses information unavailable at prediction time.",
+      "Repeatedly choosing parameters with test data can bias the final estimate.",
+      "Regression predicts numerical outcomes from measured features."
+    ],
+    "concepts": [
+      [
+        "Regression",
+        [
+          1,
+          8
+        ],
+        0.2
+      ],
+      [
+        "Classification",
+        [
+          2
+        ],
+        0.2
+      ],
+      [
+        "Training data",
+        [
+          3
+        ],
+        0.35
+      ],
+      [
+        "Validation data",
+        [
+          4
+        ],
+        0.85
+      ],
+      [
+        "Test data",
+        [
+          5,
+          7
+        ],
+        0.9
+      ],
+      [
+        "Data leakage",
+        [
+          6
+        ],
+        1
+      ],
+      [
+        "Gradient clipping",
+        [],
+        0.85
+      ]
+    ],
+    "reference": "Use validation data for selection and test data for final evaluation. Leakage can bias a performance estimate.",
+    "queries": [
+      [
+        "Regression numerical outcomes",
+        [
+          1,
+          8
+        ]
+      ],
+      [
+        "Which data guides model selection?",
+        [
+          4
+        ]
+      ],
+      [
+        "Data leakage",
+        [
+          6
+        ]
+      ],
+      [
+        "Gradient clipping",
+        []
+      ]
+    ]
+  },
+  {
+    "title": "Relational databases",
+    "lines": [
+      "A relation is a collection of tuples with named attributes.",
+      "A primary key uniquely identifies each row in a table.",
+      "A foreign key references a candidate key in another table or the same table.",
+      "A join combines matching rows from two relations.",
+      "An inner join drops rows that have no match.",
+      "A left join keeps every row of the left input.",
+      "A transaction groups operations into a single unit.",
+      "Atomicity requires a transaction to succeed completely or leave no effect."
+    ],
+    "concepts": [
+      [
+        "Primary key",
+        [
+          2
+        ],
+        0.8
+      ],
+      [
+        "Foreign key",
+        [
+          3
+        ],
+        1
+      ],
+      [
+        "Inner join",
+        [
+          5
+        ],
+        0.45
+      ],
+      [
+        "Left join",
+        [
+          6
+        ],
+        0.3
+      ],
+      [
+        "Transaction",
+        [
+          7
+        ],
+        0.55
+      ],
+      [
+        "Atomicity",
+        [
+          8
+        ],
+        0.95
+      ]
+    ],
+    "reference": "A primary key identifies rows. A foreign key references another key. Atomicity means a transaction succeeds completely or has no effect.",
+    "queries": [
+      [
+        "What identifies each row?",
+        [
+          2
+        ]
+      ],
+      [
+        "Join matching rows",
+        [
+          4
+        ]
+      ],
+      [
+        "Atomicity transaction",
+        [
+          8
+        ]
+      ],
+      [
+        "Recursive triggers",
+        []
+      ]
+    ]
+  },
+  {
+    "title": "Descriptive statistics",
+    "lines": [
+      "A sample contains observations drawn from a population.",
+      "The mean is the sum of the observations divided by their count.",
+      "The median is the middle ordered value for an odd sample size.",
+      "For even sample sizes the median averages the two central ordered values.",
+      "An outlier can change the mean substantially.",
+      "The interquartile range is the difference between the upper and lower quartiles.",
+      "Variance measures squared deviations around the mean.",
+      "Standard deviation is the square root of variance."
+    ],
+    "concepts": [
+      [
+        "Sample",
+        [
+          1
+        ],
+        0.3
+      ],
+      [
+        "Mean",
+        [
+          2
+        ],
+        0.3
+      ],
+      [
+        "Median",
+        [
+          3,
+          4
+        ],
+        0.65
+      ],
+      [
+        "Outlier",
+        [
+          5
+        ],
+        1
+      ],
+      [
+        "Interquartile range",
+        [
+          6
+        ],
+        0.9
+      ],
+      [
+        "Variance",
+        [
+          7
+        ],
+        0.6
+      ],
+      [
+        "Standard deviation",
+        [
+          8
+        ],
+        0.9
+      ]
+    ],
+    "reference": "The median describes the center of ordered observations. Outliers can change the mean. The interquartile range and standard deviation describe spread.",
+    "queries": [
+      [
+        "Median ordered value",
+        [
+          3,
+          4
+        ]
+      ],
+      [
+        "Difference between quartiles",
+        [
+          6
+        ]
+      ],
+      [
+        "Square root variance",
+        [
+          8
+        ]
+      ],
+      [
+        "Causal inference",
+        []
+      ]
+    ]
+  },
+  {
+    "title": "Search and traversal",
+    "lines": [
+      "A graph consists of vertices connected by edges.",
+      "A path follows edges between successive vertices.",
+      "Breadth first search explores vertices in layers.",
+      "A queue processes items in first in first out order.",
+      "Depth first search explores one branch before returning to alternatives.",
+      "A stack processes the most recently added item first.",
+      "A visited set prevents repeated expansion of the same vertex.",
+      "Breadth first search gives a shortest path when edge costs are equal."
+    ],
+    "concepts": [
+      [
+        "Graph",
+        [
+          1
+        ],
+        0.2
+      ],
+      [
+        "Path",
+        [
+          2
+        ],
+        0.3
+      ],
+      [
+        "Breadth first search",
+        [
+          3,
+          8
+        ],
+        1
+      ],
+      [
+        "Queue",
+        [
+          4
+        ],
+        0.55
+      ],
+      [
+        "Depth first search",
+        [
+          5
+        ],
+        0.85
+      ],
+      [
+        "Stack",
+        [
+          6
+        ],
+        0.35
+      ],
+      [
+        "Visited set",
+        [
+          7
+        ],
+        0.8
+      ]
+    ],
+    "reference": "Breadth first search explores layers and gives a shortest path for equal edge costs. Depth first search explores a branch before returning. A visited set prevents repeated expansion.",
+    "queries": [
+      [
+        "Explores vertices in layers",
+        [
+          3
+        ]
+      ],
+      [
+        "Which search gives shortest path?",
+        [
+          8
+        ]
+      ],
+      [
+        "Repeated expansion",
+        [
+          7
+        ]
+      ],
+      [
+        "Minimum spanning tree",
+        []
+      ]
+    ]
+  }
+]

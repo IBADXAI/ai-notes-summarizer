@@ -53,7 +53,7 @@ test('automated accessibility checks across study surfaces', async ({ page }) =>
   await page.getByRole('tab', { name: /My Library/ }).click()
   await check(page, 'Library')
   await page.getByRole('tab', { name: 'How Nukta Works' }).click()
-  await expect(page.getByText('Model evaluation')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Model evaluation', exact: true })).toBeVisible()
   await check(page, 'Pipeline')
   await page.getByRole('tab', { name: 'Settings' }).click()
   await check(page, 'Settings')

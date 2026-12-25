@@ -21,7 +21,7 @@
 |FR-015|[14 · Knowledge maps](codex-prompts/phase-14.md)|Tested|Private notebook diagrams, connections, projected rotation, accessible outline, evidence, decisions, graded recall and SVG export. Bounded English phrase rules.|
 |FR-016|[15 · Knowledge Exchange](codex-prompts/phase-15.md)|Tested|One approved item per manual pack, consent, duplicate and conflict checks, separate imports, group filters, feedback, local teacher review and local withdrawal. Heuristic screening requires human review. No external service.|
 |FR-017|[16 · Learning Insights](codex-prompts/phase-16.md)|Tested|Subject and date filters, comparisons, activity chart, topic evidence, review dates, estimates, saved syllabus, opt-in playback and local reports. Legacy session counts and listening times stay unknown.|
-|FR-018|[17 · Research evaluation](codex-prompts/phase-17.md)|In progress|Recorded five samples, no adaptive comparison.|
+|FR-018|[17 · Research evaluation](codex-prompts/phase-17.md)|In progress|Five exact replays, four labeled lectures, equal-budget comparison, 24 retrieval checks and UI tested. Live Qwen run blocked by low free memory. No human outcome study. See EVALUATION_REPORT.md.|
 |FR-019|[18 · How Nukta Works](codex-prompts/phase-18.md)|In progress|Seven existing stages. No retrieval or adaptive trace.|
 |FR-020|[19 · Motion and visual QA](codex-prompts/phase-19.md)|In progress|Motion on scene, folder, cards and generation. Broader review pending.|
 |FR-021|[20 · Security and privacy](codex-prompts/phase-20.md)|In progress|Authentication and owner checks for summaries. Privacy and rate controls incomplete.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 17 · 111 backend, 10 evaluation and 33 Chrome tests passed with the production build. The first full run passed 32 and hit one ambiguous Model evaluation label. Scoped the test to the heading and reran the suite. Reviewed the comparison and paraphrase miss in desktop and phone captures. The installed GGUF passed metadata checks but just 1,447 MiB was available against the 6,144 MiB budget. No LLM results. All original benchmark data preserved.
 
 - 16 · 111 backend, 5 evaluation and 32 Chrome tests passed with TypeScript and production build. Rehearsed revision 13 twice on a disposable snapshot. Replaced an ES2023-only array call after type checking. Inspected weekly desktop and monthly phone charts. Centered the chosen day and corrected singular labels. Real player progression counted during explicit opt-in and seeking did not increase recorded time. Report download, subject scope and clearing evidence passed.
 
