@@ -257,6 +257,20 @@ class AudioTrack(Base):
     mp3: Mapped[bytes] = mapped_column(deferred=True)
 
 
+class Artifact(Base):
+    __tablename__ = "artifacts"
+    __table_args__ = (UniqueConstraint("series", "version"), {"sqlite_autoincrement": True})
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    notebook_id: Mapped[int] = mapped_column(ForeignKey("notebooks.id", ondelete="CASCADE"), index=True)
+    series: Mapped[str] = mapped_column(String(32))
+    version: Mapped[int]
+    source_ids: Mapped[list[int]] = mapped_column(JSON)
+    title: Mapped[str] = mapped_column(String(120))
+    kind: Mapped[str] = mapped_column(String(20))
+    content: Mapped[dict] = mapped_column(JSON, deferred=True)
+
+
 class SummaryJob(Base):
     __tablename__ = "summary_jobs"
     __table_args__ = (

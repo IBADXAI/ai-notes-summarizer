@@ -11,6 +11,7 @@ import {
   Layers,
   Speech,
   Headphones,
+  Presentation,
   LogOut,
   NotebookPen,
   NotebookTabs,
@@ -46,6 +47,7 @@ const Viva = lazy(() => import('./Viva'))
 const Studio = lazy(() => import('./Studio'))
 const AudioShelf = lazy(() => import('./AudioPlayer').then((m) => ({ default: m.AudioShelf })))
 const AudioPlayer = lazy(() => import('./AudioPlayer'))
+const Content = lazy(() => import('./Content'))
 const tabs = [
   { id: 'workspace', label: 'Home', icon: House },
   { id: 'history', label: 'My Library', icon: LibraryBig },
@@ -55,6 +57,7 @@ const tabs = [
   { id: 'cards', label: 'Flashcards', icon: Layers },
   { id: 'viva', label: 'Viva', icon: Speech },
   { id: 'audio', label: 'Audio Studio', icon: Headphones },
+  { id: 'content', label: 'Content Studio', icon: Presentation },
   { id: 'engine', label: 'How Nukta Works', icon: Route },
   { id: 'settings', label: 'Settings', icon: Settings2 },
 ] as const
@@ -125,7 +128,14 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
     setActive('audio')
     window.scrollTo(0, 0)
   }
-  const [active, setActive] = useState<(typeof tabs)[number]['id']>('workspace')
+  const [active, selectTab] = useState<(typeof tabs)[number]['id']>('workspace')
+  const [unsaved, setUnsaved] = useState(false)
+  function setActive(id: typeof active) {
+    if (id === active) return
+    if (unsaved && !window.confirm('Discard unsaved changes in Content Studio?')) return
+    setUnsaved(false)
+    selectTab(id)
+  }
   const [collapsed, setCollapsed] = useState(localStorage.getItem('sidebar') === 'compact')
   const [selection, setSelection] = useState<Selection>()
   const [error, setError] = useState('')
@@ -137,12 +147,16 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
     if (active === 'notebooks') setVisitedBooks(true)
     document.title = tabs.find((tab) => tab.id === active)!.label + ' | Nukta · AI Notes Summarizer'
     window.scrollTo(0, 0)
+  }, [active])
+  useEffect(() => {
     document
       .getElementById(active + '-tab')
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [active])
+  }, [active, horizontal])
 
   async function logout() {
+    if (unsaved && !window.confirm('Discard unsaved changes in Content Studio and sign out?'))
+      return
     setLoggingOut(true)
     try {
       await api('/auth/logout', { method: 'POST' })
@@ -202,17 +216,19 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
                 <Icon size={19} />
                 <span className="tab-wide">{label}</span>
                 <span className="tab-narrow" aria-hidden="true">
-                  {id === 'audio'
-                    ? 'Audio'
-                    : id === 'cards'
-                      ? 'Cards'
-                      : id === 'exam'
-                        ? 'Exam'
-                        : id === 'ask'
-                          ? 'Ask'
-                          : id === 'engine'
-                            ? 'Pipeline'
-                            : label.replace(/^My /, '')}
+                  {id === 'content'
+                    ? 'Studio'
+                    : id === 'audio'
+                      ? 'Audio'
+                      : id === 'cards'
+                        ? 'Cards'
+                        : id === 'exam'
+                          ? 'Exam'
+                          : id === 'ask'
+                            ? 'Ask'
+                            : id === 'engine'
+                              ? 'Pipeline'
+                              : label.replace(/^My /, '')}
                 </span>
               </button>
             ))}
@@ -371,6 +387,24 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             {active === 'viva' && (
               <Suspense fallback={<p role="status">Opening viva…</p>}>
                 <Viva history={history} openBooks={() => setActive('notebooks')} />
+              </Suspense>
+            )}
+          </div>
+          <div
+            role="tabpanel"
+            id="content-panel"
+            aria-labelledby="content-tab"
+            hidden={active !== 'content'}
+          >
+            {active === 'content' && (
+              <Suspense fallback={<p role="status">Loading content tools…</p>}>
+                <Content
+                  history={history}
+                  dirty={unsaved}
+                  setDirty={setUnsaved}
+                  openBooks={() => setActive('notebooks')}
+                  openAudio={() => setActive('audio')}
+                />
               </Suspense>
             )}
           </div>

@@ -302,8 +302,8 @@ export default function Notebooks({
           submit={() => api(base + '/' + removing.id, { method: 'DELETE' })}
         >
           <p>
-            Delete “{removing.title}”, its sources, conversations, exam data, viva records, audio
-            and flashcards? Separately saved summaries and jobs will remain.
+            Delete “{removing.title}”, its sources, conversations, exam data, viva records, audio,
+            studio drafts and flashcards? Separately saved summaries and jobs will remain.
           </p>
         </Action>
       )}
@@ -523,8 +523,8 @@ function Reader({
             </summary>
             <p>
               Check the transcription against the image. Saving replaces the extracted text and
-              removes conversations, exam plans, quiz history, viva records, audio and flashcards
-              that reference this source.
+              removes conversations, exam plans, quiz history, viva records, audio, studio drafts
+              and flashcards that reference this source.
             </p>
             <textarea
               aria-label="Correct transcription"
@@ -746,14 +746,15 @@ function Binder({
           {action === 'remove' ? (
             <p>
               This deletes the selected sources, their extracted text, linked conversations, exam
-              plans, quiz history, viva records, audio and flashcards. Saved summaries and jobs stay
-              separate.
+              plans, quiz history, viva records, audio, studio drafts and flashcards. Saved
+              summaries and jobs stay separate.
             </p>
           ) : (
             <>
               <p>
                 Replace folder and tags on all selected sources. Moving to another notebook deletes
-                linked conversations, exam plans, quiz history, viva records, audio and flashcards.
+                linked conversations, exam plans, quiz history, viva records, audio, studio drafts
+                and flashcards.
               </p>
               <label>
                 Notebook

@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-25 · 13
+- Added Content Studio, source-based study materials, editable presentations and seven local export formats. Revision 10 records explicitly saved versions and invalidates them when their sources change. Added checks for unsupported slide counts, altered charts and stale drafts.
+
 ## 2026-12-25 · 12
 - Added offline Windows dictation and local read-aloud to Ask Nukta and Viva. Added explicit microphone controls, activity detection, a time limit, editable transcripts, optional browser WAV download, cancellation and speech interruption. No new database tables or model downloads.
 

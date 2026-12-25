@@ -17,7 +17,7 @@
 |FR-011|[10 · Practice viva](codex-prompts/phase-10.md)|In progress|Inert source files, practice modes, difficulty, term rubrics, timing, follow-ups, disputes and reports tested. Six authored feedback styles. Multilingual model quality and semantic scoring remain unevaluated.|
 |FR-012|[11 · Audio Studio](codex-prompts/phase-11.md)|In progress|Eight extractive script modes, two local English voices, chapter MP3s, seek, position, waveform, library, transcript export and cancellation tested. No Urdu voice installed. Long-form quality and pronunciation review pending.|
 |FR-013|[12 · Voice dialogue](codex-prompts/phase-12.md)|Tested|Ask and Viva use local English dictation and speech, explicit capture, VAD, editable transcripts, optional WAV download and deletion. Synthetic input only. No physical microphone test.|
-|FR-014|[13 · Content Studio](codex-prompts/phase-13.md)|Not started|PDF, DOCX, TXT summary exports only.|
+|FR-014|[13 · Content Studio](codex-prompts/phase-13.md)|Tested|Fourteen materials plus linked Audio Studio, saved versions, citations, notes, native CSV charts, seven exports and sample print layout. See CONTENT_STUDIO.md for scope.|
 |FR-015|[14 · Knowledge maps](codex-prompts/phase-14.md)|Not started|Verify source vs inference labels, rejected links, keyboard navigation, removal and cross-account exclusions.|
 |FR-016|[15 · Knowledge Exchange](codex-prompts/phase-15.md)|Not started|Round-trip an approved concept between two synthetic accounts, inspect bytes for identifiers, reject malformed packs and test revocation.|
 |FR-017|[16 · Learning Insights](codex-prompts/phase-16.md)|In progress|Saved summary totals and estimates only.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 13 · 93 backend, 5 evaluation and 29 Playwright passes with type check and production build. Revision 10 rehearsed twice against the isolated backup. Reopened each format, checked sample page bounds, inspected LibreOffice and browser output. Fixed chart baseline, revised mobile tab positioning and corrected the material selector in a browser test after a timeout. No external requests in the studio flow.
 
 - 12 · 85 backend, 5 evaluation and 28 Playwright passes with type check and production build. Verified real Windows synthesis and dictation with a generated phrase. Fixed the end-of-stream recognition error and the network assertion for same-origin browser blobs. Reviewed the recording screen. Synthetic stream, permission denial and interruption passed. No physical microphone was accessed.
 

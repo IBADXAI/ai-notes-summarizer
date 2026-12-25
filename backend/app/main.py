@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi_offline import FastAPIOffline
 from sqlalchemy import text
 
-from . import adaptive, audio, auth, cards, chat, documents, exam, jobs, notebooks, quiz, repair, summaries, summarizer, viva, voice
+from . import adaptive, audio, auth, cards, chat, content, documents, exam, jobs, notebooks, quiz, repair, summaries, summarizer, viva, voice
 from .config import Settings
 from .database import Database, initialize_database, make_engine
 
@@ -80,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(viva.router)
     api.include_router(audio.router)
     api.include_router(voice.router)
+    api.include_router(content.router)
     return api
 
 

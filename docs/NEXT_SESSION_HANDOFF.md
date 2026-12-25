@@ -25,8 +25,12 @@ Read [status](PROJECT_STATUS.md), [audit](AUDIT.md), [requirements](SRS.md) and 
 
 - 12 voice.py, recognize.ps1, speech.ps1, voice-worklet.js, Voice.tsx, Ask and Viva integration and tests. Installed English recognizer and synthetic audio verified. 85 backend, 5 evaluation and 28 browser passes with production build. Physical microphone quality untested. See VOICE_DIALOGUE.md.
 
+- 13 revision 10, content.py, publishing.py, Content.tsx, content.css, navigation, dependency pins and export tests. Added python-pptx 1.0.2 and XlsxWriter 3.3.7. Verified 93 backend, 5 evaluation and 29 browser tests, production build, upgrade twice and synthetic LibreOffice renders. See CONTENT_STUDIO.md for the limits of source and layout checks.
+
 ## Continue
 
-Next implement phase 13 Content Studio. Verify python-pptx installation and use the installed LibreOffice headless with an isolated temporary profile on synthetic exports. Validate evidence, versioning, charts and layout. Continue in order. Windows desktop voices David and Zira and the MS-1033-80-DESK en-US recognizer are installed. No piper or whisper-cli was found on PATH. Use only local tools, no automatic weights or speech services. Keep optional model management, backup retention and full release checks open.
+Next implement phase 14. Derive private maps from selected notebooks with explicit evidence and student review of tentative links. Verify owner isolation, corrections, keyboard access, export and deletion.
+
+Windows desktop voices David and Zira and the MS-1033-80-DESK en-US recognizer are installed. No piper or whisper-cli was found on PATH. Use only local tools, no automatic weights or speech services. Keep optional model management, backup retention and full release checks open.
 
 Never send inputs or derivatives to other providers. Only free local processing and approved loopback routes are permitted. No paid APIs, billing, remote inference, automatic model downloads, synchronization, publication or push. Test against disposable copies, preserve existing accounts, environment and benchmark. Review Git status and stage only relevant changes.

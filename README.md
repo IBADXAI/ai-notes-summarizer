@@ -18,6 +18,7 @@ Nukta is a private academic workspace for reading lecture notes, making source-b
 10. Open **Viva** for a [practice defence](docs/PRACTICE_VIVA.md). Choose a document or a source file free of credentials. Respond to a question, inspect its assessed terms and challenge a disputed score. The final report excludes disputed responses.
 11. On Windows use [Audio Studio](docs/AUDIO_STUDIO.md) to review a script, choose an installed desktop voice and generate a local MP3. The optional FFmpeg wheel is pinned in backend/requirements-audio.txt. Use two voices for a podcast. Click transcript lines to seek and reopen the recording from My Library.
 12. Try [offline dictation](docs/VOICE_DIALOGUE.md) in Ask Nukta or Viva on Windows. Press Start recording, check the transcript, then choose Use transcript. Only submitting saves the text as part of the session. Listen to an answer and interrupt it with Stop speech.
+13. Choose a lecture and a two-column CSV in [Content Studio](docs/CONTENT_STUDIO.md). Prepare a five-slide deck, check each source, edit a section and download a PPTX. Save two versions and reopen the first one.
 
 The default setup can use an already installed Ollama model. For fast, repeatable classroom demonstrations, run the following in the API terminal before starting Uvicorn. This setting only affects that PowerShell process and its children.
 
