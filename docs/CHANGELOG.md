@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-25 · 15
+- Added manual Knowledge Exchange packs and SQLite revision 12. A contributor reviews an exact JSON preview and confirms rights before export. Recipients can compare, accept, reject, report and rate individual items. Added local teacher moderation, withdrawal, group filters and history. No network publication.
+
 ## 2026-12-25 · 14
 - Added Knowledge Maps with notebook hierarchies, interactive connections, projected perspective and a text outline. Linked recent quiz evidence and original passages. Added opt-in excerpts in SVG downloads and private decisions with source cleanup in revision 11.
 

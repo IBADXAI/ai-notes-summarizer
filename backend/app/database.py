@@ -145,6 +145,9 @@ def initialize_database(engine: Engine) -> None:
                     );
                 END
             """)
+        if version < 12:
+            for name in ("exchange_roles", "knowledge_packs", "withdrawn_packs"):
+                Base.metadata.tables[name].create(connection, checkfirst=True)
         for table in Base.metadata.sorted_tables:
             actual = {c["name"] for c in inspect(connection).get_columns(table.name)}
             if set(table.c.keys()) - actual:

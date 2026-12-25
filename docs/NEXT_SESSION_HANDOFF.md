@@ -29,9 +29,11 @@ Read [status](PROJECT_STATUS.md), [audit](AUDIT.md), [requirements](SRS.md) and 
 
 - 14 revision 11, maps.py, Maps.tsx, ConceptGraph.tsx, maps.css, navigation, warnings, backend and browser tests. 96 backend, 5 evaluation and 30 browser passes plus builds, migration rehearsal and visual checks. No new dependencies. See KNOWLEDGE_MAPS.md for limits.
 
+- 15 revision 12, exchange.py, teacher.py, Exchange.tsx, exchange.css, navigation, notebook warnings and tests. 108 backend, 5 evaluation and 31 browser passes plus type check, production build and upgrade rehearsal. No new dependencies. See KNOWLEDGE_EXCHANGE.md for permission and revocation limits.
+
 ## Continue
 
-Next implement phase 15. Keep Knowledge Exchange strictly manual with explicit rights, exact preview, separate snapshots and validation before import. Test with two synthetic accounts and no external sharing.
+Next implement phase 16 Learning Insights. Keep unknown legacy quiz counts and listening times unavailable. Use actual playback events independently of playback position. Verify filters, totals, reset and other owners.
 
 Windows desktop voices David and Zira and the MS-1033-80-DESK en-US recognizer are installed. No piper or whisper-cli was found on PATH. Use only local tools, no automatic weights or speech services. Keep optional model management, backup retention and full release checks open.
 

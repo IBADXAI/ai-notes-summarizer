@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 
 
 def validate(db: sqlite3.Connection) -> int:

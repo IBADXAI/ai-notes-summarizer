@@ -20,6 +20,7 @@ Nukta is a private academic workspace for reading lecture notes, making source-b
 12. Try [offline dictation](docs/VOICE_DIALOGUE.md) in Ask Nukta or Viva on Windows. Press Start recording, check the transcript, then choose Use transcript. Only submitting saves the text as part of the session. Listen to an answer and interrupt it with Stop speech.
 13. Choose a lecture and a two-column CSV in [Content Studio](docs/CONTENT_STUDIO.md). Prepare a five-slide deck, check each source, edit a section and download a PPTX. Save two versions and reopen the first one.
 14. In [Knowledge Maps](docs/KNOWLEDGE_MAPS.md), select two notebooks that cover related concepts. Compare a cited connection with a dashed suggestion, inspect the passages and export a local SVG.
+15. Use two synthetic accounts for [Knowledge Exchange](docs/KNOWLEDGE_EXCHANGE.md). Preview and explicitly approve one concept, download the JSON and import it manually under the other account. Review the suggested supplement and test local withdrawal.
 
 The default setup can use an already installed Ollama model. For fast, repeatable classroom demonstrations, run the following in the API terminal before starting Uvicorn. This setting only affects that PowerShell process and its children.
 

@@ -303,8 +303,8 @@ export default function Notebooks({
         >
           <p>
             Delete “{removing.title}”, its sources, conversations, exam data, viva records, audio,
-            studio drafts, map reviews and flashcards? Separately saved summaries and jobs will
-            remain.
+            studio drafts, map reviews, imported packs and flashcards? Separately saved summaries,
+            approved contributions and jobs will remain.
           </p>
         </Action>
       )}

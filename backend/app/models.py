@@ -286,6 +286,34 @@ class MapDecision(Base):
     correction: Mapped[str] = mapped_column(String(180), default="")
 
 
+class ExchangeRole(Base):
+    __tablename__ = "exchange_roles"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+
+
+class KnowledgePack(Base):
+    __tablename__ = "knowledge_packs"
+    __table_args__ = (UniqueConstraint("user_id", "digest"), {"sqlite_autoincrement": True})
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    notebook_id: Mapped[int | None] = mapped_column(ForeignKey("notebooks.id", ondelete="CASCADE"))
+    digest: Mapped[str] = mapped_column(String(64), index=True)
+    state: Mapped[str] = mapped_column(String(12))
+    consent_version: Mapped[int] = mapped_column(default=1)
+    payload: Mapped[dict] = mapped_column(JSON, deferred=True)
+    feedback: Mapped[str] = mapped_column(String(16), default="")
+    verdict: Mapped[str] = mapped_column(String(16), default="")
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)
+
+
+class WithdrawnPack(Base):
+    __tablename__ = "withdrawn_packs"
+
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+
 class SummaryJob(Base):
     __tablename__ = "summary_jobs"
     __table_args__ = (

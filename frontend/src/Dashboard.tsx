@@ -13,6 +13,7 @@ import {
   Headphones,
   Presentation,
   Network,
+  PackageOpen,
   LogOut,
   NotebookPen,
   NotebookTabs,
@@ -50,6 +51,7 @@ const AudioShelf = lazy(() => import('./AudioPlayer').then((m) => ({ default: m.
 const AudioPlayer = lazy(() => import('./AudioPlayer'))
 const Content = lazy(() => import('./Content'))
 const Maps = lazy(() => import('./Maps'))
+const Exchange = lazy(() => import('./Exchange'))
 const tabs = [
   { id: 'workspace', label: 'Home', icon: House },
   { id: 'history', label: 'My Library', icon: LibraryBig },
@@ -61,6 +63,7 @@ const tabs = [
   { id: 'audio', label: 'Audio Studio', icon: Headphones },
   { id: 'content', label: 'Content Studio', icon: Presentation },
   { id: 'maps', label: 'Knowledge Maps', icon: Network },
+  { id: 'exchange', label: 'Knowledge Exchange', icon: PackageOpen },
   { id: 'engine', label: 'How Nukta Works', icon: Route },
   { id: 'settings', label: 'Settings', icon: Settings2 },
 ] as const
@@ -219,21 +222,23 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
                 <Icon size={19} />
                 <span className="tab-wide">{label}</span>
                 <span className="tab-narrow" aria-hidden="true">
-                  {id === 'maps'
-                    ? 'Maps'
-                    : id === 'content'
-                      ? 'Studio'
-                      : id === 'audio'
-                        ? 'Audio'
-                        : id === 'cards'
-                          ? 'Cards'
-                          : id === 'exam'
-                            ? 'Exam'
-                            : id === 'ask'
-                              ? 'Ask'
-                              : id === 'engine'
-                                ? 'Pipeline'
-                                : label.replace(/^My /, '')}
+                  {id === 'exchange'
+                    ? 'Exchange'
+                    : id === 'maps'
+                      ? 'Maps'
+                      : id === 'content'
+                        ? 'Studio'
+                        : id === 'audio'
+                          ? 'Audio'
+                          : id === 'cards'
+                            ? 'Cards'
+                            : id === 'exam'
+                              ? 'Exam'
+                              : id === 'ask'
+                                ? 'Ask'
+                                : id === 'engine'
+                                  ? 'Pipeline'
+                                  : label.replace(/^My /, '')}
                 </span>
               </button>
             ))}
@@ -422,6 +427,18 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             {active === 'maps' && (
               <Suspense fallback={<p role="status">Loading maps…</p>}>
                 <Maps history={history} openBooks={() => setActive('notebooks')} />
+              </Suspense>
+            )}
+          </div>
+          <div
+            role="tabpanel"
+            id="exchange-panel"
+            aria-labelledby="exchange-tab"
+            hidden={active !== 'exchange'}
+          >
+            {active === 'exchange' && (
+              <Suspense fallback={<p role="status">Loading exchange…</p>}>
+                <Exchange history={history} openBooks={() => setActive('notebooks')} />
               </Suspense>
             )}
           </div>
