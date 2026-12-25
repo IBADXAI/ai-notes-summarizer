@@ -14,12 +14,14 @@ export default function SummaryWorkspace({
   history,
   onLogout,
   notebook,
+  notebookId,
 }: {
   preview?: TextPreview
   file: File | null
   history: History
   onLogout: () => void
   notebook?: string
+  notebookId?: number
 }) {
   const [length, setLength] = useState<Length>('medium')
   const [style, setStyle] = useState<Style>('bullet_points')
@@ -71,6 +73,7 @@ export default function SummaryWorkspace({
           style,
           title: title || Array.from(firstLine).slice(0, 75).join('') || 'Untitled notes',
           source_type: notebook ? 'notebook' : file ? 'file' : 'paste',
+          notebook_id: notebookId,
           filename: file?.name ?? null,
           file_size: file?.size ?? null,
           source_snippet: Array.from(preview.text.slice(0, 1000)).slice(0, 500).join(''),

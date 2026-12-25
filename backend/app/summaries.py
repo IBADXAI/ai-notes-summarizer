@@ -7,6 +7,7 @@ from .auth import CurrentUser
 from .database import Database
 from .exports import ExportFormat, download
 from .models import Summary
+from .notebooks import owned_book
 from .schemas import SummaryCreate, SummaryOut, SummaryUpdate
 
 router = APIRouter(prefix="/api/summaries", tags=["Summaries"])
@@ -39,6 +40,10 @@ def list_summaries(
 
 @router.post("", status_code=201, response_model=SummaryOut)
 def create_summary(data: SummaryCreate, user: CurrentUser, db: Database):
+    if data.notebook_id is not None:
+        owned_book(data.notebook_id, user, db)
+        if data.source_type != "notebook":
+            raise HTTPException(422, "Only notebook summaries can link to a notebook.")
     summary = Summary(user_id=user.id, **data.model_dump())
     db.add(summary)
     db.commit()

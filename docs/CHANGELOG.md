@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-25 · 16
+- Added Learning Insights with observed daily activity, quiz and topic comparisons, review dates, syllabus phrase counts and local text reports. Revision 13 links future notebook summaries, tracks completed quiz groups, indexes activity and supports separate opt-in playback timing and deletion.
+
 ## 2026-12-25 · 15
 - Added manual Knowledge Exchange packs and SQLite revision 12. A contributor reviews an exact JSON preview and confirms rights before export. Recipients can compare, accept, reject, report and rate individual items. Added local teacher moderation, withdrawal, group filters and history. No network publication.
 

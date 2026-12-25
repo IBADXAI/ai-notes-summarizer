@@ -69,10 +69,67 @@ export default function AudioPlayer({
   const [title, setTitle] = useState('')
   const [time, setTime] = useState(0)
   const [speed, setSpeed] = useState(1)
+  const [measure, setMeasure] = useState(false)
   const player = useRef<HTMLAudioElement>(null)
   const transcript = useRef<HTMLDivElement>(null)
   const last = useRef(0)
   const queue = useRef(Promise.resolve())
+  useEffect(() => {
+    const audio = player.current
+    if (!audio || !measure || !track) return
+    let lastTime = performance.now()
+    let lastPosition = audio.currentTime
+    let total = 0
+    function flush() {
+      const milliseconds = Math.min(60000, Math.floor(total))
+      if (milliseconds < 1) return
+      total = 0
+      queue.current = queue.current
+        .then(() =>
+          api<void>('/insights/listening/' + id, {
+            method: 'POST',
+            keepalive: true,
+            body: JSON.stringify({ milliseconds, retain: true }),
+          }),
+        )
+        .catch((err) => setError(history.handleError(err)))
+    }
+    const reset = () => {
+      lastTime = performance.now()
+      lastPosition = audio.currentTime
+    }
+    const sample = () => {
+      const elapsed = performance.now() - lastTime
+      const played = ((audio.currentTime - lastPosition) * 1000) / audio.playbackRate
+      if (
+        !audio.seeking &&
+        !audio.muted &&
+        audio.volume > 0 &&
+        played > 0 &&
+        played <= elapsed + 400
+      ) {
+        total += Math.min(elapsed, played, 15000)
+      }
+      reset()
+      if (total >= 10000) flush()
+    }
+    const pause = () => {
+      sample()
+      flush()
+    }
+    const events = ['playing', 'seeking', 'seeked', 'ratechange', 'volumechange', 'waiting']
+    for (const event of events) audio.addEventListener(event, reset)
+    audio.addEventListener('timeupdate', sample)
+    audio.addEventListener('pause', pause)
+    window.addEventListener('pagehide', pause)
+    return () => {
+      for (const event of events) audio.removeEventListener(event, reset)
+      audio.removeEventListener('timeupdate', sample)
+      audio.removeEventListener('pause', pause)
+      window.removeEventListener('pagehide', pause)
+      pause()
+    }
+  }, [id, measure, track, history.handleError])
   useEffect(() => {
     const controller = new AbortController()
     api<Track>(path, { signal: controller.signal })
@@ -202,6 +259,14 @@ export default function AudioPlayer({
                 setError('Unable to play the recording. Verify that it still exists in My Library.')
               }
             />
+            <label className="listening-choice">
+              <input
+                type="checkbox"
+                checked={measure}
+                onChange={(e) => setMeasure(e.target.checked)}
+              />
+              Save playback time for Learning Insights during this visit
+            </label>
             <div className="player-tools">
               <button
                 className="workspace-action"

@@ -134,3 +134,17 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.listening-choice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 16px 0;
+}
+.listening-choice input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: var(--color-primary);
+}

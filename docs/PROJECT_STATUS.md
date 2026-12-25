@@ -20,7 +20,7 @@
 |FR-014|[13 · Content Studio](codex-prompts/phase-13.md)|Tested|Fourteen materials plus linked Audio Studio, saved versions, citations, notes, native CSV charts, seven exports and sample print layout. See CONTENT_STUDIO.md for scope.|
 |FR-015|[14 · Knowledge maps](codex-prompts/phase-14.md)|Tested|Private notebook diagrams, connections, projected rotation, accessible outline, evidence, decisions, graded recall and SVG export. Bounded English phrase rules.|
 |FR-016|[15 · Knowledge Exchange](codex-prompts/phase-15.md)|Tested|One approved item per manual pack, consent, duplicate and conflict checks, separate imports, group filters, feedback, local teacher review and local withdrawal. Heuristic screening requires human review. No external service.|
-|FR-017|[16 · Learning Insights](codex-prompts/phase-16.md)|In progress|Saved summary totals and estimates only.|
+|FR-017|[16 · Learning Insights](codex-prompts/phase-16.md)|Tested|Subject and date filters, comparisons, activity chart, topic evidence, review dates, estimates, saved syllabus, opt-in playback and local reports. Legacy session counts and listening times stay unknown.|
 |FR-018|[17 · Research evaluation](codex-prompts/phase-17.md)|In progress|Recorded five samples, no adaptive comparison.|
 |FR-019|[18 · How Nukta Works](codex-prompts/phase-18.md)|In progress|Seven existing stages. No retrieval or adaptive trace.|
 |FR-020|[19 · Motion and visual QA](codex-prompts/phase-19.md)|In progress|Motion on scene, folder, cards and generation. Broader review pending.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 16 · 111 backend, 5 evaluation and 32 Chrome tests passed with TypeScript and production build. Rehearsed revision 13 twice on a disposable snapshot. Replaced an ES2023-only array call after type checking. Inspected weekly desktop and monthly phone charts. Centered the chosen day and corrected singular labels. Real player progression counted during explicit opt-in and seeking did not increase recorded time. Report download, subject scope and clearing evidence passed.
 
 - 15 · 108 backend, 5 evaluation and 31 Chrome tests passed including the production build. Verified the revision 12 upgrade twice on the disposable intake copy and inspected desktop approval and dark mobile import. Tested exact bytes, malformed packs, two owners, feedback, role removal and local withdrawal. Added local text comparison and reran all 12 exchange backend cases and the browser suite. No physical cross-device test.
 

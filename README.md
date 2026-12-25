@@ -21,6 +21,7 @@ Nukta is a private academic workspace for reading lecture notes, making source-b
 13. Choose a lecture and a two-column CSV in [Content Studio](docs/CONTENT_STUDIO.md). Prepare a five-slide deck, check each source, edit a section and download a PPTX. Save two versions and reopen the first one.
 14. In [Knowledge Maps](docs/KNOWLEDGE_MAPS.md), select two notebooks that cover related concepts. Compare a cited connection with a dashed suggestion, inspect the passages and export a local SVG.
 15. Use two synthetic accounts for [Knowledge Exchange](docs/KNOWLEDGE_EXCHANGE.md). Preview and explicitly approve one concept, download the JSON and import it manually under the other account. Review the suggested supplement and test local withdrawal.
+16. Open [Learning Insights](docs/LEARNING_INSIGHTS.md), compare a week with its preceding week, select a chart bar and download a local report. The audio player records playback time only when explicitly enabled.
 
 The default setup can use an already installed Ollama model. For fast, repeatable classroom demonstrations, run the following in the API terminal before starting Uvicorn. This setting only affects that PowerShell process and its children.
 

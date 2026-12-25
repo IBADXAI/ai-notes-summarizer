@@ -31,9 +31,11 @@ Read [status](PROJECT_STATUS.md), [audit](AUDIT.md), [requirements](SRS.md) and 
 
 - 15 revision 12, exchange.py, teacher.py, Exchange.tsx, exchange.css, navigation, notebook warnings and tests. 108 backend, 5 evaluation and 31 browser passes plus type check, production build and upgrade rehearsal. No new dependencies. See KNOWLEDGE_EXCHANGE.md for permission and revocation limits.
 
+- 16 revision 13, insights.py, Insights.tsx, InsightCharts.tsx, playback opt-in, summary links, quiz metadata and tests. 111 backend, 5 evaluation, 32 Chrome passes and production build. Verified isolated migration twice. No new dependencies. See LEARNING_INSIGHTS.md.
+
 ## Continue
 
-Next implement phase 16 Learning Insights. Keep unknown legacy quiz counts and listening times unavailable. Use actual playback events independently of playback position. Verify filters, totals, reset and other owners.
+Next run phase 17. Preserve evaluation/data/benchmark.json and predictions.json. Reproduce the original five records in memory on a synthetic account and evaluate labeled passages under equal budgets. Only use an admitted, local GGUF if there is sufficient free memory. During browser testing just 829 MiB was free. No model downloads. Then extend the evidence screen, test, document and checkpoint.
 
 Windows desktop voices David and Zira and the MS-1033-80-DESK en-US recognizer are installed. No piper or whisper-cli was found on PATH. Use only local tools, no automatic weights or speech services. Keep optional model management, backup retention and full release checks open.
 

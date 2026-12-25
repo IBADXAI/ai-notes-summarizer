@@ -148,6 +148,18 @@ def initialize_database(engine: Engine) -> None:
         if version < 12:
             for name in ("exchange_roles", "knowledge_packs", "withdrawn_packs"):
                 Base.metadata.tables[name].create(connection, checkfirst=True)
+        if version < 13:
+            Base.metadata.tables["listening"].create(connection, checkfirst=True)
+            if "notebook_id" not in {c["name"] for c in inspect(connection).get_columns("summaries")}:
+                connection.exec_driver_sql(
+                    "ALTER TABLE summaries ADD COLUMN notebook_id INTEGER REFERENCES notebooks(id) ON DELETE SET NULL"
+                )
+            for table, keys in (
+                ("notebooks", "user_id, subject"), ("summaries", "user_id, created_at"),
+                ("sources", "notebook_id, created_at"), ("attempts", "notebook_id, submitted"),
+                ("card_reviews", "card_id, reviewed_at"),
+            ):
+                connection.exec_driver_sql(f"CREATE INDEX IF NOT EXISTS ix_insights_{table} ON {table}({keys})")
         for table in Base.metadata.sorted_tables:
             actual = {c["name"] for c in inspect(connection).get_columns(table.name)}
             if set(table.c.keys()) - actual:

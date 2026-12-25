@@ -702,6 +702,7 @@ function Binder({
               file={null}
               history={history}
               notebook={book.title}
+              notebookId={book.id}
               onLogout={onLogout}
             />
           )}

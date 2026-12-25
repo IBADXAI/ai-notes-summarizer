@@ -86,6 +86,7 @@ class GeneratedSummary(BaseModel):
 
 class SummaryCreate(Input):
     title: Title
+    notebook_id: int | None = Field(default=None, ge=1)
     original_content: Content | None = None
     personal_notes: str = Field(default="", max_length=10000)
     duration_ms: int | None = Field(default=None, ge=0, le=2**31 - 1)

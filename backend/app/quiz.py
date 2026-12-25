@@ -109,9 +109,11 @@ def feedback(question, result):
 
 def complete(db, run, expired):
     rows = []
+    completed = int(time())
     for q, result in zip(run.questions, run.results):
         details = {k: q[k] for k in ("prompt", "expected", "kind", "difficulty", "label", "quote")}
         details["related"] = [d["source_id"] for d in q["distractors"]]
+        details.update(session=run.token, completed=completed, expired=expired)
         db.add(Attempt(notebook_id=run.notebook_id, source_id=q["source_id"], topic=q["topic"],
                        question_key=q["key"], details=details, **result))
         rows.append(feedback(q, result))

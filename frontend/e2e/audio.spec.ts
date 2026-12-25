@@ -64,10 +64,21 @@ test('local speech, synchronized player, chapter downloads, resume and recording
   expect(details.chapters.length).toBe(2)
   expect(new Set(details.timeline.map((l: { voice: string }) => l.voice)).size).toBe(2)
   expect(details.timeline[0].edited).toBe(true)
+  const today = new Date().toISOString().slice(0, 10)
+  const listened = async () =>
+    (await (await api.get('/api/insights?start=' + today + '&end=' + today)).json()).current
+      .listening_ms
+  const consent = page.getByLabel(/Save playback time/)
+  await expect(consent).not.toBeChecked()
+  expect(await listened()).toBe(0)
+  await consent.check()
   await player.evaluate(async (a: HTMLAudioElement) => {
     await a.play()
+    await new Promise((resolve) => setTimeout(resolve, 650))
     a.pause()
   })
+  await expect.poll(listened).toBeGreaterThan(100)
+  const measured = await listened()
   await page.getByRole('combobox', { name: 'Speed', exact: true }).selectOption('1.5')
   await expect.poll(() => player.evaluate((a: HTMLAudioElement) => a.playbackRate)).toBe(1.5)
   await click('Next chapter')
@@ -80,6 +91,7 @@ test('local speech, synchronized player, chapter downloads, resume and recording
     .poll(async () => (await (await api.get(url)).json()).position)
     .toBeCloseTo(details.timeline[3].start, 1)
   const download = page.waitForEvent('download')
+  expect(await listened()).toBe(measured)
   await page.getByText('Download MP3', { exact: true }).click()
   expect((await download).suggestedFilename()).toContain('.mp3')
   const audit = await new AxeBuilder({ page })

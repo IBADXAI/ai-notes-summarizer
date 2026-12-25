@@ -34,6 +34,7 @@ class Summary(Base):
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     user: Mapped[User] = relationship(back_populates="summaries")
+    notebook_id: Mapped[int | None] = mapped_column(ForeignKey("notebooks.id", ondelete="SET NULL"))
     title: Mapped[str] = mapped_column(String(200))
     content: Mapped[str] = mapped_column(Text)
     original_content: Mapped[str | None] = mapped_column(Text)
@@ -247,6 +248,16 @@ class Recording(Base):
     duration: Mapped[float]
     size: Mapped[int]
     details: Mapped[dict] = mapped_column(JSON, deferred=True)
+
+
+class Listening(Base):
+    __tablename__ = "listening"
+    __table_args__ = (Index("ix_listening_time", "recording_id", "played_at"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    recording_id: Mapped[int] = mapped_column(ForeignKey("recordings.id", ondelete="CASCADE"))
+    played_at: Mapped[datetime] = mapped_column(default=utc_now)
+    milliseconds: Mapped[int]
 
 
 class AudioTrack(Base):
