@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { Speech } from 'lucide-react'
+import { Dictate, ReadAloud } from './Voice'
 import { api } from './api'
 import { useRows, type Book, type Source } from './Notebooks'
 import type { History } from './useSavedNotes'
@@ -132,6 +133,7 @@ function Practice({
   const files = useRows<Source>(root + '/sources', history)
   const sessions = useRows<RecordInfo>(path, history)
   const [session, setSession] = useState<Report>()
+  const response = useRef<HTMLTextAreaElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [confirm, setConfirm] = useState<number>()
@@ -362,14 +364,29 @@ function Practice({
                     {levels[q.level - 1]}
                   </p>
                   <h3>{q.text}</h3>
+                  <ReadAloud text={q.text} label="Listen to question" />
                   <p>
                     {q.label} · {q.target} assessed {q.target === 1 ? 'term' : 'terms'}
                     {q.hint ? ' · Initials ' + q.hint.join(' ') : ' · All terms required'}
                   </p>
                   <label>
                     Your response
-                    <textarea data-start-focus name="answer" rows={4} maxLength={3000} required />
+                    <textarea
+                      ref={response}
+                      data-start-focus
+                      name="answer"
+                      rows={4}
+                      maxLength={3000}
+                      required
+                    />
                   </label>
+                  <Dictate
+                    max={3000}
+                    disabled={busy}
+                    apply={(text) => {
+                      if (response.current) response.current.value = text
+                    }}
+                  />
                   <div className="quiz-actions">
                     <button className="primary-button">Assess answer</button>
                     <button
@@ -446,6 +463,7 @@ function Practice({
                     {session.settings.strict && !!turn.missing.length && (
                       <p>Strict marking requires every assessed term.</p>
                     )}
+                    <ReadAloud text={turn.quote} label="Listen to reference" />
                     <blockquote className="quiz-explanation" dir="auto">
                       {turn.quote}
                       <p>{turn.question.label}</p>

@@ -4,6 +4,7 @@ import { api, request } from './api'
 import type { History } from './useSavedNotes'
 import { useRows, type Book, type Preview, type Source } from './Notebooks'
 import CopyButton from './CopyButton'
+import { Dictate, ReadAloud } from './Voice'
 import Modal from './Modal'
 import './ask.css'
 
@@ -314,6 +315,12 @@ function Conversation({ book, history }: { book: number; history: History }) {
                 : 'Select one or more sources first.'
             }
           />
+          <Dictate
+            key={ids.join(',') + '-' + (thread?.id ?? 'new')}
+            disabled={pending || !ids.length}
+            max={500}
+            apply={setQuestion}
+          />
           <div className="book-tools">
             <label>
               <input
@@ -388,6 +395,12 @@ function Conversation({ book, history }: { book: number; history: History }) {
                   {answer && (
                     <>
                       <CopyButton text={answer} />
+                      {!pending && (
+                        <ReadAloud
+                          text={turn.citations.map((c) => c.quote).join(' ')}
+                          label="Listen to answer"
+                        />
+                      )}
                       <button
                         className="workspace-action"
                         disabled={pending || turn.id === saved}

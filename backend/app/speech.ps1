@@ -15,6 +15,19 @@ try {
     })
     if ($job.mode -eq 'list') {
         [Console]::Write((ConvertTo-Json -InputObject $voices -Compress))
+    } elseif ($job.mode -eq 'reply') {
+        if (-not $voices.Count) { throw 'No installed voices' }
+        $synth.SelectVoice($voices[0].name)
+        $buffer = New-Object System.IO.MemoryStream
+        try {
+            $synth.SetOutputToWaveStream($buffer)
+            $synth.Speak([string]$job.text)
+            $synth.SetOutputToNull()
+            $buffer.Position = 0
+            $buffer.CopyTo([Console]::OpenStandardOutput())
+        } finally {
+            $buffer.Dispose()
+        }
     } else {
         $format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(
             22050, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen,

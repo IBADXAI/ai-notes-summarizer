@@ -1,0 +1,29 @@
+.voice-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-block: 8px;
+}
+.dictation {
+  margin-block: 8px;
+  overflow-wrap: anywhere;
+}
+.dictation small {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  display: block;
+  line-height: 1.6;
+}
+.live-mic {
+  font-size: 0.87rem;
+  color: var(--color-accent);
+}
+.press-talk {
+  touch-action: none;
+  user-select: none;
+}
+.dictation textarea {
+  width: 100%;
+  margin-bottom: 8px;
+}
