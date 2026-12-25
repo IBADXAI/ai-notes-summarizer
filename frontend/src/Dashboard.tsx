@@ -235,15 +235,11 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
                           ? 'Studio'
                           : id === 'audio'
                             ? 'Audio'
-                            : id === 'cards'
-                              ? 'Cards'
-                              : id === 'exam'
-                                ? 'Exam'
-                                : id === 'ask'
-                                  ? 'Ask'
-                                  : id === 'engine'
-                                    ? 'Pipeline'
-                                    : label.replace(/^My /, '')}
+                            : id === 'exam'
+                              ? 'Exam'
+                              : id === 'ask'
+                                ? 'Ask'
+                                : label.replace(/^My /, '')}
                 </span>
               </button>
             ))}
@@ -342,7 +338,13 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             aria-labelledby="audio-tab"
             hidden={active !== 'audio'}
           >
-            <Suspense fallback={<p role="status">Opening audio…</p>}>
+            <Suspense
+              fallback={
+                <p className="loading-panel" role="status">
+                  Opening audio…
+                </p>
+              }
+            >
               {recording ? (
                 <AudioPlayer
                   key={recording}
@@ -376,7 +378,13 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             hidden={active !== 'exam'}
           >
             {active === 'exam' && (
-              <Suspense fallback={<p role="status">Loading exam tools…</p>}>
+              <Suspense
+                fallback={
+                  <p className="loading-panel" role="status">
+                    Loading exam tools…
+                  </p>
+                }
+              >
                 <Exam history={history} openBooks={() => setActive('notebooks')} />
               </Suspense>
             )}
@@ -388,7 +396,13 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             hidden={active !== 'cards'}
           >
             {active === 'cards' && (
-              <Suspense fallback={<p role="status">Loading flashcards…</p>}>
+              <Suspense
+                fallback={
+                  <p className="loading-panel" role="status">
+                    Loading flashcards…
+                  </p>
+                }
+              >
                 <Cards history={history} openBooks={() => setActive('notebooks')} />
               </Suspense>
             )}
@@ -400,7 +414,13 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             hidden={active !== 'viva'}
           >
             {active === 'viva' && (
-              <Suspense fallback={<p role="status">Opening viva…</p>}>
+              <Suspense
+                fallback={
+                  <p className="loading-panel" role="status">
+                    Opening viva…
+                  </p>
+                }
+              >
                 <Viva history={history} openBooks={() => setActive('notebooks')} />
               </Suspense>
             )}
@@ -412,7 +432,13 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             hidden={active !== 'content'}
           >
             {active === 'content' && (
-              <Suspense fallback={<p role="status">Loading content tools…</p>}>
+              <Suspense
+                fallback={
+                  <p className="loading-panel" role="status">
+                    Loading content tools…
+                  </p>
+                }
+              >
                 <Content
                   history={history}
                   dirty={unsaved}
@@ -430,7 +456,13 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             hidden={active !== 'maps'}
           >
             {active === 'maps' && (
-              <Suspense fallback={<p role="status">Loading maps…</p>}>
+              <Suspense
+                fallback={
+                  <p className="loading-panel" role="status">
+                    Loading maps…
+                  </p>
+                }
+              >
                 <Maps history={history} openBooks={() => setActive('notebooks')} />
               </Suspense>
             )}
@@ -442,7 +474,13 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             hidden={active !== 'exchange'}
           >
             {active === 'exchange' && (
-              <Suspense fallback={<p role="status">Loading exchange…</p>}>
+              <Suspense
+                fallback={
+                  <p className="loading-panel" role="status">
+                    Loading exchange…
+                  </p>
+                }
+              >
                 <Exchange history={history} openBooks={() => setActive('notebooks')} />
               </Suspense>
             )}
@@ -454,14 +492,26 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             hidden={active !== 'insights'}
           >
             {active === 'insights' && (
-              <Suspense fallback={<p role="status">Reading activity…</p>}>
+              <Suspense
+                fallback={
+                  <p className="loading-panel" role="status">
+                    Reading activity…
+                  </p>
+                }
+              >
                 <Insights history={history} />
               </Suspense>
             )}
           </div>
           <div role="tabpanel" id="ask-panel" aria-labelledby="ask-tab" hidden={active !== 'ask'}>
             {active === 'ask' && (
-              <Suspense fallback={<p role="status">Loading sources…</p>}>
+              <Suspense
+                fallback={
+                  <p className="loading-panel" role="status">
+                    Loading sources…
+                  </p>
+                }
+              >
                 <Ask history={history} openBooks={() => setActive('notebooks')} />
               </Suspense>
             )}
@@ -473,7 +523,13 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             hidden={active !== 'notebooks'}
           >
             {visitedBooks && (
-              <Suspense fallback={<p role="status">Opening notebooks…</p>}>
+              <Suspense
+                fallback={
+                  <p className="loading-panel" role="status">
+                    Opening notebooks…
+                  </p>
+                }
+              >
                 <Notebooks history={history} onLogout={onLogout} />
               </Suspense>
             )}
@@ -485,7 +541,13 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             hidden={active !== 'engine'}
           >
             {active === 'engine' && (
-              <Suspense fallback={<p role="status">Loading the pipeline…</p>}>
+              <Suspense
+                fallback={
+                  <p className="loading-panel" role="status">
+                    Loading the pipeline…
+                  </p>
+                }
+              >
                 <Engine />
               </Suspense>
             )}

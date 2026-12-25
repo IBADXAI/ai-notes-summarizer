@@ -73,6 +73,7 @@
   margin: 12px 0;
 }
 .signal i {
+  transition: background-color var(--feedback);
   display: block;
   flex: 1;
   background: var(--color-check);

@@ -1,5 +1,9 @@
 # Nukta change log
 
+## Phase 19 · 25 December 2026
+
+Unified short feedback, loading, panel and fold timing. Paused polling on hidden panels. Added a visual regression suite and fixed reduced-motion backdrop and visible label mismatches.
+
 ## 2026-12-25 · 18
 - Added a fourteen-step demonstration with a fixed lesson, real processing functions and explicitly simulated assessment inputs. Reading budgets and learner scenarios can be varied without persisting any results.
 

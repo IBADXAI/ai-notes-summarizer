@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import type { History, Length, Note, Result, Style } from './useSavedNotes'
 import type { TextPreview } from './useTextPreview'
@@ -43,6 +43,21 @@ export default function JobQueue({ history, preview, file, length, style }: {
   style: Style
 }) {
   const [open, setOpen] = useState(false)
+  const section = useRef<HTMLDetailsElement>(null)
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const panel = section.current?.closest('[role="tabpanel"]')
+    const update = () => setVisible(!document.hidden && !panel?.hasAttribute('hidden'))
+    const observer = new MutationObserver(update)
+    if (panel) observer.observe(panel, { attributeFilter: ['hidden'] })
+    document.addEventListener('visibilitychange', update)
+    update()
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [open])
   const [page, setPage] = useState<Page>()
   const [offset, setOffset] = useState(0)
   const [revision, setRevision] = useState(0)
@@ -54,7 +69,7 @@ export default function JobQueue({ history, preview, file, length, style }: {
   const refresh = () => setRevision((v) => v + 1)
   useEffect(() => setConsent(false), [preview, open])
   useEffect(() => {
-    if (!open) return
+    if (!open || !visible) return
     const controller = new AbortController()
     const { signal } = controller
     let timer: number
@@ -77,7 +92,7 @@ export default function JobQueue({ history, preview, file, length, style }: {
       controller.abort()
       clearTimeout(timer)
     }
-  }, [open, offset, revision, history.handleError])
+  }, [open, visible, offset, revision, history.handleError])
 
   async function act(action: 'add' | 'open' | 'cancel' | 'retry' | 'delete', job?: Job) {
     setPending(true)
@@ -112,7 +127,7 @@ export default function JobQueue({ history, preview, file, length, style }: {
   }
 
   return (
-    <details className="job-queue" onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details ref={section} className="job-queue" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>Background summaries</summary>
       {open && <>
         <p>Queue a summary to keep working. You can return here after signing in again.</p>

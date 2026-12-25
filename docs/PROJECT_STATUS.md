@@ -23,7 +23,7 @@
 |FR-017|[16 · Learning Insights](codex-prompts/phase-16.md)|Tested|Subject and date filters, comparisons, activity chart, topic evidence, review dates, estimates, saved syllabus, opt-in playback and local reports. Legacy session counts and listening times stay unknown.|
 |FR-018|[17 · Research evaluation](codex-prompts/phase-17.md)|In progress|Five exact replays, four labeled lectures, equal-budget comparison, 24 retrieval checks and UI tested. Live Qwen run blocked by low free memory. No human outcome study. See EVALUATION_REPORT.md.|
 |FR-019|[18 · How Nukta Works](codex-prompts/phase-18.md)|Tested|Fourteen steps with explicit inputs, outputs, algorithms, limitations, two budgets and two simulated histories. See PIPELINE_DEMO.md.|
-|FR-020|[19 · Motion and visual QA](codex-prompts/phase-19.md)|In progress|Motion on scene, folder, cards and generation. Broader review pending.|
+|FR-020|[19 · Motion and visual QA](codex-prompts/phase-19.md)|Tested|Review across 38 states, both themes and seven widths. Finite animations, idle and reduced-motion checks. See TEST_PLAN.md.|
 |FR-021|[20 · Security and privacy](codex-prompts/phase-20.md)|In progress|Authentication and owner checks for summaries. Privacy and rate controls incomplete.|
 |FR-022|[21 · Windows packaging](codex-prompts/phase-21.md)|Not started|Test clean Windows install, drive change, offline restart, port conflicts, shutdown, uninstall preservation and entitlement matrix.|
 |FR-023|[22 · Regression and performance](codex-prompts/phase-22.md)|In progress|Existing backend, evaluation and browser coverage. Full journey pending.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 19 · Dashboard, feedback, motion CSS, queue visibility, notebook labels, motion tests and visual configuration. 38 states across 532 viewport captures. Fixed desktop notebook and mobile tab accessible names plus dialog backdrop motion. Passed 8 initial targeted Chrome tests and 2 on rerun including motion, production build and accessibility checks on the affected tabs. Visual review used contact sheets. No new package.
 
 - 18 · demonstration.py, extractive helpers, Engine and Walkthrough, API, browser tests and PIPELINE_DEMO.md. Passed 112 backend, 10 evaluation, build and 8 targeted Chrome tests. Verified no writes, model calls or personal inputs in this example. Inspected desktop and phone views including selected-step scrolling.
 

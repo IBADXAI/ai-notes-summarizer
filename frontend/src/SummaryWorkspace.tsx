@@ -33,11 +33,18 @@ export default function SummaryWorkspace({
   useEffect(() => {
     const node = animation.current
     if (!busy || !node || !('IntersectionObserver' in window)) return
+    let onscreen = false
+    const update = () => node.classList.toggle('offscreen', document.hidden || !onscreen)
     const observer = new IntersectionObserver(([entry]) => {
-      node.classList.toggle('offscreen', !entry.isIntersecting)
+      onscreen = entry.isIntersecting
+      update()
     })
+    document.addEventListener('visibilitychange', update)
     observer.observe(node)
-    return () => observer.disconnect()
+    return () => {
+      document.removeEventListener('visibilitychange', update)
+      observer.disconnect()
+    }
   }, [busy])
 
   useEffect(() => {

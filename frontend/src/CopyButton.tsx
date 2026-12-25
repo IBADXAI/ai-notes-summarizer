@@ -22,7 +22,13 @@ export default function CopyButton({ text }: { text: string }) {
   }
 
   return (
-    <button type="button" className="workspace-action" onClick={copy} aria-live="polite">
+    <button
+      type="button"
+      className="workspace-action"
+      onClick={copy}
+      aria-live="polite"
+      data-copied={status === 'Copied'}
+    >
       {status === 'Copied' ? <Check /> : <Copy />} {status}
     </button>
   )

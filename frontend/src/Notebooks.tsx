@@ -257,11 +257,8 @@ export default function Notebooks({
       {Boolean(visible?.length) && <p className="eyebrow">Pinned first · Recently opened</p>}
       {visible?.map((book) => (
         <article key={book.id} className="book-line">
-          <button
-            onClick={() => enter(book)}
-            className="book-open"
-            aria-label={'Open ' + book.title}
-          >
+          <button onClick={() => enter(book)} className="book-open">
+            <span className="sr-only">Open</span>
             <span className={'binding ' + book.color}>{book.cover || book.title.slice(0, 2)}</span>
             <span>
               <strong>

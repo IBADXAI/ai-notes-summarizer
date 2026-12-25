@@ -35,7 +35,7 @@ test('private notebook, multi-file import, preview, selection, summary and remov
   await click('Create notebook')
   await expect(page.getByText('CS 301')).toBeVisible()
   await shot('shelf')
-  await click('Open Machine Learning')
+  await click('Open CS 301 Machine Learning Computer science · 0 sources')
   await page.getByLabel('Source files').setInputFiles([
     {
       name: 'Week 1.md',
@@ -87,7 +87,7 @@ test('private notebook, multi-file import, preview, selection, summary and remov
   await page.keyboard.press('Escape')
   await page.reload()
   await page.getByRole('tab', { name: 'My Notebooks' }).click()
-  await click('Open Machine Learning')
+  await click('Open CS 301 Machine Learning Computer science · 2 sources')
   await expect(page.getByText(/#review/)).toHaveCount(2)
   await click('Add sample lecture')
   await page.getByLabel(/Keep filenames/).check()

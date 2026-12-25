@@ -320,11 +320,11 @@ body:has(dialog[open]) {
   background: var(--color-canvas);
   box-shadow: 0 30px 85px #070e2247;
   scrollbar-width: thin;
-  animation: enter 0.26s var(--ease);
+  animation: enter var(--reveal) var(--ease);
 }
 .modal::backdrop {
   background: #08172a8f;
-  animation: shade 0.22s;
+  animation: shade var(--feedback);
 }
 @keyframes shade {
   from {

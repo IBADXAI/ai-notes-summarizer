@@ -40,3 +40,9 @@ Every phase records commands, counts, screenshots reviewed, warnings and fixes i
 ### Research replay
 
 Run the [isolated replay](EVALUATION_REPORT.md) in a separate output location. Compare the five published records without rewriting them. Check all synthetic concept labels and query ranks, including misses and absent topics. Compare scores with their respective denominators. Check the model status independently and exclude missing arms. No user data is required.
+
+### Motion and layout review
+
+Run `npm.cmd run test:visual` in frontend with the ordinary browser suite stopped. It shares the isolated test ports. The separate Playwright configuration captures login, signup, fourteen dashboard tabs and representative states of each reusable application dialog. Review the contact sheets and individual viewport JPEGs under test-results before running the next suite. The top row uses the light theme and the bottom row uses dark. Widths descend from 1920 to 1440, 1366, 1024, 768, 390 and 375 CSS pixels. Images are downsampled for review. Compare document and dialog widths at every size. Axe runs at 1366 light and 375 dark for each state. `NUKTA_VISUAL_TARGET` can limit a diagnostic rerun to comma-separated capture names. Leave it unset for full verification.
+
+The standard browser suite includes motion.spec.ts. Hold one actual summary request, check the paused state after keyboard navigation and wait for visual activity to stop before allowing the response through. Test reduced motion via both the device and Settings. Confirm that pending text and cancellation stay usable with motion disabled. The summary folds once, progress text follows request state and the waveform follows the media clock. Short feedback takes 180 ms, panel reveals 320 ms and the notebook and page folds 800 ms. CSS duration tokens live in styles.css. Browser simulation cannot certify assistive technology or physical devices.

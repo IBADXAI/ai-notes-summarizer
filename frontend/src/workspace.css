@@ -5,7 +5,7 @@
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr);
   min-height: 100dvh;
-  transition: grid-template-columns 0.32s var(--ease);
+  transition: grid-template-columns var(--reveal) var(--ease);
 }
 .side {
   position: sticky;
@@ -225,7 +225,7 @@
   height: 40px;
 }
 [role='tabpanel']:not([hidden]) {
-  animation: enter 0.32s var(--ease);
+  animation: enter var(--reveal) var(--ease);
 }
 .heading-row {
   margin-bottom: var(--gap);
@@ -591,7 +591,7 @@
   border: 1px solid var(--color-secondary);
   background: var(--color-elevated);
   border-radius: 2px;
-  animation: condense 1.7s ease-in-out infinite;
+  animation: condense var(--fold) var(--ease) both;
   --angle: -17deg;
   --dx: -12px;
 }
@@ -614,12 +614,10 @@
   background: repeating-linear-gradient(var(--color-clay) 0 2px, transparent 2px 6px);
 }
 @keyframes condense {
-  0%,
-  100% {
+  from {
     transform: translateX(var(--dx)) rotate(var(--angle));
   }
-  45%,
-  65% {
+  to {
     transform: none;
   }
 }
