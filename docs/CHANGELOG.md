@@ -1,5 +1,8 @@
 # Nukta change log
 
+## 2026-12-25 · 14
+- Added Knowledge Maps with notebook hierarchies, interactive connections, projected perspective and a text outline. Linked recent quiz evidence and original passages. Added opt-in excerpts in SVG downloads and private decisions with source cleanup in revision 11.
+
 ## 2026-12-25 · 13
 - Added Content Studio, source-based study materials, editable presentations and seven local export formats. Revision 10 records explicitly saved versions and invalidates them when their sources change. Added checks for unsupported slide counts, altered charts and stale drafts.
 

@@ -18,7 +18,7 @@
 |FR-012|[11 · Audio Studio](codex-prompts/phase-11.md)|In progress|Eight extractive script modes, two local English voices, chapter MP3s, seek, position, waveform, library, transcript export and cancellation tested. No Urdu voice installed. Long-form quality and pronunciation review pending.|
 |FR-013|[12 · Voice dialogue](codex-prompts/phase-12.md)|Tested|Ask and Viva use local English dictation and speech, explicit capture, VAD, editable transcripts, optional WAV download and deletion. Synthetic input only. No physical microphone test.|
 |FR-014|[13 · Content Studio](codex-prompts/phase-13.md)|Tested|Fourteen materials plus linked Audio Studio, saved versions, citations, notes, native CSV charts, seven exports and sample print layout. See CONTENT_STUDIO.md for scope.|
-|FR-015|[14 · Knowledge maps](codex-prompts/phase-14.md)|Not started|Verify source vs inference labels, rejected links, keyboard navigation, removal and cross-account exclusions.|
+|FR-015|[14 · Knowledge maps](codex-prompts/phase-14.md)|Tested|Private notebook diagrams, connections, projected rotation, accessible outline, evidence, decisions, graded recall and SVG export. Bounded English phrase rules.|
 |FR-016|[15 · Knowledge Exchange](codex-prompts/phase-15.md)|Not started|Round-trip an approved concept between two synthetic accounts, inspect bytes for identifiers, reject malformed packs and test revocation.|
 |FR-017|[16 · Learning Insights](codex-prompts/phase-16.md)|In progress|Saved summary totals and estimates only.|
 |FR-018|[17 · Research evaluation](codex-prompts/phase-17.md)|In progress|Recorded five samples, no adaptive comparison.|
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 14 · 96 backend, 5 evaluation and 30 browser passes including the production build. Upgraded the disposable snapshot twice to revision 11. Tested inferred links, directions, low evidence, moved and deleted sources and two owners. Initial axe failure flagged label and accessible name mismatches. Corrected them, centered the selected mobile concept and regrouped the zoom buttons. Reviewed Chrome desktop and dark mobile captures. SVG parsed with and without passages.
 
 - 13 · 93 backend, 5 evaluation and 29 Playwright passes with type check and production build. Revision 10 rehearsed twice against the isolated backup. Reopened each format, checked sample page bounds, inspected LibreOffice and browser output. Fixed chart baseline, revised mobile tab positioning and corrected the material selector in a browser test after a timeout. No external requests in the studio flow.
 

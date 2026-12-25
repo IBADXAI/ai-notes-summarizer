@@ -133,6 +133,18 @@ def initialize_database(engine: Engine) -> None:
                             AND OLD.id IN (SELECT value FROM json_each(source_ids));
                     END
                 """)
+        if version < 11:
+            Base.metadata.tables["map_decisions"].create(connection, checkfirst=True)
+            connection.exec_driver_sql("""
+                CREATE TRIGGER IF NOT EXISTS forget_links_change
+                BEFORE UPDATE OF notebook_id, fingerprint ON sources
+                BEGIN
+                    DELETE FROM map_decisions WHERE EXISTS (
+                        SELECT 1 FROM passages WHERE source_id=OLD.id
+                        AND id IN (left_id, right_id, evidence_id)
+                    );
+                END
+            """)
         for table in Base.metadata.sorted_tables:
             actual = {c["name"] for c in inspect(connection).get_columns(table.name)}
             if set(table.c.keys()) - actual:

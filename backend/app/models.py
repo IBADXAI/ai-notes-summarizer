@@ -271,6 +271,21 @@ class Artifact(Base):
     content: Mapped[dict] = mapped_column(JSON, deferred=True)
 
 
+class MapDecision(Base):
+    __tablename__ = "map_decisions"
+    __table_args__ = (UniqueConstraint("user_id", "edge_key"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    edge_key: Mapped[str] = mapped_column(String(64))
+    left_id: Mapped[int] = mapped_column(ForeignKey("passages.id", ondelete="CASCADE"), index=True)
+    right_id: Mapped[int] = mapped_column(ForeignKey("passages.id", ondelete="CASCADE"), index=True)
+    evidence_id: Mapped[int | None] = mapped_column(ForeignKey("passages.id", ondelete="CASCADE"), index=True)
+    basis: Mapped[str] = mapped_column(String(20))
+    decision: Mapped[str] = mapped_column(String(20))
+    correction: Mapped[str] = mapped_column(String(180), default="")
+
+
 class SummaryJob(Base):
     __tablename__ = "summary_jobs"
     __table_args__ = (

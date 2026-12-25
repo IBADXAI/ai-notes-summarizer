@@ -27,9 +27,11 @@ Read [status](PROJECT_STATUS.md), [audit](AUDIT.md), [requirements](SRS.md) and 
 
 - 13 revision 10, content.py, publishing.py, Content.tsx, content.css, navigation, dependency pins and export tests. Added python-pptx 1.0.2 and XlsxWriter 3.3.7. Verified 93 backend, 5 evaluation and 29 browser tests, production build, upgrade twice and synthetic LibreOffice renders. See CONTENT_STUDIO.md for the limits of source and layout checks.
 
+- 14 revision 11, maps.py, Maps.tsx, ConceptGraph.tsx, maps.css, navigation, warnings, backend and browser tests. 96 backend, 5 evaluation and 30 browser passes plus builds, migration rehearsal and visual checks. No new dependencies. See KNOWLEDGE_MAPS.md for limits.
+
 ## Continue
 
-Next implement phase 14. Derive private maps from selected notebooks with explicit evidence and student review of tentative links. Verify owner isolation, corrections, keyboard access, export and deletion.
+Next implement phase 15. Keep Knowledge Exchange strictly manual with explicit rights, exact preview, separate snapshots and validation before import. Test with two synthetic accounts and no external sharing.
 
 Windows desktop voices David and Zira and the MS-1033-80-DESK en-US recognizer are installed. No piper or whisper-cli was found on PATH. Use only local tools, no automatic weights or speech services. Keep optional model management, backup retention and full release checks open.
 
