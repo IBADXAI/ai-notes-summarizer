@@ -41,9 +41,11 @@ Read [status](PROJECT_STATUS.md), [audit](AUDIT.md), [requirements](SRS.md) and 
 
 - 20 privacy.py, limits.py, auth, database, Settings, Privacy, tests and SECURITY_AND_PRIVACY.md. 115 backend, 10 evaluation, 3 targeted Chrome tests, TypeScript, build, visual checks at 7 widths and two migration passes. Fixed test assumptions about the card response, cookie path and counted streamed request. Tested local controls only.
 
+- 21 desktop.py, launcher.py, editions.py, desktop scripts, tests and WINDOWS_DESKTOP.md. 3 backend desktop tests, offline installation from prepared wheels, pip check and installed Chrome sample passed. Fresh folders on C only. Automatic approval review blocked removing the temporary test installation. File inventory verified separate storage. No new runtime package.
+
 ## Continue
 
-Next implement phase 21 using the installed desktop toolkit, application storage apart from code, loopback startup and a clean test profile. Keep entitlements unrestricted in development.
+Next run phase 22 with a single continuous student journey, measured resources and full isolated regression suite. Keep private files out of all tests.
 
 Windows desktop voices David and Zira and the MS-1033-80-DESK en-US recognizer are installed. No piper or whisper-cli was found on PATH. Use only local tools, no automatic weights or speech services. Keep optional model management, backup retention and full release checks open.
 

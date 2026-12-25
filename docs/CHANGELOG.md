@@ -1,5 +1,9 @@
 # Nukta change log
 
+## Phase 21 · 25 December 2026
+
+Added a Windows Tk launcher, local production server, offline installation script, feature catalogue, startup checks and verified copy controls. Desktop and development data stay separate.
+
 ## Phase 20 · 25 December 2026
 
 Added password-confirmed account data export, session controls, pack withdrawal and local account erasure. Added account numbering, request limits and host checks. SQLite revision 14.

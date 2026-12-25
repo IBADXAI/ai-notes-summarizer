@@ -1,5 +1,7 @@
 # Nukta · AI Notes Summarizer
 
+Use the [Windows launcher and offline installer](docs/WINDOWS_DESKTOP.md) to run the built workspace on port 8765 with a separate local profile. From a prepared checkout, open `desktop\Nukta.cmd`.
+
 **Find the point. Keep what matters.** See the [project status](docs/PROJECT_STATUS.md), [requirements](docs/SRS.md), [technical audit](docs/AUDIT.md) and [offline policy](docs/ZERO_COST_POLICY.md) for the incremental learning platform work. Development edition, local use only.
 
 Nukta is a private academic workspace for reading lecture notes, making source-based summaries and studying with flashcards. The folded page represents a notebook. The terracotta dot marks the essential point.

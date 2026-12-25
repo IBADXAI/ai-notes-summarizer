@@ -25,7 +25,7 @@
 |FR-019|[18 · How Nukta Works](codex-prompts/phase-18.md)|Tested|Fourteen steps with explicit inputs, outputs, algorithms, limitations, two budgets and two simulated histories. See PIPELINE_DEMO.md.|
 |FR-020|[19 · Motion and visual QA](codex-prompts/phase-19.md)|Tested|Review across 38 states, both themes and seven widths. Finite animations, idle and reduced-motion checks. See TEST_PLAN.md.|
 |FR-021|[20 · Security and privacy](codex-prompts/phase-20.md)|Tested|Revision 14 and owner controls tested with disposable records, sessions, local withdrawals, backup and ZIP inspection. Independent review and encrypted storage remain open.|
-|FR-022|[21 · Windows packaging](codex-prompts/phase-21.md)|Not started|Test clean Windows install, drive change, offline restart, port conflicts, shutdown, uninstall preservation and entitlement matrix.|
+|FR-022|[21 · Windows packaging](codex-prompts/phase-21.md)|In progress|Tk launcher, local server, backup controls, edition matrix, fresh offline user install, Chrome, shutdown and same-drive relocation tested. Real second volume, clean OS and complete uninstall remain open.|
 |FR-023|[22 · Regression and performance](codex-prompts/phase-22.md)|In progress|Existing backend, evaluation and browser coverage. Full journey pending.|
 |FR-024|[23 · Delivery and viva](codex-prompts/phase-23.md)|In progress|Existing startup README and prior verification. No release package.|
 
@@ -45,6 +45,8 @@
 Status vocabulary is Not started, In progress, Implemented, Tested, Blocked and Deferred. Keep new features hidden until their main path and error states work. Do not install models automatically.
 
 ## Verification log
+
+- 21 · desktop.py, launcher.py, editions.py, desktop scripts, tests and WINDOWS_DESKTOP.md. 3 backend desktop tests, offline installation from prepared wheels, pip check and installed Chrome sample passed. Fresh folders on C only. Automatic approval review blocked removing the temporary test installation. File inventory verified separate storage. No new runtime package.
 
 - 20 · privacy.py, limits.py, auth, database, Settings, Privacy, tests and SECURITY_AND_PRIVACY.md. 115 backend, 10 evaluation, 3 targeted Chrome tests, TypeScript, build, visual checks at 7 widths and two migration passes. Fixed test assumptions about the card response, cookie path and counted streamed request. Tested local controls only.
 
