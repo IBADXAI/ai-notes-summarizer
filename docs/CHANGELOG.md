@@ -1,5 +1,11 @@
 # Nukta change log
 
+## University submission · December 2026
+
+- Default to the offline extractive engine. Keep Viva grading, voice dialogue, lecture transcription and Knowledge Exchange behind development settings.
+- Prefer sentence and word boundaries when importing long sections. Link new Ask notes to their notebook for subject counts.
+- Disable access logging in the academic launch commands. Add a continuous Chrome submission workflow, synthetic sample documents and submission guides.
+
 ## Phase 21 · 25 December 2026
 
 Added a Windows Tk launcher, local production server, offline installation script, feature catalogue, startup checks and verified copy controls. Desktop and development data stay separate.

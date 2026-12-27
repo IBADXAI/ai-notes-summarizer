@@ -1,8 +1,8 @@
 # Nukta · AI Notes Summarizer
 
-Use the [Windows launcher and offline installer](docs/WINDOWS_DESKTOP.md) to run the built workspace on port 8765 with a separate local profile. From a prepared checkout, open `desktop\Nukta.cmd`.
+**University submission · December 2026**. Start with the [installation guide](docs/INSTALLATION_GUIDE.md), [university demo](docs/UNIVERSITY_DEMO_GUIDE.md) and [final test report](docs/FINAL_TEST_REPORT.md). The academic edition uses the local extractive engine and runs in Chrome.
 
-**Find the point. Keep what matters.** See the [project status](docs/PROJECT_STATUS.md), [requirements](docs/SRS.md), [technical audit](docs/AUDIT.md) and [offline policy](docs/ZERO_COST_POLICY.md) for the incremental learning platform work. Development edition, local use only.
+**Find the point. Keep what matters.** See the [project status](docs/PROJECT_STATUS.md), [requirements](docs/SRS.md), [technical audit](docs/AUDIT.md) and [offline policy](docs/ZERO_COST_POLICY.md) for project history and constraints.
 
 Nukta is a private academic workspace for reading lecture notes, making source-based summaries and studying with flashcards. The folded page represents a notebook. The terracotta dot marks the essential point.
 
@@ -17,13 +17,10 @@ Nukta is a private academic workspace for reading lecture notes, making source-b
 7. In **Exam Intelligence**, mark the lecture as course notes. Enter its concepts one per line, plus a topic absent from the lecture. Build a revision plan and inspect the missing evidence. Optionally select past papers separately and [save this setup](docs/EXAM_INTELLIGENCE.md).
 8. Start a [mock examination](docs/LEARNING_PROFILE.md). Review the supporting sentences. A small number of responses shows counts only. Reset the notebook's quiz history from its review section.
 9. For [persistent practice](docs/SPACED_REPETITION.md), open **Flashcards**. Add cards from the lecture, a saved summary or a graded mistake. Rate due cards and reload to check the next dates. Practice all leaves the schedule unchanged.
-10. Open **Viva** for a [practice defence](docs/PRACTICE_VIVA.md). Choose a document or a source file free of credentials. Respond to a question, inspect its assessed terms and challenge a disputed score. The final report excludes disputed responses.
-11. On Windows use [Audio Studio](docs/AUDIO_STUDIO.md) to review a script, choose an installed desktop voice and generate a local MP3. The optional FFmpeg wheel is pinned in backend/requirements-audio.txt. Use two voices for a podcast. Click transcript lines to seek and reopen the recording from My Library.
-12. Try [offline dictation](docs/VOICE_DIALOGUE.md) in Ask Nukta or Viva on Windows. Press Start recording, check the transcript, then choose Use transcript. Only submitting saves the text as part of the session. Listen to an answer and interrupt it with Stop speech.
-13. Choose a lecture and a two-column CSV in [Content Studio](docs/CONTENT_STUDIO.md). Prepare a five-slide deck, check each source, edit a section and download a PPTX. Save two versions and reopen the first one.
-14. In [Knowledge Maps](docs/KNOWLEDGE_MAPS.md), select two notebooks that cover related concepts. Compare a cited connection with a dashed suggestion, inspect the passages and export a local SVG.
-15. Use two synthetic accounts for [Knowledge Exchange](docs/KNOWLEDGE_EXCHANGE.md). Preview and explicitly approve one concept, download the JSON and import it manually under the other account. Review the suggested supplement and test local withdrawal.
-16. Open [Learning Insights](docs/LEARNING_INSIGHTS.md), compare a week with its preceding week, select a chart bar and download a local report. The audio player records playback time only when explicitly enabled.
+10. Generate a local English MP3 in [Audio Studio](docs/AUDIO_STUDIO.md) on Windows with an installed voice and the optional encoder. Inspect the script and use the chapter or transcript controls.
+11. Prepare a slide deck and download a PPTX in [Content Studio](docs/CONTENT_STUDIO.md). Inspect citations before presenting.
+12. Compare evidence and suggested connections in [Knowledge Maps](docs/KNOWLEDGE_MAPS.md). Open [Learning Insights](docs/LEARNING_INSIGHTS.md) to review attempts, notes and study activity.
+13. Review [account and privacy controls](docs/SECURITY_AND_PRIVACY.md) in Settings. Use a disposable account when practising deletion.
 17. In **How Nukta Works**, compare the [recorded experiments](docs/EVALUATION_REPORT.md). Select the database lecture and examine a missed paraphrase. Inspect the expected source line before discussing what ROUGE or exact citation matches can establish.
 18. Select **Run example** on that same page. Step through [the local demonstration](docs/PIPELINE_DEMO.md), adjust the simulated responses and compare the selected sentences at three reading budgets.
 
@@ -59,7 +56,8 @@ Open two PowerShell terminals in the `AI Major` folder. The installed workspace 
 
 ```powershell
 Set-Location backend
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+$env:OLLAMA_ENABLED = 'false'
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 **Terminal 2 — web app**
@@ -84,7 +82,7 @@ Use the same hostname throughout. Browsers treat `localhost` and `127.0.0.1` as 
 
 For persistent sources, go to **My Notebooks**. Create a notebook with a subject, colour and optional cover text. Edit it to pin or archive. Open it to choose files, drop a batch or try **Add sample lecture**. Confirm local retention, then import. Click a filename to see the text and structural references. Use the checkboxes to organize folders and tags, move or remove files, or **Prepare summary** from several sources. **Generate Summary** uses the real local pipeline. Notebook deletion removes its sources. Saved summaries and queued jobs have separate lifetimes.
 
-Notebook imports also accept Markdown, CSV, PPTX, PNG and JPEG. Images use the installed Windows OCR language. OCR confidence is unknown, so review and edit the transcription. Scanned PDFs require individual page images. WAV requires an existing local whisper.cpp CLI and model configured through WHISPER_EXECUTABLE and WHISPER_MODEL. Only 16 kHz mono 16-bit PCM WAV within the upload limit is accepted. No transcription model was downloaded or tested. Batch cancellation stops remaining files once the current file finishes.
+Notebook imports also accept Markdown, CSV, PPTX, PNG and JPEG. Images use installed Windows OCR. Review the extracted text manually. For scanned PDFs, import page images. Batch cancellation stops remaining files after the current file finishes. Lecture transcription is deferred.
 
 ### Ask Nukta
 
@@ -139,12 +137,9 @@ Reading times use the chosen speed. They are estimates rounded independently to 
 
 ## Local summarization and zero-extra-cost policy
 
-### Optional local model setup
+### Academic runtime
 
-1. Install the free Ollama runtime on the same machine. Start the desktop app or run `ollama serve` in its own terminal if the local service is stopped.
-2. Run `ollama list`. If the model is missing and you want to use it, `ollama pull qwen2.5:7b` downloads the local weights once. This optional public download needs a network connection and several GB of free disk space. Skip it to use the built-in engine.
-3. Set `OLLAMA_ENABLED=true` and `OLLAMA_MODEL=qwen2.5:7b` in `backend/.env`, or use another installed local GGUF model. Restart the API and generate a summary. The engine badge identifies which path actually ran.
-4. To run without any model server, set `OLLAMA_ENABLED=false` and restart the API. The Python engine requires no weights or external service.
+The academic startup commands force the model-free engine. Ollama inference is deferred. See [offline setup](docs/OFFLINE_SETUP.md) for the dependencies required for optional English MP3 and OCR.
 
 ### How generation works
 
@@ -181,7 +176,7 @@ python3 -m venv .venv
 if [ ! -f .env ]; then
   .venv/bin/python -c "import secrets; print('JWT_SECRET=' + secrets.token_urlsafe(48))" > .env
 fi
-.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+OLLAMA_ENABLED=false .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 `requirements-dev.txt` includes the runtime dependencies and API test tools. For runtime only, install `requirements.txt`. The API creates its SQLite file and missing tables at startup.
@@ -267,7 +262,7 @@ Settings come from `backend/.env` or the process environment. Environment variab
 | `JWT_SECRET` | Required | Random signing secret of at least 32 characters. Changing it invalidates existing JWTs. |
 | `COOKIE_SECURE` | `false` | Allows local HTTP development. Set to `true` when serving over HTTPS. |
 | `DATABASE_PATH` | `notes.db` | SQLite path relative to `backend/`, or an absolute file path in an existing directory. |
-| `OLLAMA_ENABLED` | `true` | Set to `false` to always use the Python engine. |
+| `OLLAMA_ENABLED` | `false` | Keep disabled for the academic edition. |
 | `OLLAMA_MODEL` | `qwen2.5:7b` | Name and tag of an installed local model. |
 | `OLLAMA_TIMEOUT_SECONDS` | `90` | Per-generation request timeout, in seconds. Valid values are above zero and at most 600. |
 

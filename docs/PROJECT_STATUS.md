@@ -1,5 +1,15 @@
 # Nukta · project status
 
+## December 2026 academic submission
+
+The original product scope below is the development backlog. The university release uses the verified offline feature set documented in [the developer guide](DEVELOPER_GUIDE.md#academic-edition).
+
+- [x] Freeze academic navigation and defer experimental capabilities.
+- [x] Preserve word boundaries on new imports, link new Ask saves to their notebook and disable access logs in supported launch commands.
+- [x] Run backend and evaluation checks, TypeScript, Vite and the Chrome workflow.
+- [x] Prepare setup, user, developer, offline, demo and technical defence guides.
+- [x] Rehearse installation, production build and the student workflow from a fresh source archive.
+
 25 December 2026 · local development only. Start with the [audit](AUDIT.md), [specification](SRS.md) and [traceability matrix](REQUIREMENTS_TRACEABILITY.md). Use the linked prompts to resume. A status covers the complete requirement. A tested subset does not imply a phase is finished.
 
 |Requirement|Phase and scope|Status|Evidence or next gap|

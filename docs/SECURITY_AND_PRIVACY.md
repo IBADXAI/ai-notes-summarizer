@@ -8,7 +8,7 @@ Use one trusted Windows profile and loopback only. Each signed-in learner has se
 
 - In **My Notebooks**, select sources and use Remove. Review the list of dependent study records before confirming. Separately saved notes and queued copies have independent lifetimes.
 - **Ask Nukta** deletes a conversation. **Audio Studio** deletes a recording with its chapters and positions. **Learning Insights** clears opt-in listening records. A downloaded file stays on disk.
-- Under **Exam Intelligence**, reset quiz history per notebook to clear attempts, any current quiz and the computed profile. Cards linked to deleted attempts also disappear. Review schedules have a separate reset under **Flashcards**. Erase individual viva sessions in **Viva**.
+- Under **Exam Intelligence**, reset quiz history per notebook to clear attempts, any current quiz and the computed profile. Cards linked to deleted attempts also disappear. Review schedules have a separate reset under **Flashcards**. Existing viva sessions can be erased in the development interface or as part of account deletion.
 - In **Settings**, enter your current password and check the acknowledgement for each account action. Cancel before submission. Sign out other sessions to invalidate their database entries. Pages already displayed may remain visible until the next session check.
 - Export creates a ZIP with an account file, JSON Lines records and MP3 files named by recording and track number. It includes personal notes, retained passages, job inputs, study evidence and decisions. It omits authentication secrets, session records and blocked or withdrawn pack bodies. It is a personal copy. Application recovery requires a SQLite backup.
 - Withdraw contributions to revoke all your currently approved packs here. Revocation retains a digest of each exact pack and blocks its import or display in this installation. Future contributions require fresh approval. Files outside this database remain independent. Manually inspect proposed shared text for identifying details and permission to share it.
@@ -34,6 +34,7 @@ $private = Join-Path $env:LOCALAPPDATA 'Nukta\Private'
 .\.venv\Scripts\python.exe -m app.backup backup .\notes.db "$private\copy.db"
 .\.venv\Scripts\python.exe -m app.backup restore "$private\copy.db" "$private\restored.db"
 $env:DATABASE_PATH = "$private\restored.db"
+$env:OLLAMA_ENABLED = 'false'
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 

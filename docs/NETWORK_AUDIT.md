@@ -1,5 +1,7 @@
 # Network audit
 
+The academic launch commands disable Ollama and Uvicorn access logs. The production Chrome submission workflow intercepted external network requests and observed none. Optional local engine transports below describe the development edition. Use the academic startup documented in the [installation guide](INSTALLATION_GUIDE.md).
+
 ## Approved runtime routes
 
 |Origin|Destination|Data and enforcement|

@@ -1,5 +1,9 @@
 # Session handoff
 
+## University submission
+
+The academic scope is frozen at the December 2026 submission checkpoint. Use the [installation guide](INSTALLATION_GUIDE.md), [demo script](UNIVERSITY_DEMO_GUIDE.md) and [test report](FINAL_TEST_REPORT.md) for delivery. Follow the academic launch commands to disable inference and access logs. Preserve the original data and archived research outputs. The remaining product backlog below is for future development.
+
 Read [status](PROJECT_STATUS.md), [audit](AUDIT.md), [requirements](SRS.md) and the applicable [phase prompt](IMPLEMENTATION_PLAN.md). The intake revision is 871c0bd. Use git diff --stat 871c0bd..HEAD for the full file list. The personal database has not been upgraded in place. A verified snapshot and tracked-source archive are outside Git under the local user's Nukta backup directory.
 
 ## Checkpoints
