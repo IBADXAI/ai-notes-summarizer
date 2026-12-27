@@ -1,0 +1,10 @@
+Machine Learning Foundations
+Regression is a way to predict a numerical value.
+Classification is a way to predict a category.
+Clustering groups observations by similarity.
+A feature is a measurable input to a model.
+A label is a target value used for supervision.
+Validation compares candidate models on held-out data.
+The test set measures performance after model selection.
+Overfitting occurs when a model learns details that fail to generalize.
+For house prices, a regression model can use floor area as a feature.

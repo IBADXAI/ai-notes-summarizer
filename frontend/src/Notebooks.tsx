@@ -10,6 +10,7 @@ import SummaryWorkspace from './SummaryWorkspace'
 import type { History } from './useSavedNotes'
 import type { TextPreview } from './useTextPreview'
 import './notebooks.css'
+import { showExperiments } from './features'
 
 export type Book = {
   id: number
@@ -336,6 +337,10 @@ function Importer({
   function choose(files: File[]) {
     if (busy || !files.length) return
     if (files.length > 20) return setError('Choose up to 20 files at once.')
+    if (!showExperiments && files.some((file) => /\.wav$/i.test(file.name))) {
+      setBatch([])
+      return setError('Lecture transcription is unavailable in the academic edition.')
+    }
     setAgreed(false)
     setError('')
     setBatch(files.map((file) => ({ file, status: 'Ready' })))
@@ -382,7 +387,10 @@ function Importer({
         multiple
         ref={picker}
         aria-label="Source files"
-        accept=".pdf,.docx,.pptx,.md,.txt,.csv,.png,.jpg,.jpeg,.wav,.py,.js,.jsx,.ts,.tsx,.java,.c,.h,.cpp,.cs,.go,.rs,.rb,.sql"
+        accept={
+          '.pdf,.docx,.pptx,.md,.txt,.csv,.png,.jpg,.jpeg,.py,.js,.jsx,.ts,.tsx,.java,.c,.h,.cpp,.cs,.go,.rs,.rb,.sql' +
+          (showExperiments ? ',.wav' : '')
+        }
         onChange={(e) => {
           choose(Array.from(e.target.files ?? []))
           e.target.value = ''
@@ -401,9 +409,9 @@ function Importer({
         <Upload size={20} /> Drop files here or browse
       </button>
       <p>
-        PDF, DOCX, PPTX, Markdown, TXT, CSV, PNG, JPEG or WAV · 10 MiB each. Images need Windows
-        OCR. WAV needs local whisper.cpp. Python, JS, TS, Java, C, C++, C#, Go, Rust, Ruby and SQL
-        files are read as text only. Remove credentials before import.
+        PDF, DOCX, PPTX, Markdown, TXT, CSV, PNG and JPEG · 10 MiB each. Images need Windows OCR.{' '}
+        {showExperiments && 'WAV needs local whisper.cpp. '}Python, JS, TS, Java, C, C++, C#, Go,
+        Rust, Ruby and SQL files are read as text only. Remove credentials before import.
       </p>
       <button
         disabled={busy}

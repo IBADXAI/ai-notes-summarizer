@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 
+test.skip(process.env.VITE_NUKTA_EXPERIMENTAL !== '1', 'Deferred in the academic edition')
+
 test('viva adapts to omissions, explains, records disputes and resumes locally', async ({
   page,
 }) => {

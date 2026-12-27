@@ -2,6 +2,8 @@ import { test, expect, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 
+test.skip(process.env.VITE_NUKTA_EXPERIMENTAL !== '1', 'Deferred in the academic edition')
+
 async function setup(page: Page) {
   await page.request.post('/api/auth/register', {
     data: { email: randomUUID() + '@example.com', password: 'test-password' },

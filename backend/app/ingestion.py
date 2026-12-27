@@ -21,6 +21,8 @@ from .summarizer import heavy_slot
 
 MAX_CHARS = 2_000_000
 MAX_PARTS = 5000
+PASSAGE_SIZE = 3000
+SENTENCE_END = re.compile(r"[.!?。！？]\s+")
 CODE_EXTENSIONS = {".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".c", ".h", ".cpp", ".cs",
                    ".go", ".rs", ".rb", ".sql"}
 
@@ -138,6 +140,29 @@ def sections(extension: str, data: bytes, settings: Settings):
         raise HTTPException(415, "Choose PDF, DOCX, PPTX, TXT, MD, CSV, PNG, JPEG, WAV or a supported source file.")
 
 
+def passage_chunks(text: str):
+    """Prefer a nearby sentence ending and keep whole words where possible."""
+    start = 0
+    while start < len(text):
+        end = min(start + PASSAGE_SIZE, len(text))
+        if end < len(text):
+            nearby = text[start + PASSAGE_SIZE // 2:end + 1]
+            sentence = None
+            for match in SENTENCE_END.finditer(nearby):
+                sentence = match
+            if sentence:
+                end = start + PASSAGE_SIZE // 2 + sentence.start() + 1
+            else:
+                for boundary in range(end, start, -1):
+                    if text[boundary].isspace():
+                        end = boundary
+                        break
+        yield text[start:end].strip()
+        start = end
+        while start < len(text) and text[start].isspace():
+            start += 1
+
+
 def extract(file: UploadFile, settings: Settings):
     name = documents.clean_text(PureWindowsPath(file.filename or "").name)
     extension = PureWindowsPath(name).suffix.lower()
@@ -156,10 +181,10 @@ def extract(file: UploadFile, settings: Settings):
             total += len(text)
             if total > MAX_CHARS:
                 raise HTTPException(413, "Split this source into smaller files.")
-            for start in range(0, len(text), 3000):
+            for chunk in passage_chunks(text):
                 if len(parts) >= MAX_PARTS:
                     raise HTTPException(413, "Too many sections. Split this document.")
-                parts.append((label, text[start:start + 3000]))
+                parts.append((label, chunk))
     except HTTPException:
         raise
     except Exception:

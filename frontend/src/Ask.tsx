@@ -5,6 +5,7 @@ import type { History } from './useSavedNotes'
 import { useRows, type Book, type Preview, type Source } from './Notebooks'
 import CopyButton from './CopyButton'
 import { Dictate, ReadAloud } from './Voice'
+import { showExperiments } from './features'
 import Modal from './Modal'
 import './ask.css'
 
@@ -133,7 +134,7 @@ function Conversation({ book, history }: { book: number; history: History }) {
             ids,
             question: prompt,
             conversation_id: thread?.id,
-            use_model: model,
+            use_model: showExperiments && model,
           }),
         })
         const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
@@ -201,6 +202,7 @@ function Conversation({ book, history }: { book: number; history: History }) {
         title: Array.from(turn.question).slice(0, 200).join(''),
         content,
         source_type: 'notebook',
+        notebook_id: book,
         filename: null,
         file_size: null,
         source_word_count: null,
@@ -315,22 +317,26 @@ function Conversation({ book, history }: { book: number; history: History }) {
                 : 'Select one or more sources first.'
             }
           />
-          <Dictate
-            key={ids.join(',') + '-' + (thread?.id ?? 'new')}
-            disabled={pending || !ids.length}
-            max={500}
-            apply={setQuestion}
-          />
+          {showExperiments && (
+            <Dictate
+              key={ids.join(',') + '-' + (thread?.id ?? 'new')}
+              disabled={pending || !ids.length}
+              max={500}
+              apply={setQuestion}
+            />
+          )}
           <div className="book-tools">
-            <label>
-              <input
-                type="checkbox"
-                checked={model}
-                disabled={pending}
-                onChange={(e) => setModel(e.target.checked)}
-              />{' '}
-              Try local Ollama ranking
-            </label>
+            {showExperiments && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={model}
+                  disabled={pending}
+                  onChange={(e) => setModel(e.target.checked)}
+                />{' '}
+                Try local Ollama ranking
+              </label>
+            )}
             <button
               className="primary-button"
               disabled={pending || !ids.length || !question.trim()}
@@ -395,7 +401,7 @@ function Conversation({ book, history }: { book: number; history: History }) {
                   {answer && (
                     <>
                       <CopyButton text={answer} />
-                      {!pending && (
+                      {showExperiments && !pending && (
                         <ReadAloud
                           text={turn.citations.map((c) => c.quote).join(' ')}
                           label="Listen to answer"

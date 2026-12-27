@@ -6,6 +6,7 @@ import type { History } from './useSavedNotes'
 import { AudioShelf, duration } from './AudioPlayer'
 import './exam.css'
 import './audio.css'
+import { showExperiments } from './features'
 
 type Voice = { name: string; gender: string; culture: string }
 type Line = {
@@ -32,6 +33,9 @@ const modes = {
 export default function Studio({ history, openBooks, listen }: Props) {
   const books = useRows<Book>('/notebooks', history)
   const voices = useRows<Voice>('/audio/voices', history)
+  const narrators = voices.rows?.filter(
+    ({ culture }) => showExperiments || /^en(?:-|$)/i.test(culture),
+  )
   const options = books.rows?.filter((b) => b.count > 0)
   const [chosen, setChosen] = useState<number>()
   const book = options?.find((b) => b.id === chosen) ?? options?.[0]
@@ -57,8 +61,10 @@ export default function Studio({ history, openBooks, listen }: Props) {
       </div>
       {books.status}
       {voices.status}
-      {voices.rows?.length === 0 && (
-        <p role="alert">No installed desktop voices. Audio playback is still available.</p>
+      {narrators?.length === 0 && (
+        <p role="alert">
+          No supported desktop voices are installed. Saved audio can still be played.
+        </p>
       )}
       {options?.length === 0 && (
         <div className="book-empty">
@@ -70,11 +76,11 @@ export default function Studio({ history, openBooks, listen }: Props) {
           </button>
         </div>
       )}
-      {book && voices.rows && voices.rows.length > 0 && (
+      {book && narrators && narrators.length > 0 && (
         <Composer
           key={book.id}
           book={book}
-          voices={voices.rows}
+          voices={narrators}
           history={history}
           listen={listen}
           openBooks={openBooks}

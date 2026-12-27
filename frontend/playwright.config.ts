@@ -13,7 +13,7 @@ export default defineConfig({
   use: { baseURL, channel: process.env.PW_CHANNEL ?? 'chrome', screenshot: 'only-on-failure' },
   webServer: [
     {
-      command: python + ' -m uvicorn app.main:app --port 8001',
+      command: python + ' -m uvicorn app.main:app --host 127.0.0.1 --port 8001 --no-access-log',
       cwd: '../backend',
       env: {
         JWT_SECRET: randomBytes(48).toString('hex'),

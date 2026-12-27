@@ -15,7 +15,9 @@ test('selected sources, verified quote, follow-up, saved answer and conversation
     data: { name: 'Student', email: randomUUID() + '@example.com', password: 'test-password' },
   })
   const book = await (
-    await api.post('/api/notebooks', { data: { title: 'Learning systems' } })
+    await api.post('/api/notebooks', {
+      data: { title: 'Learning systems', subject: 'Data science' },
+    })
   ).json()
   const path = '/api/notebooks/' + book.id
   for (const [name, text] of [
@@ -45,6 +47,12 @@ test('selected sources, verified quote, follow-up, saved answer and conversation
   await page.keyboard.press('Escape')
   await click('Save as note')
   await expect(page.getByText('Saved to My Library')).toBeVisible()
+  const today = new Date().toISOString().slice(0, 10)
+  const insights = await api.get('/api/insights', {
+    params: { start: today, end: today, subject: 'Data science' },
+  })
+  expect(insights.ok()).toBe(true)
+  expect((await insights.json()).current.summaries).toBe(1)
   await page.screenshot({
     path: test.info().outputPath('ask.png'),
     fullPage: true,

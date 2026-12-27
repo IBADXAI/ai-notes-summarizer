@@ -45,6 +45,21 @@ def add(client, book, filename, data, retain="true"):
     return client.post(book + "/sources", files={"file": (filename, data)}, data={"retain": retain})
 
 
+def test_word_at_chunk_boundary_can_be_retrieved(client):
+    register(client)
+    book = create(client)
+    evidence = "Regression predicts a numerical outcome."
+    source = add(client, book, "long.txt", ("A " * 1498 + evidence).encode())
+    assert source.status_code == 201
+    source_id = source.json()["id"]
+    response = client.post(book + "/conversations", json={
+        "ids": [source_id], "question": "What is regression?",
+    })
+    assert response.status_code == 200
+    assert evidence in response.text
+    assert '"citation":' in response.text
+
+
 def test_notebooks_and_source_privacy(client):
     assert client.get(BASE).status_code == 401
     register(client)

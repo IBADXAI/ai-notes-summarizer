@@ -51,7 +51,7 @@ const stages = [
     name: 'Local AI / TF-IDF ranking',
     icon: TextSearch,
     tool: 'Ollama · Python',
-    text: 'TF-IDF weights words by how often they occur within a sentence and how rare they are across sentences. The ranker also rewards recurring topics and title matches. It shortlists dense inputs for an installed local Ollama model that selects numbered sentences.',
+    text: 'TF-IDF weights words by how often they occur within a sentence and how rare they are across sentences. The ranker also rewards recurring topics and title matches. The academic edition uses local extractive selection.',
     example:
       'If the model is disabled, missing, times out or returns unusable results, Python reruns selection from the full input. This lets you study offline.',
   },

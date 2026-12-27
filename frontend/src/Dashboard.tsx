@@ -34,6 +34,7 @@ import { percent, readingTime, studyStats } from './metrics'
 import Settings, { Preferences, usePreferences, useReadingSpeed } from './Settings'
 import './workspace.css'
 import './reading.css'
+import { showExperiments } from './features'
 
 const mobileMenu = matchMedia('(max-width: 760px)')
 function watchMenu(notify: () => void) {
@@ -54,7 +55,7 @@ const Content = lazy(() => import('./Content'))
 const Maps = lazy(() => import('./Maps'))
 const Exchange = lazy(() => import('./Exchange'))
 const Insights = lazy(() => import('./Insights'))
-const tabs = [
+const allTabs = [
   { id: 'workspace', label: 'Home', icon: House },
   { id: 'history', label: 'My Library', icon: LibraryBig },
   { id: 'notebooks', label: 'My Notebooks', icon: NotebookTabs },
@@ -70,6 +71,7 @@ const tabs = [
   { id: 'engine', label: 'How Nukta Works', icon: Route },
   { id: 'settings', label: 'Settings', icon: Settings2 },
 ] as const
+const tabs = allTabs.filter(({ id }) => showExperiments || (id !== 'viva' && id !== 'exchange'))
 
 function Statistics({ history }: { history: History }) {
   const speed = useReadingSpeed()
@@ -413,7 +415,7 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             aria-labelledby="viva-tab"
             hidden={active !== 'viva'}
           >
-            {active === 'viva' && (
+            {showExperiments && active === 'viva' && (
               <Suspense
                 fallback={
                   <p className="loading-panel" role="status">
@@ -473,7 +475,7 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
             aria-labelledby="exchange-tab"
             hidden={active !== 'exchange'}
           >
-            {active === 'exchange' && (
+            {showExperiments && active === 'exchange' && (
               <Suspense
                 fallback={
                   <p className="loading-panel" role="status">
