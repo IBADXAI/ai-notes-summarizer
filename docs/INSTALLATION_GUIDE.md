@@ -1,38 +1,16 @@
-# Install and run Nukta
+# Windows installation and startup
 
-The verified environment uses Windows x64, Python 3.15, Node.js 24 and local Chrome. Extract the source package into a writable directory. Obtain the free package dependencies once. The app runs with those dependencies installed and Internet disconnected.
+Extract the source ZIP to a writable folder. Use the [one-time setup commands](../README.md#install-once-on-windows) with Python 3.15, Node.js 24 and Chrome. The tested setup is Windows x64. Install the optional audio requirements and an English Windows desktop voice to enable Audio Notes.
 
-## Backend
+Double-click **START_NUKTA.bat**. It uses backend\.venv, builds the frontend from local packages, starts the API and frontend on 127.0.0.1, checks database health and opens http://127.0.0.1:8765. Stop with Ctrl+C.
 
-Run from the extracted project in PowerShell.
+|Symptom|Action|
+|---|---|
+|Missing backend environment or frontend packages|Run the corresponding one-time setup from the README.|
+|Signing secret error|Generate backend/.env using the setup instructions. Keep the existing secret for an existing installation.|
+|Port already in use|Close the existing server or run .\START_NUKTA.bat --port 8766 in PowerShell. Use its printed URL.|
+|Browser cannot connect|Keep the launcher window open. Test /api/health at the printed address and use the same hostname.|
+|Audio Notes is absent|Check installed English desktop speech and backend/requirements-audio.txt. Restart after installation.|
+|No text could be extracted|Use a readable PDF, DOCX, PPTX or TXT. For scanned pages, import an image and review OCR results.|
 
-~~~powershell
-Set-Location backend
-python.exe -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-# Optional for local English MP3
-.\.venv\Scripts\python.exe -m pip install -r requirements-audio.txt
-if (!(Test-Path -LiteralPath '.env')) {
-    $nuktaKey = .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
-    (Get-Content -LiteralPath .env.example) -replace '^JWT_SECRET=$', "JWT_SECRET=$nuktaKey" |
-        Set-Content -LiteralPath .env -Encoding ascii
-}
-$env:OLLAMA_ENABLED = 'false'
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
-~~~
-
-Existing .env files are preserved. For an isolated demo use an absolute unused database path via DATABASE_PATH before launching. A new installation defaults to its own backend/notes.db. Work with a copy when rehearsing recovery from existing data.
-
-## Frontend
-
-In another PowerShell terminal at the project root, use the lockfile to install and build.
-
-~~~powershell
-Set-Location frontend
-npm.cmd ci --no-audit --no-fund
-$env:VITE_NUKTA_EXPERIMENTAL = '0'
-npm.cmd run build
-npm.cmd run preview -- --host 127.0.0.1 --port 5173 --strictPort
-~~~
-
-Open [Nukta](http://127.0.0.1:5173) and check the [API health](http://127.0.0.1:8000/api/health) if the page cannot connect. The [API reference](http://127.0.0.1:8000/docs) is local. Stop the processes with Ctrl+C. Use one hostname consistently. See [offline setup](OFFLINE_SETUP.md) for disconnected installation and audio prerequisites.
+The default database is backend/notes.db. Existing .env and data stay local. Read [privacy and backups](SECURITY_AND_PRIVACY.md) before recovery. For an offline setup see [dependency preparation](OFFLINE_SETUP.md).

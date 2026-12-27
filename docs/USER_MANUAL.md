@@ -1,16 +1,14 @@
-# Nukta user manual
+# User manual
 
-Follow the [installation guide](INSTALLATION_GUIDE.md). Open http://127.0.0.1:5173 in Chrome, create a local account and sign in. Use the sun or moon button to change theme. Settings includes reduced motion, reading speed and control over saved source excerpts.
+Launch Nukta and create a local account. For a first session use [Foundations.txt](../examples/Foundations.txt). The sun or moon button switches theme. Account contains reading speed, excerpt retention, reduced motion and personal data controls.
 
-|Where|How to use it|
+|Section|Use|
 |---|---|
-|Home and My Notebooks|Paste text or upload notes. To keep sources, create a notebook, upload one or more files and confirm retention. Open a document to check the extraction. Select the files to study and choose **Prepare summary**.|
-|Summary and My Library|Choose a length and generate a summary. Compare it with the source. Open **Review coverage & repair summary**, provide outline topics, and restore a supported omission. Use **Adaptive revision** to compare drafts under the same budget. Save the chosen note to reopen or export it.|
-|Ask Nukta|Select sources in a notebook and ask a question using course terminology. Open the citation to see the original passage. Save a useful answer to My Library.|
-|Exam Intelligence|Set the roles for lectures and outlines, import or enter topics and build a plan. Inspect what the supplied notes cover. Start a quiz and review its source-backed feedback. Keep in mind that exact wording is required for recall questions.|
-|Flashcards and Learning Insights|Create cards and review those due. Ratings set the next review date. Filter real study records by subject and date. Earlier unlinked notes remain under **All subjects**.|
-|Content Studio and Knowledge Maps|Check source evidence before exporting materials. Open map nodes to distinguish evidence from suggested relationships.|
-|Audio Studio|On Windows, choose a supported English narrator, prepare the script, consent to storing the MP3 and generate. Use the player or download the audio.|
-|Settings|Control retention, export personal data and manage sessions. Account deletion applies to the active local database. Downloads and backups have separate lifetimes.|
+|Dashboard|Check recent files and saved study material. Choose Upload documents to start a notebook.|
+|My Documents|Create a notebook, select files and confirm retention. Open a file to verify the text. Search using title, filename, folder or tags. Select one or more sources to organize, remove or prepare a summary.|
+|AI Summarizer|Choose Standard Summary for length and layout controls. Use Smart Adaptive Summary to set study minutes and optionally mark a topic important or in need of review. Check coverage to distinguish missing source evidence from omitted evidence. Save or export the draft and reopen it under Saved summaries and notes.|
+|Ask Nukta|Select sources and ask using terms from the lecture. Open the linked quote. An insufficient-evidence message means the search found too little support.|
+|Study Tools|Choose a notebook and sources with several clear definitions. Generate an MCQ quiz and review its answers and evidence. In Flashcards, generate cards from a source, reveal the answer and rate recall to schedule another review.|
+|Audio Notes|Choose a saved generated summary, select Generate MP3 and use the playback controls or download the result. The tab appears when local English speech and encoding are available.|
 
-Use legible text and review OCR before studying from it. See the [privacy controls and recovery guide](SECURITY_AND_PRIVACY.md) and the [academic scope](DEVELOPER_GUIDE.md#academic-edition).
+Read the [limits of the evidence](RESULTS_LIMITATIONS.md) and [privacy guide](SECURITY_AND_PRIVACY.md).

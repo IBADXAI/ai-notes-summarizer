@@ -1,5 +1,11 @@
 # Nukta change log
 
+## NUKTA Academic v1.0 · 27 December 2026
+
+- Reduced the workspace to Dashboard, My Documents, AI Summarizer, Ask Nukta, Study Tools and Audio Notes. Added a direct notebook-to-summary path and source-based MCQ practice.
+- Added single-origin Windows startup and disabled deferred APIs and inference in the academic profile.
+- Derived English MP3s directly from saved summaries. Verified decoder, playback and downloads.
+
 ## University submission · December 2026
 
 - Default to the offline extractive engine. Keep Viva grading, voice dialogue, lecture transcription and Knowledge Exchange behind development settings.

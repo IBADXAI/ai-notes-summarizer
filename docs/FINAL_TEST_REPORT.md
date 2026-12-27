@@ -1,22 +1,23 @@
-# Final academic test report
+# NUKTA Academic v1.0 test report
 
-Verified on Windows x64 with Python 3.15, Node.js 24 and local Chrome. Tests used disposable databases and synthetic files. The academic server ran on loopback with Ollama disabled.
+27 December 2026 · Windows x64 · Python 3.15 · Node.js 24 · Chrome
 
-|Check|Result|
+|Check|Final evidence|
 |---|---|
-|Backend pytest|119 passed. Includes long-paragraph citation regression, database restore, OCR, permission controls, exports and FFmpeg decode of full and chapter MP3s.|
-|Evaluation pytest|10 passed. All five stored predictions reproduced exactly. Labeled comparison and retrieval results matched.|
-|Python package consistency|pip check passed.|
-|Production frontend|Strict TypeScript and Vite build passed.|
-|Standard Chrome suite|33 passed, four skipped. Skips cover the deferred Viva, Exchange and two voice dialogue tests. No failures.|
-|Student workflow|Registered, created a notebook, uploaded a lecture and syllabus, viewed extracted text, generated and saved a summary, verified an Ask citation, identified an unsupported topic, graded two answers, reopened the note and checked downloaded PDF bytes. External page requests were blocked and none were attempted.|
-|Additional browser checks|English MP3 playback and downloads, slide export, card ratings, privacy export, map evidence, subject-filtered Ask saves and representative keyboard, accessibility and mobile flows. Reviewed the Chrome capture of completed assessment.|
-|Clean archive rehearsal|Extracted source at code checkpoint 72d99ce into a fresh folder. Installed Python packages with --no-index and npm packages with --offline. pip check, TypeScript, production build and one Chrome student-workflow test passed. Final delivery adds documentation to that same tested code.|
-|Warnings|PyMuPDF uses a Python typing name marked for future deprecation. Playwright reported the NO_COLOR/FORCE_COLOR environment warning.|
+|Backend pytest|121 passed. Includes PDF, DOCX, PPTX and TXT parsing, long-paragraph citation, owner boundaries, academic route restrictions, data after restart, grading, exports and real English MP3 decoding.|
+|Evaluation pytest|10 passed. Replayed all five published predictions and compared the labeled educational fixture results.|
+|TypeScript and Vite|Production build passed through START_NUKTA.bat.|
+|Academic browser|One end-to-end test passed. Registered, imported and opened two text files, generated standard and adaptive summaries, repaired an omission, validated PDF/DOCX/TXT downloads, checked a quotation and abstention, graded MCQs, generated and reviewed flashcards, played, paused and downloaded MP3, switched to a 375 px dark layout, signed out and signed back in and deleted a source.|
+|Windows startup|Playwright invoked the root batch file with an isolated database. It built the frontend, started a healthy server and loaded its same-origin production UI. The test used --no-browser to launch its own Chrome context. The ordinary launcher opens the URL after health checks.|
+|Offline operation|The browser intercepted requests to other origins and none were attempted. Backend tests block outbound sockets. The academic API forces local extractive summarization.|
+|Dependencies|pip check passed. JavaScript resolves using the lockfile.|
+|Skipped and deferred|The focused browser run collects only the academic journey. Earlier advanced browser scenarios were outside this run. Actual microphone, live model inference and installer lifecycle are deferred.|
+|Resolved during testing|Restored lifespan startup for development jobs, enabled the quiz form without an exam plan and scoped the dashboard locator to the visible panel.|
+|Warnings|The toolchain reported PyMuPDF's future Python typing deprecation and a Vite mixed static/dynamic flashcard import warning. Builds and tests completed.|
 
-## Reproduce
+## Reproduce on Windows
 
-Run backend and evaluation pytest and the frontend E2E command from an installed checkout. Chrome and optional English speech dependencies are needed to reproduce the audio results.
+Install first using the README. The test server uses a new temporary database.
 
 ~~~powershell
 backend\.venv\Scripts\python.exe -m pip check
@@ -25,11 +26,10 @@ Push-Location backend
 .\.venv\Scripts\python.exe -m pytest -q -rs
 Pop-Location
 Push-Location frontend
-$env:VITE_NUKTA_EXPERIMENTAL = '0'
-npm.cmd run test:e2e -- --workers=2
+$env:NUKTA_TEST_LAUNCHER = '1'
+$env:NUKTA_VERIFY_AUDIO = '1'
+.\node_modules\.bin\playwright.cmd test --workers=1
 Pop-Location
 ~~~
 
-The older seven-width visual matrix and desktop results are historical evidence. This submission uses the Chrome workflow and retained regression suite. Live inference, physical microphone capture, handwriting, long lecture audio and the commercial installer were outside the academic release checks. The study metrics use the included [research evidence](EVALUATION_REPORT.md), whose limits are documented separately.
-
-Delivery uses a Git source archive. It contains the synthetic samples, lockfile and Python dependency pins, benchmark evidence and guides. Runtime environments, generated build files, databases, private files and large weights are excluded. The included .env.example has an empty signing key field.
+Set NUKTA_VERIFY_AUDIO to 0 when no English desktop voice or MP3 encoder is present. The default app then shows five sections. Use the [evaluation report](EVALUATION_REPORT.md) for measured scores and the [limitations](RESULTS_LIMITATIONS.md) for interpretation.

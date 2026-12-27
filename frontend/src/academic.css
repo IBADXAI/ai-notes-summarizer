@@ -48,10 +48,18 @@
   animation: none;
 }
 @media (max-width: 760px) {
+  .academic .side nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 6px;
+  }
   .academic .side nav button {
     height: auto;
     min-height: 42px;
-    padding: 6px 10px;
+    padding: 6px 3px;
+    flex-direction: column;
+    white-space: normal;
+    text-align: center;
   }
   .academic .side nav button span {
     display: inline;

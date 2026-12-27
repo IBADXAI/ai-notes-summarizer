@@ -6,6 +6,8 @@ Use one trusted Windows profile and loopback only. Each signed-in learner has se
 
 ## Controls in the app
 
+In Academic v1.0, use **Account** for personal export, session revocation and account deletion. Use **My Documents**, **Ask Nukta** and **Study Tools** to remove sources, chats or quiz history. Audio Notes renders a disposable response. Manage any MP3s you downloaded through the file manager. Sharing and the earlier saved audio library are development features.
+
 - In **My Notebooks**, select sources and use Remove. Review the list of dependent study records before confirming. Separately saved notes and queued copies have independent lifetimes.
 - **Ask Nukta** deletes a conversation. **Audio Studio** deletes a recording with its chapters and positions. **Learning Insights** clears opt-in listening records. A downloaded file stays on disk.
 - Under **Exam Intelligence**, reset quiz history per notebook to clear attempts, any current quiz and the computed profile. Cards linked to deleted attempts also disappear. Review schedules have a separate reset under **Flashcards**. Existing viva sessions can be erased in the development interface or as part of account deletion.

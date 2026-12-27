@@ -1,21 +1,11 @@
 # Developer guide
 
-The React and TypeScript frontend uses the same-origin Vite proxy to FastAPI. SQLAlchemy resolves private objects by user or by owned notebook. SQLite revision 14 stores application data. The academic release keeps that schema. Use [architecture](ARCHITECTURE.md), [API reference](API_REFERENCE.md) and local OpenAPI for implementation details.
+The [academic architecture](ACADEMIC_ARCHITECTURE.md) describes the runtime. The university interface starts in frontend/src/AcademicDashboard.tsx. It reuses notebooks, document preview, summary views, retrieval, card review, account controls and the English encoding pipeline. The backend has the same SQLite revision 14 as the parent checkpoint.
 
-|Entry point|Code|
-|---|---|
-|Import, preview and chunking|backend/app/ingestion.py, documents.py, notebooks.py|
-|Summary, coverage and revision|backend/app/summarizer.py, extractive.py, repair.py, adaptive.py|
-|Ask and evidence|backend/app/chat.py, retrieval.py, frontend/src/Ask.tsx|
-|Exam and progress|backend/app/exam.py, questions.py, learning.py, quiz.py, insights.py|
-|Exports and generated materials|backend/app/exports.py, content.py, publishing.py|
-|Sessions, account controls and recovery|backend/app/auth.py, privacy.py, backup.py|
-|UI availability|frontend/src/features.ts and Dashboard.tsx|
+- **Source and inference** use backend/app/documents.py, ingestion.py, notebooks.py, summarizer.py, repair.py and adaptive.py.
+- **Quizzes and audio** use backend/app/academic.py, quiz.py, narration.py and the original owner dependencies.
+- **Startup** uses START_NUKTA.bat and app.academic_start. The browser and API share one loopback origin. The manual path is in the README.
+- **Testing** uses the [final ledger](FINAL_TEST_REPORT.md). Development-only regression fixtures opt into earlier interfaces through NUKTA_TEST_FULL=1. The default Playwright config selects the academic journey.
+- **Development history** is preserved on the original local main branch, plus advanced-preserved-2026 at 8cac220. The academic branch uses default-denied route dependencies for deferred modules. ADVANCED_FEATURES and VITE_NUKTA_FULL_WORKSPACE enable the earlier workspace for local regression work.
 
-Run the commands in the [final test report](FINAL_TEST_REPORT.md) against synthetic fixtures. Use a clean build when validating UI flags. Start the API with access logging disabled as shown in the [installation guide](INSTALLATION_GUIDE.md).
-
-## Academic edition
-
-The default build hides the graded Viva Simulator, Knowledge Exchange, live dictation, spoken chat answers, local model ranking and WAV import. The Viva grader can award full marks to reversed statements with the same terms. Its implementation and data are preserved. The oral defence guide is separate. Audio Studio offers English desktop voices. Existing experimental paths remain in source and can be inspected in a local development build with VITE_NUKTA_EXPERIMENTAL=1. The academic startup leaves inference disabled. Handwriting, Urdu speech, model downloads, installer lifecycle and commercial licensing are deferred.
-
-Existing passages stay unchanged. Import a separate copy of a source to apply the new boundaries while keeping earlier citations and data intact. The earlier Ask notes have no verified notebook association. Leave their original records unlinked. Learning Insights includes new Ask saves under the actual notebook subject.
+Existing imported text does not change at startup. Earlier Ask notes remain unlinked where their source notebook cannot be verified. Downloaded artifacts and independent copies keep their own lifetimes.

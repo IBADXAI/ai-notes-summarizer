@@ -1,5 +1,7 @@
 # Session handoff
 
+The latest academic branch is nukta-academic-v1. The advanced implementation is preserved on advanced-preserved-2026 at 8cac220 and the earlier submission on main. Use START_NUKTA.bat and the [academic installation guide](INSTALLATION_GUIDE.md). The [academic checklist and evidence](FINAL_TEST_REPORT.md) are current. The earlier roadmap below describes the wider project.
+
 ## University submission
 
 The academic scope is frozen at the December 2026 submission checkpoint. Use the [installation guide](INSTALLATION_GUIDE.md), [demo script](UNIVERSITY_DEMO_GUIDE.md) and [test report](FINAL_TEST_REPORT.md) for delivery. Follow the academic launch commands to disable inference and access logs. Preserve the original data and archived research outputs. The remaining product backlog below is for future development.

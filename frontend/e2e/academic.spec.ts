@@ -165,6 +165,7 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await page.setViewportSize({ width: 375, height: 812 })
   await click(page, 'Switch to dark mode')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+  for (const control of await page.getByRole('tab').all()) await expect(control).toBeInViewport()
   await page.screenshot({ path: test.info().outputPath('academic-v1-phone.png'), animations: 'disabled' })
   await click(page, 'Log out')
   await page.getByLabel('Email address').fill(email)

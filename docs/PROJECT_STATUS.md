@@ -1,5 +1,14 @@
 # Nukta · project status
 
+## Academic v1.0 · 27 December 2026
+
+- [x] Preserve main and the advanced-preserved-2026 branch. Work on nukta-academic-v1.
+- [x] Reduce the interface to six sections, with Audio Notes gated on tested local prerequisites.
+- [x] Start the production workspace through START_NUKTA.bat and verify the student journey.
+- [x] Document the academic scope, installation, evaluation and oral defence.
+
+Use the [academic SRS](ACADEMIC_SRS.md) and [test report](FINAL_TEST_REPORT.md). The wider product backlog below is historical context.
+
 ## December 2026 academic submission
 
 The original product scope below is the development backlog. The university release uses the verified offline feature set documented in [the developer guide](DEVELOPER_GUIDE.md#academic-edition).

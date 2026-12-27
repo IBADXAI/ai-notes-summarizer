@@ -1,14 +1,14 @@
 # Offline setup
 
-Follow the [installation guide](INSTALLATION_GUIDE.md) once with dependency access. Keep the Python environment and npm installation on the machine that will run the project. Disconnect Internet access and repeat startup and the sample demo. The local app needs loopback connections between Chrome, Vite and FastAPI.
+Install once using the [README](../README.md#install-once-on-windows). Subsequent starts need only local dependencies and browser access to 127.0.0.1.
 
-For a disconnected first install, prepare matching Windows wheels and an npm cache on a connected setup machine. Use the same Python major and minor version and CPU architecture as the target.
+For an offline first setup, prepare matching Windows wheels and an npm cache on a connected machine with the same Python version and architecture.
 
 ~~~powershell
 python.exe -m pip download --only-binary=:all: --dest .\wheelhouse -r backend\requirements-dev.txt -r backend\requirements-audio.txt
 npm.cmd --prefix frontend ci --no-audit --no-fund --cache .\npm-cache
 ~~~
 
-Transfer the wheelhouse and npm cache privately to the offline target. Create the virtual environment there and install using --no-index --find-links with the local wheelhouse. Use npm ci --offline --no-audit --no-fund with the copied cache and the included lockfile. The submission ZIP contains source and dependency specifications. Keep these machine-specific dependency caches separate.
+Transfer the wheelhouse and cache privately. Install Python packages with --no-index and --find-links against that wheelhouse. Install frontend dependencies with npm ci --offline and --cache against the prepared cache. Keep the caches outside the submission ZIP.
 
-English Audio Studio uses installed Windows desktop voices and the optional FFmpeg wheel. Two voices are needed for a podcast. Printed-image OCR needs an installed Windows OCR language. The default summarizer and retrieval engine need zero model weights, GPU drivers or paid services. The dataset builder is a research utility for deliberate connected use. Demonstration and evaluation use the included frozen data.
+Printed-image OCR requires an installed Windows language. MP3 requires an installed English Windows desktop voice and the optional encoder. All other academic study tools use the model-free CPU path. The public dataset builder is a separate research tool.
