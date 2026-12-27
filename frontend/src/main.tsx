@@ -6,7 +6,11 @@ import { api, type User } from './api'
 import AuthPage from './AuthPage'
 import './styles.css'
 
-const Dashboard = lazy(() => import('./Dashboard'))
+const Dashboard = lazy(() =>
+  import.meta.env.VITE_NUKTA_FULL_WORKSPACE === '1'
+    ? import('./Dashboard')
+    : import('./AcademicDashboard'),
+)
 
 function App() {
   const [user, setUser] = useState<User | null>()
@@ -40,7 +44,9 @@ function App() {
   if (unavailable) {
     return (
       <main className="grid min-h-dvh place-content-center gap-5 p-6 text-center">
-        <p role="alert">Unable to connect to the server.</p>
+        <p role="alert">
+          Unable to reach the local API. Open START_NUKTA.bat or check the server terminal.
+        </p>
         <button className="primary-button" onClick={() => location.reload()}>
           Try again
         </button>

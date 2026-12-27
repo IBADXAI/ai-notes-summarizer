@@ -50,6 +50,7 @@ type Props = {
   topics: { topic: string; chapter: string }[]
   setTaking: (active: boolean) => void
   refresh: () => void
+  practice?: number[]
 }
 type Action = 'start' | 'answer' | 'finish' | 'cancel' | 'reset' | 'reload'
 
@@ -101,7 +102,15 @@ const kinds = [
   ['number', 'Explicit number'],
 ]
 
-export default function Learning({ path, history, plan, topics, setTaking, refresh }: Props) {
+export default function Learning({
+  path,
+  history,
+  plan,
+  topics,
+  setTaking,
+  refresh,
+  practice,
+}: Props) {
   const [profile, setProfile] = useState<Profile>()
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
@@ -191,10 +200,10 @@ export default function Learning({ path, history, plan, topics, setTaking, refre
           chapter: scope.startsWith('c:') ? scope.slice(2) : '',
           retain: consent,
         }
-        const active = await api<Question>(path + '/start', {
+        const active = await api<Question>(path + (practice ? '/practice' : '/start'), {
           method: 'POST',
           signal,
-          body: JSON.stringify(config),
+          body: JSON.stringify(practice ? { ids: practice, retain: consent, limit: 5 } : config),
         })
         result = { active, total: active.total }
       } else if (action === 'reset') {
@@ -234,7 +243,16 @@ export default function Learning({ path, history, plan, topics, setTaking, refre
     }
   }
 
-  if (!plan && !busy && !error && !notice && !q && !profile?.recent.length && !summary?.results)
+  if (
+    !practice &&
+    !plan &&
+    !busy &&
+    !error &&
+    !notice &&
+    !q &&
+    !profile?.recent.length &&
+    !summary?.results
+  )
     return null
 
   return (
@@ -242,10 +260,16 @@ export default function Learning({ path, history, plan, topics, setTaking, refre
       ref={area}
       tabIndex={-1}
       className="panel exam-sheet quiz"
-      aria-label="Mock examination"
+      aria-label={practice ? 'Practice quiz' : 'Mock examination'}
     >
       <h2 className="workspace-heading">
-        {q ? 'Mock examination' : plan ? 'Test your knowledge' : 'Learning history'}
+        {practice
+          ? 'Practice quiz'
+          : q
+            ? 'Mock examination'
+            : plan
+              ? 'Test your knowledge'
+              : 'Learning history'}
       </h2>
       {error && (
         <p className="error" role="alert">
@@ -335,17 +359,19 @@ export default function Learning({ path, history, plan, topics, setTaking, refre
                 />
               </label>
             )}
-            <label>
-              Confidence
-              <select value={confidence} onChange={(e) => setConfidence(e.target.value)}>
-                <option value="">Unrated</option>
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <option key={i} value={i}>
-                    {i} / 5
-                  </option>
-                ))}
-              </select>
-            </label>
+            {!practice && (
+              <label>
+                Confidence
+                <select value={confidence} onChange={(e) => setConfidence(e.target.value)}>
+                  <option value="">Unrated</option>
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <option key={i} value={i}>
+                      {i} / 5
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <div className="quiz-actions">
               <button className="primary-button" disabled={!answer.trim() || seconds === 0}>
                 Submit answer
@@ -365,7 +391,7 @@ export default function Learning({ path, history, plan, topics, setTaking, refre
         </form>
       ) : (
         <>
-          {plan && (
+          {(plan || practice) && (
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -373,71 +399,87 @@ export default function Learning({ path, history, plan, topics, setTaking, refre
               }}
             >
               <fieldset disabled={busy}>
-                <p>
-                  One question per eligible topic, using reviewed source sentences. The adaptive mix
-                  favours new questions and adjusts difficulty after each completed session.
-                </p>
-                <div className="quiz-options">
-                  <label>
-                    Question type
-                    <select value={kind} onChange={(e) => setKind(e.target.value)}>
-                      {kinds.map(([value, name]) => (
-                        <option key={value} value={value}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Test scope
-                    <select value={scope} onChange={(e) => setScope(e.target.value)}>
-                      <option value="">All supported topics</option>
-                      <option value="retry">Recent errors or weak topics</option>
-                      {chapters.map((c) => (
-                        <option key={c} value={'c:' + c}>
-                          Chapter · {c}
-                        </option>
-                      ))}
-                      {topics.map((t) => (
-                        <option key={t.topic} value={'t:' + t.topic}>
-                          Topic · {t.topic}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Feedback
-                    <select name="mode">
-                      <option value="delayed">At the end</option>
-                      <option value="instant">After each answer</option>
-                    </select>
-                  </label>
-                  <label>
-                    Question limit
-                    <input name="limit" defaultValue={10} min={1} max={40} type="number" required />
-                  </label>
-                  <label className="quiz-check">
-                    <input
-                      type="checkbox"
-                      checked={timed}
-                      onChange={(e) => setTimed(e.target.checked)}
-                    />
-                    Timed exam
-                  </label>
-                  {timed && (
-                    <label>
-                      Time limit in minutes
-                      <input
-                        name="minutes"
-                        type="number"
-                        defaultValue={15}
-                        min={1}
-                        max={240}
-                        required
-                      />
-                    </label>
-                  )}
-                </div>
+                {practice ? (
+                  <p>
+                    Choose the missing term from your selected source. Read the supporting passage
+                    after the quiz.
+                  </p>
+                ) : (
+                  <>
+                    <p>
+                      One question per eligible topic, using reviewed source sentences. The adaptive
+                      mix favours new questions and adjusts difficulty after each completed session.
+                    </p>
+                    <div className="quiz-options">
+                      <label>
+                        Question type
+                        <select value={kind} onChange={(e) => setKind(e.target.value)}>
+                          {kinds.map(([value, name]) => (
+                            <option key={value} value={value}>
+                              {name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Test scope
+                        <select value={scope} onChange={(e) => setScope(e.target.value)}>
+                          <option value="">All supported topics</option>
+                          <option value="retry">Recent errors or weak topics</option>
+                          {chapters.map((c) => (
+                            <option key={c} value={'c:' + c}>
+                              Chapter · {c}
+                            </option>
+                          ))}
+                          {topics.map((t) => (
+                            <option key={t.topic} value={'t:' + t.topic}>
+                              Topic · {t.topic}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Feedback
+                        <select name="mode">
+                          <option value="delayed">At the end</option>
+                          <option value="instant">After each answer</option>
+                        </select>
+                      </label>
+                      <label>
+                        Question limit
+                        <input
+                          name="limit"
+                          defaultValue={10}
+                          min={1}
+                          max={40}
+                          type="number"
+                          required
+                        />
+                      </label>
+                      <label className="quiz-check">
+                        <input
+                          type="checkbox"
+                          checked={timed}
+                          onChange={(e) => setTimed(e.target.checked)}
+                        />
+                        Timed exam
+                      </label>
+                      {timed && (
+                        <label>
+                          Time limit in minutes
+                          <input
+                            name="minutes"
+                            type="number"
+                            defaultValue={15}
+                            min={1}
+                            max={240}
+                            required
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </>
+                )}
                 <label className="quiz-check">
                   <input
                     type="checkbox"
@@ -448,8 +490,8 @@ export default function Learning({ path, history, plan, topics, setTaking, refre
                   Save this quiz and its results in my notebook for resuming and revision. Typed
                   answers are discarded after grading.
                 </label>
-                <button className="primary-button" disabled={!consent}>
-                  Start mock exam
+                <button className="primary-button" disabled={!consent || practice?.length === 0}>
+                  {practice ? 'Generate MCQ quiz' : 'Start mock exam'}
                 </button>
               </fieldset>
             </form>
@@ -457,6 +499,20 @@ export default function Learning({ path, history, plan, topics, setTaking, refre
           {profile && profile.recent.length > 0 && (
             <details className="quiz-log">
               <summary>Review learning history</summary>
+              {practice && (
+                <p>
+                  Review suggestions:{' '}
+                  {Array.from(
+                    new Set(
+                      profile.topics
+                        .filter((t) => t.correct < t.total && (t.score === null || t.score < 0.6))
+                        .map((t) => t.topic),
+                    ),
+                  )
+                    .slice(0, 5)
+                    .join(', ') || 'No weak topics identified yet.'}
+                </p>
+              )}
               <p>
                 Notebook estimates use the latest 5,000 responses. Evidence halves in weight every
                 30 days. Estimates require three attempts, two variants and at least 1.5 weighted

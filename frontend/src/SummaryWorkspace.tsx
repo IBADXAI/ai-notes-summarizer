@@ -15,6 +15,7 @@ export default function SummaryWorkspace({
   onLogout,
   notebook,
   notebookId,
+  academic = false,
 }: {
   preview?: TextPreview
   file: File | null
@@ -22,7 +23,9 @@ export default function SummaryWorkspace({
   onLogout: () => void
   notebook?: string
   notebookId?: number
+  academic?: boolean
 }) {
+  const [adaptive, setAdaptive] = useState(false)
   const [length, setLength] = useState<Length>('medium')
   const [style, setStyle] = useState<Style>('bullet_points')
   const [busy, setBusy] = useState(false)
@@ -99,84 +102,139 @@ export default function SummaryWorkspace({
 
   return (
     <>
-      <section aria-label="Summary settings" className="settings panel">
-        <div className="summary-controls">
-          <fieldset disabled={busy}>
-            <legend>Summary Length</legend>
-            <div className="source-toggle grid-cols-3">
-              {(['short', 'medium', 'long'] as const).map((option) => (
-                <button
-                  type="button"
-                  key={option}
-                  aria-pressed={length === option}
-                  onClick={() => setLength(option)}
-                >
-                  {option[0].toUpperCase() + option.slice(1)}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset disabled={busy}>
-            <legend>Summary Style</legend>
-            <div className="source-toggle style-options">
-              <button
-                type="button"
-                aria-pressed={style === 'bullet_points'}
-                onClick={() => setStyle('bullet_points')}
-              >
-                <List /> Bullet Points
-              </button>
-              <button
-                type="button"
-                aria-pressed={style === 'structured_headings'}
-                onClick={() => setStyle('structured_headings')}
-              >
-                <ListTree /> Structured Headings
-              </button>
-            </div>
-          </fieldset>
-          <button
-            type="button"
-            className="primary-button generate-button"
-            disabled={busy || !preview}
-            onClick={generate}
-          >
-            {busy ? 'Generating…' : 'Generate Summary'}
-            {busy ? <LoaderCircle className="animate-spin" size={18} /> : <ArrowRight size={18} />}
+      {academic && (
+        <div className="source-toggle my-4" role="group" aria-label="Summary mode">
+          <button aria-pressed={!adaptive} disabled={busy} onClick={() => setAdaptive(false)}>
+            Standard Summary
+          </button>
+          <button aria-pressed={adaptive} disabled={busy} onClick={() => setAdaptive(true)}>
+            Smart Adaptive Summary
           </button>
         </div>
-        {busy && (
-          <div className="processing">
-            <div ref={animation} className="compressing" aria-hidden="true">
-              <i />
-              <i />
-              <i />
+      )}
+      {adaptive ? (
+        preview ? (
+          <Adaptive
+            key={preview.text}
+            simple
+            preview={preview}
+            history={history}
+            note={{
+              title: notebook ?? preview.filename ?? 'Study notes',
+              content: '',
+              source_type: notebookId ? 'notebook' : file ? 'file' : 'paste',
+              notebook_id: notebookId,
+              filename: file?.name ?? null,
+              file_size: file?.size ?? null,
+              source_word_count: preview.word_count,
+              source_character_count: preview.character_count,
+              source_snippet: Array.from(preview.text.slice(0, 1000)).slice(0, 500).join(''),
+              style: 'bullet_points',
+              length: null,
+              engine_used: 'extractive',
+              chunk_count: null,
+              compression_ratio: null,
+              key_terms: [],
+              key_takeaways: [],
+            }}
+          />
+        ) : (
+          <p>Upload a document or paste text to start.</p>
+        )
+      ) : (
+        <>
+          <section aria-label="Summary settings" className="settings panel">
+            <div className="summary-controls">
+              <fieldset disabled={busy}>
+                <legend>Summary Length</legend>
+                <div className="source-toggle grid-cols-3">
+                  {(['short', 'medium', 'long'] as const).map((option) => (
+                    <button
+                      type="button"
+                      key={option}
+                      aria-pressed={length === option}
+                      onClick={() => setLength(option)}
+                    >
+                      {option[0].toUpperCase() + option.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset disabled={busy}>
+                <legend>Summary Style</legend>
+                <div className="source-toggle style-options">
+                  <button
+                    type="button"
+                    aria-pressed={style === 'bullet_points'}
+                    onClick={() => setStyle('bullet_points')}
+                  >
+                    <List /> Bullet Points
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={style === 'structured_headings'}
+                    onClick={() => setStyle('structured_headings')}
+                  >
+                    <ListTree /> Structured Headings
+                  </button>
+                </div>
+              </fieldset>
+              <button
+                type="button"
+                className="primary-button generate-button"
+                disabled={busy || !preview}
+                onClick={generate}
+              >
+                {busy ? 'Generating…' : 'Generate Summary'}
+                {busy ? (
+                  <LoaderCircle className="animate-spin" size={18} />
+                ) : (
+                  <ArrowRight size={18} />
+                )}
+              </button>
             </div>
-            <p role="status">Summarizing locally. Long documents can take several minutes.</p>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={() => {
-                current.current?.abort()
-                setBusy(false)
-              }}
-            >
-              Cancel
-            </button>
-          </div>
-        )}
-        {error && (
-          <p className="error mt-4" role="alert">
-            Could not generate a summary. {error}
-          </p>
-        )}
-        {!notebook && (
-          <JobQueue preview={preview} file={file} history={history} length={length} style={style} />
-        )}
-      </section>
-      {result && <SummaryView source={preview?.text} note={result} history={history} />}
-      {result && preview && <Repair note={result} preview={preview} history={history} />}
-      {result && preview && <Adaptive note={result} preview={preview} history={history} />}
+            {busy && (
+              <div className="processing">
+                <div ref={animation} className="compressing" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <p role="status">Summarizing locally. Long documents can take several minutes.</p>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => {
+                    current.current?.abort()
+                    setBusy(false)
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+            {error && (
+              <p className="error mt-4" role="alert">
+                Could not generate a summary. {error}
+              </p>
+            )}
+            {!academic && !notebook && (
+              <JobQueue
+                preview={preview}
+                file={file}
+                history={history}
+                length={length}
+                style={style}
+              />
+            )}
+          </section>
+          {result && <SummaryView source={preview?.text} note={result} history={history} />}
+          {result && preview && <Repair note={result} preview={preview} history={history} />}
+          {!academic && result && preview && (
+            <Adaptive note={result} preview={preview} history={history} />
+          )}
+        </>
+      )}
     </>
   )
 }

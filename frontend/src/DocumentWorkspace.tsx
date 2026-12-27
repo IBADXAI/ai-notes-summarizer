@@ -169,11 +169,13 @@ export default function DocumentWorkspace({
   history,
   name,
   children,
+  academic = false,
 }: {
   onLogout: () => void
   history: History
   name: string
   children: ReactNode
+  academic?: boolean
 }) {
   const [pasting, setPasting] = useState(false)
   const [file, setFile] = useState<File | null>(null)
@@ -211,7 +213,7 @@ export default function DocumentWorkspace({
     <>
       <div className="heading-row">
         <h1 className="page-title">
-          Welcome, {name}
+          {academic ? 'AI Summarizer' : 'Welcome, ' + name}
           <span>.</span>
         </h1>
         <button
@@ -282,6 +284,7 @@ export default function DocumentWorkspace({
         onLogout={onLogout}
         file={pasting ? null : file}
         history={history}
+        academic={academic}
       />
     </>
   )

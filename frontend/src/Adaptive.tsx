@@ -36,10 +36,12 @@ export default function Adaptive({
   note,
   preview,
   history,
+  simple = false,
 }: {
   note: Note
   preview: TextPreview
   history: History
+  simple?: boolean
 }) {
   const speed = useReadingSpeed()
   const [minutes, setMinutes] = useState(1)
@@ -51,7 +53,9 @@ export default function Adaptive({
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState('')
   const control = useRef<AbortController | null>(null)
-  const budget = Math.floor(Math.max(0, Math.round(minutes * 10) - Math.round(practice * 10)) * speed / 10)
+  const budget = Math.floor(
+    (Math.max(0, Math.round(minutes * 10) - Math.round(practice * 10)) * speed) / 10,
+  )
   const signals = rows
     .filter((r) => r.topic.trim())
     .map((r) => ({
@@ -109,12 +113,12 @@ export default function Adaptive({
   }
 
   const draft: Note | undefined =
-    run && run.adaptive.words && run.baseline.words
+    run && run.adaptive.words
       ? {
           ...note,
           title: Array.from(note.title).slice(0, 170).join('') + ' · Adaptive revision',
           content: format(run.adaptive),
-          original_content: format(run.baseline),
+          original_content: format(run.baseline) || null,
           length: null,
           style: 'bullet_points',
           engine_used: 'extractive',
@@ -125,12 +129,26 @@ export default function Adaptive({
           duration_ms: null,
         }
       : undefined
+  const Container = simple ? 'section' : 'details'
   return (
-    <details className="panel review">
-      <summary>Adaptive revision · Compare drafts</summary>
+    <Container
+      className="panel review"
+      aria-label={simple ? 'Smart Adaptive Summary settings' : undefined}
+    >
+      {simple ? (
+        <h2 className="workspace-heading">Smart Adaptive Summary</h2>
+      ) : (
+        <summary>Adaptive revision · Compare drafts</summary>
+      )}
       <p>
-        Use the same word limit for both selections. Add your own topic scores from 0 to 1. Leave
-        unknown scores blank. Nukta estimates gaps from words missing in the baseline.
+        {simple ? (
+          'Choose how long you have to read. Optionally name topics to emphasize or revisit. The comparison uses the same word limit for both drafts.'
+        ) : (
+          <>
+            Use the same word limit for both selections. Add your own topic scores from 0 to 1.
+            Leave unknown scores blank. Nukta estimates gaps from words missing in the baseline.
+          </>
+        )}
       </p>
       <form
         onSubmit={(e) => {
@@ -152,26 +170,30 @@ export default function Adaptive({
                 onChange={(e) => setMinutes(Number(e.target.value))}
               />
             </label>
-            <label>
-              Practice minutes
-              <input
-                type="number"
-                required
-                min={0}
-                max={240}
-                step={0.1}
-                value={practice}
-                onChange={(e) => setPractice(Number(e.target.value))}
-              />
-            </label>
+            {!simple && (
+              <label>
+                Practice minutes
+                <input
+                  type="number"
+                  required
+                  min={0}
+                  max={240}
+                  step={0.1}
+                  value={practice}
+                  onChange={(e) => setPractice(Number(e.target.value))}
+                />
+              </label>
+            )}
             <strong>
               {budget} words at {speed} words/min
             </strong>
           </div>
-          <p>
-            Use higher weakness for a topic you need to review. Exam frequency refers to past papers
-            only.
-          </p>
+          {!simple && (
+            <p>
+              Use higher weakness for a topic you need to review. Exam frequency refers to past
+              papers only.
+            </p>
+          )}
           {rows.map((row, i) => (
             <div className="review-controls adaptive-row" key={i}>
               <label>
@@ -185,22 +207,41 @@ export default function Adaptive({
                   required={inputs.some((k) => row[k] !== '')}
                 />
               </label>
-              {inputs.map((key) => (
-                <label key={key}>
-                  {key} {i + 1}
-                  <input
-                    type="number"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    placeholder="—"
-                    value={row[key]}
-                    onChange={(e) =>
-                      setRows(rows.map((r, n) => (i === n ? { ...r, [key]: e.target.value } : r)))
-                    }
-                  />
-                </label>
-              ))}
+              {simple
+                ? (['syllabus', 'weakness'] as const).map((key) => (
+                    <label key={key} className="quiz-check">
+                      <input
+                        type="checkbox"
+                        checked={row[key] === '1'}
+                        onChange={(e) =>
+                          setRows(
+                            rows.map((r, n) =>
+                              i === n ? { ...r, [key]: e.target.checked ? '1' : '' } : r,
+                            ),
+                          )
+                        }
+                      />
+                      {key === 'syllabus' ? 'Important for my course' : 'I need to review this'}
+                    </label>
+                  ))
+                : inputs.map((key) => (
+                    <label key={key}>
+                      {key} {i + 1}
+                      <input
+                        type="number"
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        placeholder="—"
+                        value={row[key]}
+                        onChange={(e) =>
+                          setRows(
+                            rows.map((r, n) => (i === n ? { ...r, [key]: e.target.value } : r)),
+                          )
+                        }
+                      />
+                    </label>
+                  ))}
               <button
                 className="workspace-action"
                 type="button"
@@ -221,38 +262,44 @@ export default function Adaptive({
           >
             Add topic
           </button>
-          <details className="my-4">
-            <summary>Experimental weights</summary>
-            <div className="review-controls">
-              {factors.map((key) => (
-                <label key={key}>
-                  {key} weight
-                  <input
-                    type="number"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    required
-                    value={weights[key]}
-                    onChange={(e) => setWeights({ ...weights, [key]: Number(e.target.value) })}
-                  />
-                </label>
-              ))}
-            </div>
-            <button
-              className="workspace-action"
-              type="button"
-              onClick={() => {
-                clear()
-                setWeights(defaults)
-              }}
-            >
-              Reset weights
-            </button>
-          </details>
+          {!simple && (
+            <details className="my-4">
+              <summary>Experimental weights</summary>
+              <div className="review-controls">
+                {factors.map((key) => (
+                  <label key={key}>
+                    {key} weight
+                    <input
+                      type="number"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      required
+                      value={weights[key]}
+                      onChange={(e) => setWeights({ ...weights, [key]: Number(e.target.value) })}
+                    />
+                  </label>
+                ))}
+              </div>
+              <button
+                className="workspace-action"
+                type="button"
+                onClick={() => {
+                  clear()
+                  setWeights(defaults)
+                }}
+              >
+                Reset weights
+              </button>
+            </details>
+          )}
           {budget > 10000 && <p role="alert">Choose a reading budget of at most 10,000 words.</p>}
           <button className="primary-button" disabled={budget > 10000}>
-            {run ? 'Regenerate comparison' : 'Compare drafts'}
+            {simple
+              ? 'Generate adaptive summary'
+              : run
+                ? 'Regenerate comparison'
+                : 'Compare drafts'}
           </button>
         </fieldset>
       </form>
@@ -297,7 +344,10 @@ export default function Adaptive({
                       </td>
                       <td>{p.score?.toFixed(3) ?? 'Unknown'}</td>
                       <td>
-                        {factors.map((k) => (
+                        {(simple
+                          ? factors.filter((k) => p.contributions[k] !== undefined)
+                          : factors
+                        ).map((k) => (
                           <span key={k} className="block">
                             {k}{' '}
                             {p.values[k] === null
@@ -329,24 +379,28 @@ export default function Adaptive({
               </section>
             ))}
           </div>
-          <label>
-            Feedback on this comparison
-            <textarea
-              rows={2}
-              maxLength={2000}
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
-            />
-          </label>
-          <p>
-            The local research log includes your scores, selected passages, settings and feedback.
-            Changes to the inputs start a new run.
-          </p>
-          <button className="secondary-button" onClick={download}>
-            Download comparison log
-          </button>
+          {!simple && (
+            <>
+              <label>
+                Feedback on this comparison
+                <textarea
+                  rows={2}
+                  maxLength={2000}
+                  value={feedback}
+                  onChange={(e) => setFeedback(e.target.value)}
+                />
+              </label>
+              <p>
+                The local research log includes your scores, selected passages, settings and
+                feedback. Changes to the inputs start a new run.
+              </p>
+              <button className="secondary-button" onClick={download}>
+                Download comparison log
+              </button>
+            </>
+          )}
           {draft && (
-            <details className="mt-4">
+            <details className="mt-4" open={simple || undefined}>
               <summary>Save or export adaptive draft</summary>
               <SummaryView
                 key={draft.content}
@@ -358,6 +412,6 @@ export default function Adaptive({
           )}
         </>
       )}
-    </details>
+    </Container>
   )
 }

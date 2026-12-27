@@ -179,9 +179,11 @@ function BookEditor({
 export default function Notebooks({
   history,
   onLogout,
+  summarize,
 }: {
   history: History
   onLogout: () => void
+  summarize?: (preview: TextPreview, book: Book) => void
 }) {
   const books = useRows<Book>(base, history)
   const [query, setQuery] = useState('')
@@ -208,6 +210,7 @@ export default function Notebooks({
         books={books.rows!}
         history={history}
         onLogout={onLogout}
+        summarize={summarize}
         back={() => {
           setOpen(undefined)
           books.refresh()
@@ -218,7 +221,8 @@ export default function Notebooks({
     <section className="notebooks">
       <div className="heading-row">
         <h1 className="page-title">
-          My Notebooks<span>.</span>
+          {summarize ? 'My Documents' : 'My Notebooks'}
+          <span>.</span>
         </h1>
         <button className="primary-button" onClick={() => setEditing('new')}>
           <BookPlus />
@@ -570,12 +574,14 @@ function Binder({
   history,
   back,
   onLogout,
+  summarize,
 }: {
   book: Book
   books: Book[]
   history: History
   back: () => void
   onLogout: () => void
+  summarize?: (preview: TextPreview, book: Book) => void
 }) {
   const path = base + '/' + book.id
   const files = useRows<Source>(path + '/sources', history)
@@ -598,13 +604,14 @@ function Binder({
     setLoading(true)
     try {
       if (id) setPreview(await api<Preview>(path + '/sources/' + id))
-      else
-        setCombined(
-          await api<TextPreview>(path + '/selection', {
-            method: 'POST',
-            body: JSON.stringify({ ids }),
-          }),
-        )
+      else {
+        const source = await api<TextPreview>(path + '/selection', {
+          method: 'POST',
+          body: JSON.stringify({ ids }),
+        })
+        if (summarize) summarize(source, book)
+        else setCombined(source)
+      }
     } catch (err) {
       setError(history.handleError(err))
     } finally {

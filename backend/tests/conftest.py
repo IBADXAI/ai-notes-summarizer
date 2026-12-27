@@ -42,7 +42,7 @@ def offline_only(monkeypatch):
 def client(tmp_path):
     settings = Settings(
         database_path=tmp_path / "test.db", jwt_secret="a" * 48, cookie_secure=False,
-        ollama_enabled=False,
+        ollama_enabled=False, advanced_features=True,
     )
     with TestClient(create_app(settings)) as test_client:
         yield test_client

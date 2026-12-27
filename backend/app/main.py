@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi_offline import FastAPIOffline
@@ -9,28 +9,37 @@ from sqlalchemy import text
 
 from . import adaptive, audio, auth, cards, chat, content, documents, exam, exchange, jobs, maps, notebooks, quiz, repair, summaries, summarizer, viva, voice
 from .config import Settings
-from . import demonstration, insights, privacy
+from . import academic, demonstration, insights, privacy
 from .limits import RequestLimits
 from .database import Database, initialize_database, make_engine
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
+    def advanced_only(request: Request):
+        if not request.app.state.settings.advanced_features:
+            raise HTTPException(404, "Feature unavailable in the academic edition.")
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.settings = settings or Settings()
+        if not app.state.settings.advanced_features:
+            app.state.settings = app.state.settings.model_copy(update={"ollama_enabled": False})
         engine = make_engine(app.state.settings)
         app.state.engine = engine
         try:
             initialize_database(engine)
-            with jobs.running_queue(engine, app.state.settings) as queue:
-                app.state.queue = queue
+            if not app.state.settings.advanced_features:
                 yield
+            else:
+                with jobs.running_queue(engine, app.state.settings) as queue:
+                    app.state.queue = queue
+                    yield
         finally:
             engine.dispose()
 
     api = FastAPIOffline(
-        title="Nukta · AI Notes Summarizer",
-        version="0.1.0",
+        title="NUKTA Academic · Intelligent AI Study Assistant",
+        version="1.0.0",
         lifespan=lifespan,
         swagger_ui_parameters={"validatorUrl": None},
     )
@@ -77,25 +86,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok"}
 
     api.include_router(auth.router)
+    api.include_router(academic.router)
     api.include_router(privacy.router)
     api.include_router(documents.router)
     api.include_router(summarizer.router)
     api.include_router(summaries.router)
-    api.include_router(jobs.router)
+    advanced = [Depends(advanced_only)]
+    api.include_router(jobs.router, dependencies=advanced)
     api.include_router(notebooks.router)
     api.include_router(chat.router)
     api.include_router(repair.router)
     api.include_router(adaptive.router)
-    api.include_router(exam.router)
+    api.include_router(exam.router, dependencies=advanced)
     api.include_router(quiz.router)
     api.include_router(cards.router)
-    api.include_router(viva.router)
-    api.include_router(audio.router)
-    api.include_router(voice.router)
-    api.include_router(content.router)
-    api.include_router(maps.router)
-    api.include_router(exchange.router)
-    api.include_router(insights.router)
+    for router in (viva.router, audio.router, voice.router, content.router,
+                   maps.router, exchange.router, insights.router):
+        api.include_router(router, dependencies=advanced)
     api.include_router(demonstration.router)
     return api
 

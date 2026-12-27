@@ -36,7 +36,15 @@ export const Preferences = createContext<ReturnType<typeof usePreferences> | nul
 export const useReadingSpeed = () => useContext(Preferences)?.speed ?? 200
 export const useExcerpt = () => useContext(Preferences)?.excerpt ?? true
 
-export default function Settings({ userId, onLogout }: { userId: number; onLogout: () => void }) {
+export default function Settings({
+  userId,
+  onLogout,
+  academic = false,
+}: {
+  userId: number
+  onLogout: () => void
+  academic?: boolean
+}) {
   const prefs = useContext(Preferences)!
   const [message, setMessage] = useState('')
   function apply(change: () => void) {
@@ -111,7 +119,7 @@ export default function Settings({ userId, onLogout }: { userId: number; onLogou
         Reading speed and excerpt preferences apply to your account in this browser. Clearing
         browser data resets these choices.
       </p>
-      <Privacy userId={userId} onLogout={onLogout} />
+      <Privacy userId={userId} onLogout={onLogout} academic={academic} />
     </section>
   )
 }

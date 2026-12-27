@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     database_path: Path = Path("notes.db")
     ollama_enabled: bool = False
+    advanced_features: bool = False
     ollama_model: str = "qwen2.5:7b"
     ollama_timeout_seconds: float = Field(default=90, gt=0, le=600)
     cpu_threads: int = Field(default=4, ge=1, le=32)

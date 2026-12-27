@@ -4,7 +4,7 @@ from time import time
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field
 from sqlalchemy import delete, select
 
@@ -65,7 +65,13 @@ def learning(book: Book, db: Database):
 
 
 @router.post("/start")
-def start(data: Start, book: Book, db: Database, user: CurrentUser):
+def start(data: Start, book: Book, db: Database, user: CurrentUser, request: Request):
+    if not request.app.state.settings.advanced_features:
+        raise HTTPException(404, "Use Study Tools to generate a practice quiz.")
+    return start_quiz(data, book, db, user)
+
+
+def start_quiz(data: Start, book: Book, db: Database, user: CurrentUser):
     ids = data.plan.lectures + data.plan.papers + data.plan.outlines
     initial = [s.fingerprint for s in selected(book, ids, db)]
     report = analyze(data.plan, book, db, user)

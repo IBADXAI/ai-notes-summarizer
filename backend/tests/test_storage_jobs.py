@@ -18,7 +18,7 @@ URL = "/api/jobs"
 
 
 def config(path):
-    return Settings(database_path=path, jwt_secret="z" * 48, ollama_enabled=False)
+    return Settings(database_path=path, jwt_secret="z" * 48, ollama_enabled=False, advanced_features=True)
 
 
 def wait_for(client, path, state):

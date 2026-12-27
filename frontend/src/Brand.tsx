@@ -12,10 +12,10 @@ export function Mark() {
 
 export function Brand() {
   return (
-    <div className="brand" role="img" aria-label="Nukta AI Notes Summarizer">
+    <div className="brand" role="img" aria-label="NUKTA Academic v1.0, Intelligent AI Study Assistant">
       <Mark />
       <strong>Nukta</strong>
-      <span>AI Notes Summarizer</span>
+      <span>Academic v1.0</span>
     </div>
   )
 }

@@ -34,7 +34,15 @@ const actions = {
   },
 }
 type Action = keyof typeof actions
-export default function Privacy({ userId, onLogout }: { userId: number; onLogout: () => void }) {
+export default function Privacy({
+  userId,
+  onLogout,
+  academic = false,
+}: {
+  userId: number
+  onLogout: () => void
+  academic?: boolean
+}) {
   const [active, choose] = useState<Action>()
   const [busy, setBusy] = useState(false)
   const [message, notify] = useState('')
@@ -80,32 +88,35 @@ export default function Privacy({ userId, onLogout }: { userId: number; onLogout
         Account and privacy
       </h2>
       <p className="my-3">
-        Remove individual sources in My Notebooks, conversations in Ask Nukta and recordings in
-        Audio Studio. Reset assessment history and its learning profile in Exam Intelligence.
+        {academic
+          ? 'Remove sources in My Documents, conversations in Ask Nukta and quiz history in Study Tools.'
+          : 'Remove sources in My Notebooks, conversations in Ask Nukta and recordings in Audio Studio. Reset assessments in Exam Intelligence.'}
       </p>
       <div className="panel">
-        {(Object.keys(actions) as Action[]).map((id) => {
-          const { icon: Icon, title, detail } = actions[id]
-          return (
-            <div className="preference-row" key={id}>
-              <Icon aria-hidden="true" />
-              <div>
-                <button
-                  type="button"
-                  className="text-link"
-                  onClick={() => {
-                    choose(id)
-                    fail('')
-                    notify('')
-                  }}
-                >
-                  {title}
-                </button>
-                <p>{detail}</p>
+        {(Object.keys(actions) as Action[])
+          .filter((id) => !academic || id !== 'revoke')
+          .map((id) => {
+            const { icon: Icon, title, detail } = actions[id]
+            return (
+              <div className="preference-row" key={id}>
+                <Icon aria-hidden="true" />
+                <div>
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={() => {
+                      choose(id)
+                      fail('')
+                      notify('')
+                    }}
+                  >
+                    {title}
+                  </button>
+                  <p>{detail}</p>
+                </div>
               </div>
-            </div>
-          )
-        })}
+            )
+          })}
       </div>
       <p role="status">{message}</p>
       {active && (

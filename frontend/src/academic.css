@@ -1,0 +1,64 @@
+.academic .academic-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.academic-subtitle {
+  margin-block: 10px;
+  color: var(--color-muted);
+}
+.academic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 24px;
+}
+.academic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.academic-card {
+  padding: var(--pad);
+  overflow-wrap: anywhere;
+}
+.academic-card dd {
+  font: 600 2rem var(--font-display);
+  margin-top: 8px;
+}
+.academic-card li {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--color-line);
+}
+.academic-card small {
+  display: block;
+  color: var(--color-muted);
+}
+.academic-card summary {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.academic-card audio {
+  width: 100%;
+  max-width: 30rem;
+}
+.academic [role='tabpanel'] {
+  animation: none;
+}
+@media (max-width: 760px) {
+  .academic .side nav button {
+    height: auto;
+    min-height: 42px;
+    padding: 6px 10px;
+  }
+  .academic .side nav button span {
+    display: inline;
+  }
+}
+@media (max-width: 540px) {
+  .academic-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

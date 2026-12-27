@@ -107,6 +107,8 @@ def sections(extension: str, data: bytes, settings: Settings):
     if extension == ".pptx":
         yield from slides(data)
     elif extension in (".png", ".jpg", ".jpeg", ".wav"):
+        if extension == ".wav" and not settings.advanced_features:
+            raise HTTPException(415, "Lecture transcription is unavailable in the academic edition.")
         if not heavy_slot.acquire(timeout=2):
             raise HTTPException(409, "Another local task is running. Retry shortly.")
         try:
