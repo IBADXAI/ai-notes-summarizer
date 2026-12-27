@@ -14,9 +14,8 @@ LECTURE = b"Regression is a way to predict a number.\nClassification is a way to
 
 def test_academic_defaults_and_owned_study(tmp_path):
     config = Settings(_env_file=None, database_path=tmp_path/"academic.db",
-                      jwt_secret="t"*48, ollama_enabled=True)
+                      jwt_secret="t"*48)
     with TestClient(create_app(config)) as client:
-        assert client.app.state.settings.ollama_enabled is False
         assert client.get("/api/academic/dashboard").status_code == 401
         register(client)
         assert client.get("/api/exchange").status_code == 404
@@ -68,4 +67,22 @@ def test_summary_mp3_decodes(client, tmp_path):
     (tmp_path/"summary.mp3").write_bytes(result.content)
     pcm = narration.run([narration.encoder(), "-v","error","-i","summary.mp3","-ar","8000",
                          "-ac","1","-f","s16le","pipe:1"],tmp_path,Event())
-    assert len(pcm) >= 8000
+    assert len(pcm) >= 8000 and any(pcm)
+
+
+def test_audio_unavailable_if_synthesis_fails(client, monkeypatch):
+    from fastapi import HTTPException
+    from app.academic import english_voices
+
+    register(client)
+    def fail(*_args):
+        raise HTTPException(503, "Voice cannot render")
+
+    monkeypatch.setattr(narration, "encoder", lambda: "unused")
+    monkeypatch.setattr(narration, "installed", lambda: [{"name": "Unavailable", "culture": "en-US"}])
+    monkeypatch.setattr(narration, "render", fail)
+    english_voices.cache_clear()
+    try:
+        assert client.get("/api/academic/narrators").json() == []
+    finally:
+        english_voices.cache_clear()

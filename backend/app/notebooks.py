@@ -3,14 +3,13 @@
 from hashlib import sha256
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
-from sqlalchemy import delete, func, insert, select
+from sqlalchemy import func, insert, select
 from sqlalchemy.exc import IntegrityError
 
 from .auth import CurrentUser
 from .database import Database
-from .documents import clean_text
 from .ingestion import MAX_CHARS, extract
 from .models import Notebook, Passage, Source, utc_now
 from .retrieval import vectorize
@@ -51,10 +50,6 @@ class Organization(Input):
     destination: int
     folder: str = Field(max_length=80)
     tags: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]] = Field(max_length=16)
-
-
-class Correction(Input):
-    text: str = Field(min_length=1, max_length=MAX_CHARS)
 
 
 def owned_book(book_id: int, user: CurrentUser, db: Database) -> Notebook:
@@ -140,14 +135,14 @@ def store_parts(db: Database, source: Source, parts: list[tuple[str, str]]):
 
 @router.post("/{book_id}/sources", status_code=201, response_model=FileOut)
 def add_source(
-    book: Book, db: Database, request: Request, file: UploadFile, retain: Annotated[bool, Form()],
+    book: Book, db: Database, file: UploadFile, retain: Annotated[bool, Form()],
 ):
     if not retain:
         raise HTTPException(422, "Consent is required to keep a source.")
-    name, size, parts = extract(file, request.app.state.settings)
+    name, size, parts = extract(file)
     source = Source(
         notebook_id=book.id, filename=name, byte_count=size,
-        ocr=parts[0][0] == "Image · OCR",
+        ocr=False,
     )
     db.add(source)
     store_parts(db, source, parts)
@@ -159,19 +154,6 @@ def preview(source: Document, db: Database):
     parts = db.execute(select(Passage.id, Passage.locator, Passage.text)
                        .filter_by(source_id=source.id).order_by(Passage.position))
     return {"source": FileOut.model_validate(source), "parts": parts.mappings().all()}
-
-
-@router.put("/{book_id}/sources/{source_id}/ocr", response_model=FileOut)
-def correct(data: Correction, source: Document, db: Database):
-    if not source.ocr:
-        raise HTTPException(422, "Only image text can be corrected here.")
-    text = clean_text(data.text)
-    if not any(c.isalnum() for c in text):
-        raise HTTPException(422, "Enter readable text.")
-    db.execute(delete(Passage).filter_by(source_id=source.id))
-    source.corrected = True
-    store_parts(db, source, [("Image · corrected", text[i:i+3000]) for i in range(0, len(text), 3000)])
-    return source
 
 
 def selected(book: Notebook, ids: list[int], db: Database) -> list[Source]:

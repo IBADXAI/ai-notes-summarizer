@@ -12,10 +12,9 @@ from sqlalchemy import delete, func, select, update
 from .auth import CurrentUser
 from .database import Database
 from .extractive import key_terms
-from .learning import profile
-from .models import Attempt, CardReview, Flashcard, Passage, Summary
+from .models import CardReview, Flashcard, Passage, Summary
 from .notebooks import Book, owned_source
-from .repair import SPLIT, normalize
+from .repair import SPLIT
 from .schemas import Input
 from .summarizer import heavy_slot
 
@@ -43,8 +42,8 @@ class Rating(Input):
 
 
 class Generate(Input):
-    kind: Literal["source", "summary", "errors", "weak"]
-    id: int | None = None
+    kind: Literal["source", "summary"]
+    id: int
 
 
 def schedule(card, rating, day):
@@ -121,14 +120,6 @@ def candidates(data, book, db, user):
             yield term["term"], term["definition"], "Saved glossary · " + note.title, dict(summary_id=note.id)
         for front, back, label in content_terms([(note.content, "Saved summary · " + note.title)]):
             yield front, back, label, dict(summary_id=note.id)
-    else:
-        stats = profile(db, book.id)
-        attempts = db.scalars(select(Attempt).filter_by(notebook_id=book.id)
-                              .order_by(Attempt.id.desc()).limit(500))
-        for a in attempts:
-            score = stats[normalize(a.topic)]["score"]
-            if (not a.correct if data.kind == "errors" else score is not None and score < 0.6):
-                yield a.topic, a.details["quote"], a.details["label"], dict(source_id=a.source_id, attempt_id=a.id)
 
 
 def add(db, book, items):

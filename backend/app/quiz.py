@@ -1,35 +1,27 @@
-"""Private notebook quizzes with server-side keys and resumable timed sessions."""
+"""Private notebook quizzes with server-side keys and resumable practice sessions."""
 
 from time import time
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException
 from pydantic import Field
 from sqlalchemy import delete, select
 
-from .auth import CurrentUser
+from .adaptive import readable
 from .database import Database
-from .exam import Plan, analyze
-from .learning import profile
+from .repair import coverage
 from .models import Attempt, QuizRun
-from .notebooks import Book, selected
+from .notebooks import Book, Selection, combine
 from .questions import graded_answer, select_questions
 from .schemas import Input
 
 router = APIRouter(prefix="/api/notebooks/{book_id}/learn", tags=["Assessments"])
 
 
-class Start(Input):
-    plan: Plan
-    kind: Literal["mixed", "short", "concept", "choice", "boolean", "scenario", "number"] = "mixed"
-    limit: int = Field(default=10, ge=1, le=40)
-    delayed: bool = True
-    seconds: int | None = Field(default=None, ge=30, le=14400)
-    chapter: str = Field(default="", max_length=100)
-    topic: str = Field(default="", max_length=100)
-    retry: bool = False
+class Practice(Selection):
     retain: Literal[True]
+    limit: int = Field(default=5, ge=1, le=10)
 
 
 class Step(Input):
@@ -60,36 +52,26 @@ def learning(book: Book, db: Database):
     run = db.get(QuizRun, book.id)
     recent = db.scalars(select(Attempt).where(Attempt.notebook_id == book.id)
                         .order_by(Attempt.id.desc()).limit(50))
-    return dict(active=public(run) if run else None, recent=[history_row(a) for a in recent],
-                topics=list(profile(db, book.id).values()))
+    return dict(active=public(run) if run else None, recent=[history_row(a) for a in recent])
 
 
-@router.post("/start")
-def start(data: Start, book: Book, db: Database, user: CurrentUser, request: Request):
-    if not request.app.state.settings.advanced_features:
-        raise HTTPException(404, "Use Study Tools to generate a practice quiz.")
-    return start_quiz(data, book, db, user)
-
-
-def start_quiz(data: Start, book: Book, db: Database, user: CurrentUser):
-    ids = data.plan.lectures + data.plan.papers + data.plan.outlines
-    initial = [s.fingerprint for s in selected(book, ids, db)]
-    report = analyze(data.plan, book, db, user)
+@router.post("/practice")
+def practice(data: Practice, book: Book, db: Database):
     db.connection().exec_driver_sql("BEGIN IMMEDIATE")
     if db.get(QuizRun, book.id):
         raise HTTPException(409, "A quiz is already in progress. Resume or cancel it first.")
-    db.expire_all()
-    if initial != [s.fingerprint for s in selected(book, ids, db)]:
-        raise HTTPException(409, "The course material changed. Rebuild the plan.")
-    keys = db.scalars(select(Attempt.question_key).filter_by(notebook_id=book.id)
-                      .order_by(Attempt.id.desc()).limit(100)).all()
-    questions = select_questions(report, data, {key: i for i, key in reversed(list(enumerate(keys)))})
+    raw = combine(data, book, db)
+    if len(raw["text"]) > 500_000:
+        raise HTTPException(413, "Select fewer documents for a quiz.")
+    topics = coverage(readable(raw["text"]), "", [])
+    recent = db.scalars(select(Attempt.question_key).filter_by(notebook_id=book.id)
+                        .order_by(Attempt.id.desc()).limit(100))
+    questions = select_questions(raw, topics, data.limit, set(recent))
     if not questions:
-        raise HTTPException(422, "No verified questions match. Review OCR, broaden the scope or try mixed questions.")
+        raise HTTPException(422, "Choose notes that define at least two distinct study concepts.")
     now = time()
     run = QuizRun(notebook_id=book.id, token=uuid4().hex, questions=questions, results=[],
-                  source_ids=ids, delayed=data.delayed, asked_at=now,
-                  deadline=int(now + data.seconds + 0.999) if data.seconds else None)
+                  source_ids=data.ids, delayed=True, asked_at=now, deadline=None)
     db.add(run)
     db.commit()
     return public(run)

@@ -1,47 +1,34 @@
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi_offline import FastAPIOffline
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from sqlalchemy import text
 
-from . import adaptive, audio, auth, cards, chat, content, documents, exam, exchange, jobs, maps, notebooks, quiz, repair, summaries, summarizer, viva, voice
+from . import academic, adaptive, auth, cards, documents, notebooks, quiz, summaries, summarizer
 from .config import Settings
-from . import academic, demonstration, insights, privacy
 from .limits import RequestLimits
 from .database import Database, initialize_database, make_engine
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    def advanced_only(request: Request):
-        if not request.app.state.settings.advanced_features:
-            raise HTTPException(404, "Feature unavailable in the academic edition.")
-
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.settings = settings or Settings()
-        if not app.state.settings.advanced_features:
-            app.state.settings = app.state.settings.model_copy(update={"ollama_enabled": False})
         engine = make_engine(app.state.settings)
         app.state.engine = engine
         try:
             initialize_database(engine)
-            if not app.state.settings.advanced_features:
-                yield
-            else:
-                with jobs.running_queue(engine, app.state.settings) as queue:
-                    app.state.queue = queue
-                    yield
+            yield
         finally:
             engine.dispose()
 
-    api = FastAPIOffline(
+    api = FastAPI(
         title="NUKTA Academic · Intelligent AI Study Assistant",
         version="1.0.0",
         lifespan=lifespan,
-        swagger_ui_parameters={"validatorUrl": None},
+        docs_url=None, redoc_url=None, openapi_url=None,
     )
 
     api.add_middleware(RequestLimits)
@@ -61,12 +48,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Frame-Options"] = "DENY"
-        if request.url.path in {"/docs", "/redoc"}:
-            # ReDoc tries to load a remote logo even with its bundle installed locally.
-            response.headers["Content-Security-Policy"] = (
-                "default-src 'self'; script-src 'self' 'unsafe-inline'; "
-                "style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:"
-            )
         return response
 
     @api.exception_handler(RequestValidationError)
@@ -85,25 +66,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         db.execute(text("SELECT 1"))
         return {"status": "ok"}
 
-    api.include_router(auth.router)
-    api.include_router(academic.router)
-    api.include_router(privacy.router)
-    api.include_router(documents.router)
-    api.include_router(summarizer.router)
-    api.include_router(summaries.router)
-    advanced = [Depends(advanced_only)]
-    api.include_router(jobs.router, dependencies=advanced)
-    api.include_router(notebooks.router)
-    api.include_router(chat.router)
-    api.include_router(repair.router)
-    api.include_router(adaptive.router)
-    api.include_router(exam.router, dependencies=advanced)
-    api.include_router(quiz.router)
-    api.include_router(cards.router)
-    for router in (viva.router, audio.router, voice.router, content.router,
-                   maps.router, exchange.router, insights.router):
-        api.include_router(router, dependencies=advanced)
-    api.include_router(demonstration.router)
+    for module in (auth, academic, documents, notebooks, summarizer, adaptive, summaries, quiz, cards):
+        api.include_router(module.router)
     return api
 
 

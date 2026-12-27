@@ -9,11 +9,33 @@
   margin-block: 10px;
   color: var(--color-muted);
 }
-.academic-actions {
+.academic-welcome {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-block: 24px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-block: 12px 26px;
+  border-bottom: 1px solid var(--color-line);
+}
+.academic-welcome img {
+  width: min(28%, 210px);
+}
+.academic-welcome .academic-subtitle {
+  max-width: 52ch;
+  margin: 12px 0 22px;
+  line-height: 1.65;
+}
+.academic-card h2 small {
+  margin-left: auto;
+  font: 500 0.8rem var(--font-sans);
+}
+.academic-card li:last-child {
+  border: 0;
+}
+@media (max-width: 880px) {
+  .academic-welcome img {
+    display: none;
+  }
 }
 .academic-grid {
   display: grid;
@@ -23,10 +45,6 @@
 .academic-card {
   padding: var(--pad);
   overflow-wrap: anywhere;
-}
-.academic-card dd {
-  font: 600 2rem var(--font-display);
-  margin-top: 8px;
 }
 .academic-card li {
   padding-block: 8px;
@@ -49,11 +67,15 @@
 }
 @media (max-width: 760px) {
   .academic .side nav {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 2px 6px;
   }
+  .academic .side nav:not(:has(#audio-tab)) button {
+    flex-basis: 45%;
+  }
   .academic .side nav button {
+    flex: 1 0 30%;
     height: auto;
     min-height: 42px;
     padding: 6px 3px;
@@ -69,4 +91,14 @@
   .academic-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.comparison-columns section:last-child {
+  border-color: var(--color-primary);
+}
+.comparison-columns .text-link {
+  display: block;
+}
+.academic .review .result {
+  margin-top: 20px;
 }

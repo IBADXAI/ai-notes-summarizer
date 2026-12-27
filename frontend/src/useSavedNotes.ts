@@ -67,10 +67,10 @@ export function useSavedNotes(onLogout: () => void) {
     return saved
   }
 
-  async function rename(id: number, title: string, personal_notes?: string) {
+  async function rename(id: number, title: string) {
     const updated = await api<SavedNote>('/summaries/' + id, {
       method: 'PATCH',
-      body: JSON.stringify({ title, personal_notes }),
+      body: JSON.stringify({ title }),
     })
     setNotes((rows) => [updated, ...(rows ?? []).filter((row) => row.id !== id)])
     return updated

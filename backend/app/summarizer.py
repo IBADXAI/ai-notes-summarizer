@@ -2,24 +2,18 @@
 
 import math
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from threading import Lock
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException
 
-from . import ollama
 from .auth import CurrentUser
-from .config import Settings
 from .documents import clean_text
 from .extractive import distinct, key_terms, rank
 from .schemas import GeneratedSummary, SummarizeRequest
 
 router = APIRouter(tags=["Summarization"])
 heavy_slot = Lock()
-
-
-def _continue() -> None:
-    pass
 
 
 CHUNK_WORDS = 1200
@@ -72,40 +66,13 @@ def _unique(sentences: list[str]) -> list[str]:
     return list(dict.fromkeys(sentences))
 
 
-def _local_candidates(sentences: list[str], title: str) -> list[str]:
-    # Prefilter each chunk with TF-IDF to keep CPU-only inference practical.
-    if len(sentences) <= 40 and sum(map(_size, sentences)) <= 440:
-        return sentences
-    selected, budget = [], 440
-    for i in rank(sentences, title):
-        size = _size(sentences[i])
-        if size <= budget:
-            selected.append(i)
-            budget -= size
-        if len(selected) == 40 or budget == 0:
-            break
-    return [sentences[i] for i in sorted(selected)]
-
-
-def _reduce(
-    chunks: list[list[str]], title: str, model: Settings | None, checkpoint: Callable
-) -> list[str]:
+def _reduce(chunks: list[list[str]], title: str) -> list[str]:
     """Summarize each chunk, then recursively merge bounded, non-overlapping digests."""
     while len(chunks) > 1:
         merged = []
         for chunk in chunks:
-            checkpoint()
             lines = _unique(chunk)
-            if model:
-                lines = _local_candidates(lines, title)
-                ids = ollama.digest(model, lines, title)
-                order = [n - 1 for n in ids if 1 <= n <= len(lines)]
-                if not order:
-                    raise ollama.OllamaUnavailable
-                if len(set(order)) < 6:
-                    order += rank(lines, title)
-            else:
-                order = rank(lines, title)
+            order = rank(lines, title)
             budget = 300
             keep = []
             for i in distinct(lines, order, 10):
@@ -129,71 +96,39 @@ def _format(points: list[str], style: str) -> str:
     return "\n\n".join(sections)
 
 
-def _summarize(
-    data: SummarizeRequest, chunks: list[list[str]], word_count: int, model: Settings | None,
-    checkpoint: Callable,
-) -> GeneratedSummary:
-    lines = _reduce(chunks, data.title, model, checkpoint)
-    checkpoint()
-    if model:
-        lines = _local_candidates(lines, data.title)
+def summarize(data: SummarizeRequest) -> GeneratedSummary:
+    text = clean_text(data.text)
+    chunks = chunk_text(list(_sentences(text)))
+    if not chunks:
+        raise HTTPException(422, "Add some readable text to generate a summary.")
+    word_count = len(text.split())
+    lines = _reduce(chunks, data.title)
     cap, fraction = LENGTHS[data.length]
     target = min(cap, math.ceil(len(lines) * fraction))
     ranked = rank(lines, data.title)
-    # Only source sentences can become summary prose, even if the model is misled.
-    selected, terms, takeaways = [], [], []
-    if model:
-        result = ollama.synthesize(model, lines, data.title, data.length, data.style, target)
-        selected = [n - 1 for n in result.points if 1 <= n <= len(lines)]
-        if not selected:
-            raise ollama.OllamaUnavailable
-        terms = result.terms
-        takeaways = [n - 1 for n in result.takeaways if 1 <= n <= len(lines)]
-
-    chosen = distinct(lines, selected + ranked, target)
-    if not model:
-        chosen.sort()
+    chosen = sorted(distinct(lines, ranked, target))
     points = [lines[i] for i in chosen]
-    # Keep the main idea, then favor consequences and new facts over repeating
-    # the summary verbatim. Model-selected takeaways still have first priority.
+    # Prefer consequences and new facts when choosing additional takeaways.
     extra = sorted(ranked, key=lambda i: (i in chosen, not OUTCOME.search(lines[i])))
-    important = distinct(lines, takeaways + [chosen[0]] + extra, min(5, max(3, target)))
+    important = distinct(lines, [chosen[0]] + extra, min(5, max(3, target)))
     return GeneratedSummary(
         summary=_format(points, data.style),
-        key_terms=key_terms(lines, terms),
+        key_terms=key_terms(lines, []),
         key_takeaways=[lines[i] for i in important],
-        engine_used="ollama" if model else "extractive",
+        engine_used="extractive",
         chunk_count=len(chunks),
         compression_ratio=min(1.0, round(sum(len(p.split()) for p in points) / word_count, 4)),
     )
 
 
-def summarize(
-    data: SummarizeRequest, settings: Settings, checkpoint: Callable = _continue
-) -> GeneratedSummary:
-    checkpoint()
-    text = clean_text(data.text)
-    chunks = chunk_text(list(_sentences(text)))
-    if not chunks:
-        raise HTTPException(422, "Add some readable text to generate a summary.")
-    words = len(text.split())
-    checkpoint()
-    try:
-        ollama.check_local_model(settings)
-        return _summarize(data, chunks, words, settings, checkpoint)
-    except ollama.OllamaUnavailable:
-        # Restart from the full input if even a single intermediate call failed.
-        return _summarize(data, chunks, words, None, checkpoint)
-
-
 @router.post("/api/summarize")
 def generate_summary(
-    data: SummarizeRequest, request: Request, _user: CurrentUser
+    data: SummarizeRequest, _user: CurrentUser
 ) -> GeneratedSummary:
     if not heavy_slot.acquire(timeout=2):
-        raise HTTPException(409, "Another summary is running. Try again or use the queue.")
+        raise HTTPException(409, "Another summary is running. Try again shortly.")
     try:
-        return summarize(data, request.app.state.settings)
+        return summarize(data)
     except MemoryError:
         raise HTTPException(503, "Low memory. Try a smaller selection.") from None
     finally:

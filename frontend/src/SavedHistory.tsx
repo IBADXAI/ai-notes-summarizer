@@ -1,17 +1,8 @@
-import { Suspense, useEffect, useState } from 'react'
-import {
-  ArrowUpRight,
-  BookOpen,
-  Download,
-  LayoutGrid,
-  List,
-  Search,
-  SquareStack,
-  Trash2,
-} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowUpRight, BookOpen, LayoutGrid, List, Search, Trash2 } from 'lucide-react'
 import { api } from './api'
 import Modal from './Modal'
-import SummaryView, { Exports, Flashcards } from './SummaryView'
+import SummaryView from './SummaryView'
 import type { History, SavedNote } from './useSavedNotes'
 
 const timestamp = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -28,7 +19,7 @@ function matches(note: SavedNote, search: string) {
   ].some((field) => field?.toLocaleLowerCase().includes(search))
 }
 
-export type Selection = { action: 'open' | 'delete' | 'study' | 'export'; note: SavedNote }
+export type Selection = { action: 'open' | 'delete'; note: SavedNote }
 export function HistoryDialog({
   selection,
   history,
@@ -69,12 +60,6 @@ export function HistoryDialog({
     }
   }
 
-  if (action === 'study')
-    return (
-      <Suspense fallback={<p role="status">Loading flashcards…</p>}>
-        <Flashcards note={note} close={close} />
-      </Suspense>
-    )
   return (
     <Modal
       title={action === 'delete' ? 'Delete saved note?' : (current?.title ?? note.title)}
@@ -90,8 +75,8 @@ export function HistoryDialog({
       {action === 'delete' ? (
         <>
           <p className="text-sm leading-relaxed wrap-anywhere">
-            “{note.title}” and its saved details will be permanently removed from My Library. This
-            also removes flashcards created from this note and their review history.
+            “{note.title}” and its saved details will be permanently removed from Saved summaries.
+            This also removes flashcards created from this note and their review history.
           </p>
           <div className="mt-6 flex justify-end gap-3">
             <button className="workspace-action" disabled={removing} onClick={close}>
@@ -102,8 +87,6 @@ export function HistoryDialog({
             </button>
           </div>
         </>
-      ) : action === 'export' ? (
-        <Exports note={note} id={note.id} history={history} />
       ) : current ? (
         <>
           <p className="text-sm text-muted">
@@ -113,7 +96,7 @@ export function HistoryDialog({
           {current.source_snippet && (
             <details className="source-details">
               <summary>
-                {current.filename || 'Pasted text'}
+                {current.filename || 'Source text'}
                 {current.source_word_count != null &&
                   ' · ' + current.source_word_count.toLocaleString() + ' words'}
                 {current.file_size != null &&
@@ -137,8 +120,6 @@ export function HistoryDialog({
 }
 
 const actions = [
-  { action: 'study', label: 'Study flashcards for', icon: SquareStack },
-  { action: 'export', label: 'Download', icon: Download },
   { action: 'delete', label: 'Delete', icon: Trash2 },
   { action: 'open', label: 'Open', icon: ArrowUpRight },
 ] as const
@@ -165,7 +146,7 @@ export default function SavedHistory({
   return (
     <section className="library" aria-labelledby="history-heading">
       <h1 id="history-heading" className="page-title">
-        My Library<span>.</span>
+        Saved summaries<span>.</span>
       </h1>
       <div className="library-tools">
         <div className="field">
@@ -263,7 +244,7 @@ export default function SavedHistory({
                     key={action}
                     className={'icon-button ' + action}
                     aria-label={label + ' ' + note.title}
-                    title={action === 'study' ? 'Study flashcards' : label}
+                    title={label}
                     onClick={() => select({ action, note })}
                   >
                     <Icon />

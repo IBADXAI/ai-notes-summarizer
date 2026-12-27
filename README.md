@@ -1,70 +1,39 @@
-# NUKTA Academic v1.0
+# NUKTA Academic
 
-**Intelligent AI Study Assistant**
+A local Windows study assistant for lecture documents. The main contribution is **Smart Adaptive Summary**, an explainable algorithm that selects source sentences for a student's available reading time and topic priorities.
 
-BS Artificial Intelligence university submission · December 2026
+[Roman Urdu guide and viva practice](docs/ROMAN_URDU.md) · [Printable guide](docs/ROMAN_URDU.pdf) · [Test results and evaluation](docs/TEST_REPORT.md)
 
-NUKTA turns lecture documents into summaries, cited answers, practice quizzes and flashcards. Its academic contribution is an explainable adaptive summarizer that selects source evidence under a reading-time budget. The default runtime uses local extractive NLP and SQLite.
+## Run on Windows
 
-|Section|What it does|
+1. Extract the whole ZIP to a writable local folder. The tested setup uses Windows x64, Python 3.15 with pip, Node.js 24 with npm and Chrome. Make sure Python and npm are available on PATH.
+2. Double-click **START_NUKTA.bat**. Allow a few minutes and internet access for the first installation. It creates `backend/.venv` and a private `backend/.env` when missing, installs the locked frontend packages and builds the interface. Subsequent starts reuse the installation and unchanged build.
+3. Keep the command window open. Once ready, NUKTA opens **http://127.0.0.1:8765**. Select **Sign up** to create a local account or log in. Stop with **Ctrl+C** in the command window.
+
+The same server serves React and the FastAPI endpoints under `/api`. Study sessions use local processing and SQLite. No paid API, external account or model download is required.
+
+## Five-minute demonstration
+
+1. **My Documents** → **New notebook**. Name it `Applied ML`, create it and open it. Choose [Foundations.txt](examples/Foundations.txt), tick the storage consent box, click **Import sources** and dismiss the status. PDF with selectable text, DOCX, PPTX, TXT, Markdown and CSV are supported up to 10 MiB per file.
+2. Tick the file → **Prepare summary** → **Standard Summary** → **Short** → **Generate Summary** → **Save Summary**.
+3. **Smart Adaptive Summary** → enter `0.2` study minutes and `Classification` as Topic 1. Tick **Important for my course**. Generate and compare the two 40-word selections. The adaptive draft includes the definition of classification. Click the paragraph 3 citation to verify it, then save the summary.
+4. In **Study Tools**, select the lecture, consent to saving quiz results and choose **Generate MCQ quiz**. Submit the answers. Under **Flashcards**, select the lecture, click **Add cards**, then **Review due cards**. Flip a card and rate it.
+5. **Audio Notes** → choose a saved summary → **Generate MP3** → play and download. This section appears only after an English Windows desktop voice and the local MP3 encoder pass a synthesis and decoding check. Keep the summary under 6,000 characters for the demo.
+
+## Source map
+
+| Area | Start reading here |
 |---|---|
-|Dashboard|Shows uploaded document counts, saved generated summaries and recent work.|
-|My Documents|Imports, previews, searches, organizes and removes private sources by notebook.|
-|AI Summarizer|Offers Standard Summary, Smart Adaptive Summary, coverage repair, saved notes and PDF, DOCX and TXT exports.|
-|Ask Nukta|Retrieves evidence from selected documents and opens the original passage.|
-|Study Tools|Builds source-based MCQs and flashcards with local scores and review scheduling.|
-|Audio Notes|Generates a downloadable English MP3 from a saved summary when Windows speech and the optional encoder are installed.|
+| Startup and interface | `START_NUKTA.bat`, `backend/app/academic_start.py`, `desktop.py`, `frontend/src/AcademicDashboard.tsx` |
+| Document storage | `backend/app/notebooks.py` and `ingestion.py` extract text and store passages with source locations. `database.py` and `models.py` retain earlier schema definitions for database compatibility. |
+| Standard summary | `extractive.py` scores sentences using a TF-IDF variant. `summarizer.py` reduces long documents in chunks, filters near duplicates and restores source order. |
+| **Adaptive selection** | [adaptive.py](backend/app/adaptive.py) → `compare` and `priority`. [repair.py](backend/app/repair.py) supplies evidence and coverage labels. [Adaptive.tsx](frontend/src/Adaptive.tsx) displays the equal-budget comparison. |
+| Quizzes and flashcards | `questions.py` and `quiz.py` create and grade missing-term MCQs. `cards.py` extracts terms and schedules review using a modified SM-2 rule. |
+| Verified audio | `academic.py`, `speech.ps1` and `narration.py` synthesize local speech, encode MP3 and check decoded audio for silence and duration. |
 
-## Install once on Windows
+## Troubleshooting and privacy
 
-Use Python 3.15, Node.js 24 and local Chrome. Extract the ZIP to a writable folder. Open PowerShell in that folder.
-
-~~~powershell
-Set-Location backend
-python.exe -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-# Optional for Audio Notes
-.\.venv\Scripts\python.exe -m pip install -r requirements-audio.txt
-if (!(Test-Path -LiteralPath '.env')) {
-    $nuktaKey = .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
-    (Get-Content -LiteralPath .env.example) -replace '^JWT_SECRET=$', "JWT_SECRET=$nuktaKey" |
-        Set-Content -LiteralPath .env -Encoding ascii
-}
-Set-Location ..\frontend
-npm.cmd ci --no-audit --no-fund
-~~~
-
-Use an existing virtual environment and .env when working in the original checkout. Keep your database, credentials and downloads private. For a clean rehearsal set DATABASE_PATH to a new absolute path before startup. See the [offline setup guide](docs/OFFLINE_SETUP.md) for a disconnected installation.
-
-## Start and stop
-
-Double-click **START_NUKTA.bat**. It builds the interface, starts the API and static frontend in one local process, waits for database health and opens **http://127.0.0.1:8765**. Keep its window open. Use Ctrl+C to stop. The launcher uses the installed dependencies and creates no account automatically.
-
-### Manual fallback
-
-Run these commands in the project folder. This serves the same build at the same URL.
-
-~~~powershell
-Push-Location frontend
-$env:VITE_NUKTA_FULL_WORKSPACE = '0'
-$env:VITE_NUKTA_EXPERIMENTAL = '0'
-npm.cmd run build
-Pop-Location
-Set-Location backend
-.\.venv\Scripts\python.exe -m app.academic_start
-~~~
-
-If the app cannot connect, confirm that the terminal reports a ready URL and open the same hostname and port. Close any program occupying port 8765 or pass --port 8766 to the launcher in a terminal. API health is at http://127.0.0.1:8765/api/health. See the [installation guide](docs/INSTALLATION_GUIDE.md).
-
-## Demonstrate and defend
-
-- [Six-minute demonstration](docs/UNIVERSITY_DEMO_GUIDE.md) and [sample lecture](examples/Foundations.txt)
-- [Academic SRS](docs/ACADEMIC_SRS.md), [architecture](docs/ACADEMIC_ARCHITECTURE.md) and [user manual](docs/USER_MANUAL.md)
-- [Adaptive algorithm](docs/ADAPTIVE_ALGORITHM.md), [evaluation results](docs/EVALUATION_REPORT.md) and [limitations](docs/RESULTS_LIMITATIONS.md)
-- [Final test report](docs/FINAL_TEST_REPORT.md), [technical viva guide](docs/VIVA_TECHNICAL_GUIDE.md) and [developer guide](docs/DEVELOPER_GUIDE.md)
-
-## Dataset methodology
-
-The frozen benchmark contains 300 records from SciTLDR and arXiv. The evaluation suite replays five published extractive predictions. Four separate labeled educational cases compare TF-IDF and adaptive selection with the same 30-word cap. See the included data manifest and provenance in evaluation/data/dataset_stats.json. Existing datasets and original predictions are preserved. No study with human learners has been conducted.
-
-The academic profile defers live model inference, advanced exam planning, tutoring, Viva Simulator, microphone features, community exchange, interactive maps, Content Studio and commercial distribution. No paid API, cloud inference, external storage or model download is needed.
+- If the browser cannot connect, start the batch file and open the URL printed after **ready**. Check [API health](http://127.0.0.1:8765/api/health). Avoid opening HTML files directly. If the port is occupied, close the previous NUKTA window or run `.\START_NUKTA.bat --port 8766` in PowerShell and use the printed address.
+- If first setup fails, check `python --version` and `npm.cmd --version` and rerun the launcher with internet access. Let the launcher create the secret. A manually created `backend/.env` needs a private random `JWT_SECRET` of at least 32 characters.
+- If audio is hidden, check the installed English desktop voice and local Windows PowerShell access. To retry the encoder install, run `backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-audio.txt` from the project folder and restart.
+- Keep `backend/notes.db`, `.env`, backups, environments and test outputs private. They are excluded from the submission. A fresh extraction has its own accounts and data. Upload the extracted **source folder** to GitHub before running it, or use Git with the supplied `.gitignore`.

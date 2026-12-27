@@ -79,7 +79,7 @@ class GeneratedSummary(BaseModel):
     summary: str
     key_terms: list[KeyTerm]
     key_takeaways: list[str]
-    engine_used: Literal["ollama", "extractive"]
+    engine_used: Literal["extractive"]
     chunk_count: int
     compression_ratio: float
 

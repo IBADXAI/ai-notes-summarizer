@@ -34,7 +34,7 @@ def events(client):
 
 
 def test_intervals_lapse_replay_and_restart(tmp_path, clock):
-    config = Settings(database_path=tmp_path / "reviews.db", jwt_secret="s"*48, ollama_enabled=False)
+    config = Settings(database_path=tmp_path / "reviews.db", jwt_secret="s"*48)
     with TestClient(create_app(config)) as client:
         register(client)
         path = create(client) + "/cards"
@@ -112,21 +112,3 @@ def test_sources_summaries_and_erasure(client, clock):
     client.post("/api/auth/login", json={"email":"learner@example.com","password":"student-pass"})
     assert client.delete(f"/api/summaries/{summary}").status_code == 204
     assert client.get(path).json() == []
-
-
-@pytest.mark.parametrize("kind", ["weak", "errors"])
-def test_quiz_cards(client, clock, kind):
-    register(client)
-    book = create(client)
-    lecture = add(client, book, "lesson.txt", b"Regression is a way to predict a value.").json()["id"]
-    plan = dict(lectures=[lecture], topics=["Regression"], minutes=5, speed=100)
-    generate = book + "/cards/generate"
-    assert client.post(generate, json=dict(kind=kind)).json()["added"] == 0
-    for qtype in ["concept","short","short"]:
-        q = client.post(book + "/learn/start", json=dict(plan=plan, kind=qtype, retain=True)).json()
-        result = client.post(book + "/learn/answer", json=dict(token=q["token"],index=0,answer="incorrect"))
-        assert result.status_code == 200
-    assert client.post(generate, json=dict(kind=kind)).json()["added"] == 1
-    assert client.post(generate, json=dict(kind=kind)).json()["added"] == 0
-    client.delete(book + "/learn")
-    assert not client.get(book + "/cards").json()

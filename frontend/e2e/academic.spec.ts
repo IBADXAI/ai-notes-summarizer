@@ -12,6 +12,8 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   page.setDefaultTimeout(12_000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const outside: string[] = []
+  const pageErrors: string[] = []
+  page.on('pageerror', (error) => pageErrors.push(error.message))
   await page.route('**/*', (r) => {
     const origin = new URL(r.request().url()).origin
     if (origin === baseURL) return r.continue()
@@ -21,19 +23,22 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   const email = randomUUID() + '@example.com'
   const password = 'Test password'
   await page.goto('/signup')
+  await expect(page.getByRole('heading', { name: /Create your account/ })).toBeVisible()
   await page.getByLabel('Full name').fill('Demo Student')
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
   await click(page, 'Create account')
   await expect(tab(page, 'Dashboard')).toBeVisible()
-  await expect(
-    page
-      .getByRole('tablist', { name: 'Study workspace' })
-      .getByRole('tab')
-      .filter({ hasText: /Viva|Exchange|Insights|Exam Intelligence|Content Studio/ }),
-  ).toHaveCount(0)
-  for (const name of ['Dashboard', 'My Documents', 'AI Summarizer', 'Ask Nukta', 'Study Tools'])
-    await expect(tab(page, name)).toBeVisible()
+  await page.reload()
+  await expect(tab(page, 'Dashboard')).toBeVisible()
+  const tabs = page.getByRole('tablist', { name: 'Study workspace' }).getByRole('tab')
+  const core = ['Dashboard', 'My Documents', 'AI Summarizer', 'Study Tools']
+  for (const name of core) await expect(tab(page, name)).toBeVisible()
+  await expect(page.locator('#ask-tab, #ask-panel, .ask-layout')).toHaveCount(0)
+  await expect(page.getByRole('tabpanel', { name: 'Dashboard' })).not.toContainText(
+    /ask a question/i,
+  )
+  await page.screenshot({ path: test.info().outputPath('home.png'), animations: 'disabled' })
   await click(page, 'Upload documents')
   await click(page, 'New notebook')
   await page.getByLabel('Notebook title').fill('Applied ML')
@@ -60,15 +65,9 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await expect(page.getByRole('heading', { name: 'Generated Summary' })).toBeVisible()
   await click(page, 'Save Summary')
   await expect(page.getByRole('button', { name: 'Saved to history' })).toBeVisible()
-  await page.getByText('Review coverage & repair summary', { exact: true }).click()
-  await page
-    .getByLabel('Outline topics, one per line')
-    .fill('Regression\nClassification\nBayesian networks')
-  await click(page, 'Check coverage')
-  await expect(page.getByText('Missing from supplied material').first()).toBeVisible()
-  await page.getByRole('button', { name: 'Restore', exact: true }).first().click()
-  await expect(page.getByRole('heading', { name: 'Revision draft' })).toBeVisible()
-
+  await expect(page.getByText('Review coverage & repair summary')).toHaveCount(0)
+  await expect(page.getByText('Export PDF')).toHaveCount(0)
+  await expect(page.getByText('Evaluation results')).toHaveCount(0)
   await click(page, 'Smart Adaptive Summary')
   await page.getByLabel('Topic 1', { exact: true }).fill('Classification')
   await page.getByLabel('Important for my course').check()
@@ -78,32 +77,26 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
     'Classification',
   )
   await expect(page.getByRole('button', { name: 'Save Summary' })).toBeVisible()
-  const download = page.waitForEvent('download')
-  await click(page, 'Export PDF')
-  expect((await readFile(await (await download).path())).toString('ascii', 0, 4)).toBe('%PDF')
-  for (const format of ['DOCX', 'TXT']) {
-    const pending = page.waitForEvent('download')
-    await click(page, 'Export ' + format)
-    const bytes = await readFile(await (await pending).path())
-    if (format === 'DOCX') expect(bytes.toString('ascii', 0, 2)).toBe('PK')
-    else expect(bytes.toString('utf8')).toContain('Adaptive revision')
-  }
-
-  await tab(page, 'Ask Nukta').click()
-  await page.getByLabel('Foundations.txt', { exact: true }).check()
-  await page.getByLabel('Your question').fill('What is regression?')
-  await click(page, 'Ask')
-  await click(page, 'Foundations.txt · Paragraph 2')
-  await expect(page.getByRole('dialog').locator('mark')).toHaveText(
-    'Regression is a way to predict a numerical value.',
-  )
+  const comparison = page.locator('.comparison-columns')
+  await expect(comparison).toContainText('TF-IDF baseline · 40 words')
+  await expect(comparison).toContainText('Adaptive · 40 words')
+  await expect(comparison.locator('section').first()).not.toContainText('Classification')
+  await expect(comparison.locator('section').last()).toContainText('Classification')
+  await expect(comparison).toContainText('Classification is a way to predict a category.')
+  await comparison.getByRole('button').first().click()
+  await expect(page.getByRole('dialog').locator('mark')).not.toBeEmpty()
   await page.keyboard.press('Escape')
-  await click(page, 'Save as note')
-  await expect(page.getByText('Saved to My Library')).toBeVisible()
-  await page.getByLabel('Ask a follow-up').fill('What is photosynthesis?')
-  await click(page, 'Ask')
-  await expect(page.getByText(/Insufficient evidence/)).toBeVisible()
+  await click(page, 'Save Summary')
+  await expect(page.getByRole('button', { name: 'Saved to history' })).toBeVisible()
+  await page.screenshot({
+    path: test.info().outputPath('adaptive.png'),
+    fullPage: true,
+    animations: 'disabled',
+  })
 
+  await page.setViewportSize({ width: 375, height: 812 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+  await page.setViewportSize({ width: 1280, height: 720 })
   await tab(page, 'Study Tools').click()
   await page.getByLabel('Foundations.txt', { exact: true }).check()
   await page.getByLabel(/Save this quiz/).check()
@@ -115,10 +108,20 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   expect(total).toBeGreaterThan(1)
   for (let i = 0; i < total; i++) {
     await expect(progress).toHaveAttribute('value', String(i))
-    await quiz.getByRole('radio').first().check()
+    const prompt = await quiz.locator('h3').innerText()
+    const term = prompt.includes('numerical')
+      ? 'Regression'
+      : prompt.includes('category')
+        ? 'Classification'
+        : prompt.includes('measurable')
+          ? 'feature'
+          : 'label'
+    await quiz.getByRole('radio', { name: term, exact: true }).check()
     await click(page, 'Submit answer')
   }
-  await expect(quiz.getByText(new RegExp('correct from ' + total + ' attempts'))).toBeVisible()
+  await expect(
+    quiz.getByText(new RegExp(total + ' correct from ' + total + ' attempts')),
+  ).toBeVisible()
   await click(page, 'Flashcards')
   await click(page, 'Create a card')
   await page.getByLabel('Front', { exact: true }).fill('Feature')
@@ -133,10 +136,11 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await page.keyboard.press('Escape')
   await page.getByLabel('Generate cards from').selectOption({ label: 'Foundations.txt' })
   await click(page, 'Add cards')
-  await expect(page.getByText(/Added \d+ cards?\./)).toBeVisible()
+  await expect(page.getByText(/Added [1-9]\d* cards?\./)).toBeVisible()
 
   if (process.env.NUKTA_VERIFY_AUDIO === '1') await expect(tab(page, 'Audio Notes')).toBeVisible()
   if (await tab(page, 'Audio Notes').count()) {
+    await expect(tabs).toHaveText([...core, 'Audio Notes'])
     await tab(page, 'Audio Notes').click()
     await page.getByLabel('Saved summary').selectOption({ label: 'Applied ML' })
     await click(page, 'Generate MP3')
@@ -152,7 +156,18 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
     await audio.evaluate((el) => (el as HTMLAudioElement).pause())
     const mp3 = page.waitForEvent('download')
     await page.getByRole('link', { name: 'Download MP3' }).click()
-    expect((await mp3).suggestedFilename()).toBe('nukta-summary.mp3')
+    const download = await mp3
+    expect(download.suggestedFilename()).toBe('nukta-summary.mp3')
+    const bytes = await readFile(await download.path())
+    expect(bytes.length).toBeGreaterThan(1000)
+    expect(await audio.evaluate((el) => (el as HTMLAudioElement).duration)).toBeGreaterThan(1)
+    await download.saveAs(test.info().outputPath('nukta-summary.mp3'))
+    await page.getByLabel('Saved summary').selectOption({ label: 'Applied ML · Adaptive revision' })
+    await click(page, 'Generate MP3')
+    await expect(audio).toBeVisible({ timeout: 45000 })
+    await expect
+      .poll(() => audio.evaluate((el) => (el as HTMLAudioElement).duration))
+      .toBeGreaterThan(1)
   }
 
   await tab(page, 'Dashboard').click()
@@ -161,17 +176,28 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
     .getByRole('listitem')
     .filter({ hasText: 'Foundations.txt' })
   await expect(recent).toBeVisible()
-  await page.screenshot({ path: test.info().outputPath('academic-v1-desktop.png'), animations: 'disabled' })
+  await page.screenshot({
+    path: test.info().outputPath('academic-v1-desktop.png'),
+    animations: 'disabled',
+  })
   await page.setViewportSize({ width: 375, height: 812 })
   await click(page, 'Switch to dark mode')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
   for (const control of await page.getByRole('tab').all()) await expect(control).toBeInViewport()
-  await page.screenshot({ path: test.info().outputPath('academic-v1-phone.png'), animations: 'disabled' })
+  await page.screenshot({
+    path: test.info().outputPath('academic-v1-phone.png'),
+    animations: 'disabled',
+  })
   await click(page, 'Log out')
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
   await click(page, 'Log in')
   await expect(recent).toBeVisible()
+  await click(page, 'Applied ML · Adaptive revision')
+  await expect(page.getByRole('dialog')).toContainText(
+    'Classification is a way to predict a category.',
+  )
+  await page.keyboard.press('Escape')
   await tab(page, 'My Documents').click()
   await click(page, /^Open .*Applied ML/)
   await page.getByLabel('Select Syllabus.txt').check()
@@ -179,4 +205,30 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await click(page, 'Confirm removal')
   await expect(page.getByLabel('Select Syllabus.txt')).toHaveCount(0)
   expect(outside).toEqual([])
+  expect(pageErrors).toEqual([])
+})
+
+test('session retry recovers and an unavailable voice stays hidden', async ({ page }) => {
+  await page.route('**/api/auth/session', (route) => route.abort(), { times: 1 })
+  await page.goto('/login')
+  await expect(page.getByRole('alert')).toContainText('START_NUKTA.bat')
+  await click(page, 'Try again')
+  await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeVisible()
+  await page.route('**/api/academic/narrators', (route) => route.fulfill({ json: [] }))
+  const voices = page.waitForResponse('**/api/academic/narrators')
+  await page.goto('/signup')
+  await page.getByLabel('Full name').fill('Local Student')
+  await page.getByLabel('Email address').fill(randomUUID() + '@example.com')
+  await page.getByLabel('Password', { exact: true }).fill('Another test password')
+  await click(page, 'Create account')
+  await voices
+  await expect(page.getByRole('tab')).toHaveText([
+    'Dashboard',
+    'My Documents',
+    'AI Summarizer',
+    'Study Tools',
+  ])
+  await expect(tab(page, 'Audio Notes')).toHaveCount(0)
+  await tab(page, 'My Documents').click()
+  await expect(page.getByRole('button', { name: 'New notebook' })).toBeVisible()
 })

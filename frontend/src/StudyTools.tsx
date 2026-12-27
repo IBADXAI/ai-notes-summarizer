@@ -5,7 +5,6 @@ import { useRows, type Book, type Source } from './Notebooks'
 import type { History } from './useSavedNotes'
 import './exam.css'
 
-const noop = () => {}
 export default function StudyTools({
   history,
   openDocs,
@@ -83,15 +82,7 @@ function Practice({ book, history }: { book: Book; history: History }) {
           </label>
         ))}
       </fieldset>
-      <Learning
-        path={path + '/learn'}
-        history={history}
-        practice={ids}
-        plan={null}
-        topics={[]}
-        setTaking={setTaking}
-        refresh={noop}
-      />
+      <Learning path={path + '/learn'} history={history} practice={ids} setTaking={setTaking} />
     </>
   )
 }

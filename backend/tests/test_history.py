@@ -1,9 +1,5 @@
 import sqlite3
-from io import BytesIO
 
-import pymupdf
-import pytest
-from docx import Document
 from fastapi.testclient import TestClient
 
 from app.config import Settings
@@ -36,7 +32,7 @@ def signup(client, email):
     return result.json()
 
 
-def test_history_and_exports_are_owner_only(client):
+def test_history_are_owner_only(client):
     owner = signup(client, "owner@example.com")
     created = client.post(BASE, json=NOTE)
     assert created.status_code == 201
@@ -48,17 +44,12 @@ def test_history_and_exports_are_owner_only(client):
     assert client.get(url).json() == row
     assert client.get(BASE).json() == [row]
     client.post("/api/auth/logout")
-    for fmt in ("pdf", "docx", "txt"):
-        assert client.get(f"{url}/export/{fmt}").status_code == 401
-        assert client.post(f"{BASE}/export/{fmt}", json=NOTE).status_code == 401
-
+    assert client.get(url).status_code == 401
     other = signup(client, "other@example.com")
     assert client.get(BASE).json() == []
     assert client.post(BASE, json={**NOTE, "user_id": owner["id"]}).status_code == 422
     assert client.get(url).status_code == 404
     assert client.patch(url, json={"title": "changed"}).status_code == 404
-    for fmt in ("pdf", "docx", "txt"):
-        assert client.get(f"{url}/export/{fmt}").status_code == 404
     assert client.delete(url).status_code == 404
     personal = client.post(BASE, json={"title": "Private", "summary": "Other user"}).json()
     assert personal["user_id"] == other["id"]
@@ -69,58 +60,6 @@ def test_history_and_exports_are_owner_only(client):
     assert client.get(url).json() == row
     assert client.delete(f"{BASE}/{personal['id']}").status_code == 404
     assert client.delete(url).status_code == 204
-    assert client.get(f"{url}/export/pdf").status_code == 404
-
-
-@pytest.mark.parametrize("fmt,mime", [
-    ("pdf", "application/pdf"),
-    ("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
-    ("txt", "text/plain"),
-])
-def test_downloads_round_trip_with_and_without_saving(client, fmt, mime):
-    signup(client, "export@example.com")
-    draft = client.post(f"{BASE}/export/{fmt}", json=NOTE)
-    assert client.get(BASE).json() == []
-    row = client.post(BASE, json=NOTE).json()
-    saved = client.get(f"{BASE}/{row['id']}/export/{fmt}")
-    for result in (draft, saved):
-        assert result.status_code == 200
-        assert result.headers["content-type"].startswith(mime)
-        assert result.headers["cache-control"] == "no-store"
-        assert "attachment;" in result.headers["content-disposition"]
-        assert f".{fmt}" in result.headers["content-disposition"]
-        if fmt == "pdf":
-            with pymupdf.open(stream=result.content, filetype="pdf") as pdf:
-                text = "\n".join(page.get_text() for page in pdf)
-        elif fmt == "docx":
-            text = "\n".join(p.text for p in Document(BytesIO(result.content)).paragraphs)
-        else:
-            text = result.content.decode("utf-8")
-        for value in (NOTE["title"], "Water enters the soil.", "Runoff can decrease.",
-                      "Infiltration", "Movement of water into soil.", "Trees can slow runoff."):
-            assert value in text
-        assert NOTE["source_snippet"] not in text
-        if fmt == "docx":
-            doc = Document(BytesIO(result.content))
-            assert "Nukta" in doc.core_properties.author
-            assert "Nukta" in doc.sections[0].footer.paragraphs[0].text
-        else:
-            assert "Nukta" in text
-
-
-def test_export_validation_and_multilingual_pagination(client):
-    signup(client, "pdf@example.com")
-    assert client.post(f"{BASE}/export/html", json=NOTE).status_code == 422
-    assert client.post(BASE, json={**NOTE, "source_snippet": "x" * 501}).status_code == 422
-    content = "α < β & 東京\n" + "A paragraph of field notes.\n" * 120 + "Final paragraph."
-    response = client.post(f"{BASE}/export/pdf", json={
-        **NOTE, "title": "../Bad\r\nName", "content": content,
-    })
-    assert "\r" not in response.headers["content-disposition"]
-    with pymupdf.open(stream=response.content, filetype="pdf") as pdf:
-        assert len(pdf) > 1
-        assert "α < β & 東京" in pdf[0].get_text()
-        assert "Final paragraph." in "".join(p.get_text() for p in pdf)
 
 
 def test_legacy_summary_survives_two_startups(tmp_path):
@@ -145,4 +84,3 @@ def test_legacy_summary_survives_two_startups(tmp_path):
     with TestClient(create_app(config)) as second:
         second.post("/api/auth/login", json={"email": "old@example.com", "password": "passphrase"})
         assert second.get(f"{BASE}/32").json() == old
-        assert second.get(f"{BASE}/32/export/txt").status_code == 200

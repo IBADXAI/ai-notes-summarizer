@@ -1,34 +1,26 @@
 @echo off
 setlocal
-cd /d "%~dp0"
-if not exist "backend\.venv\Scripts\python.exe" (
-  echo The backend environment is missing. Install the dependencies in README.md first.
-  pause
-  exit /b 1
-)
-if not exist "frontend\node_modules\.bin\vite.cmd" (
-  echo The frontend dependencies are missing. Run npm.cmd ci in the frontend folder.
-  pause
-  exit /b 1
-)
-set "VITE_NUKTA_FULL_WORKSPACE=0"
-set "VITE_NUKTA_EXPERIMENTAL=0"
-echo Building the local academic interface...
-pushd "frontend"
-call npm.cmd run build
+cd /d "%~dp0backend" || goto failed
+title NUKTA Academic
+echo Starting NUKTA Academic...
+if exist ".venv\Scripts\python.exe" goto run
+echo Preparing the local Python environment for first use...
+where.exe py.exe >nul 2>&1
 if errorlevel 1 (
-  popd
-  echo The interface build failed. See the messages above.
-  pause
-  exit /b 1
+  python.exe -m venv .venv
+) else (
+  py.exe -3 -m venv .venv
 )
-popd
-pushd "backend"
-".venv\Scripts\python.exe" -m app.academic_start %*
-if errorlevel 1 (
-  popd
-  echo Startup failed. See the message above and the troubleshooting steps in README.md.
-  pause
-  exit /b 1
-)
-popd
+if errorlevel 1 goto failed
+
+:run
+".venv\Scripts\python.exe" -u -m app.academic_start %*
+if errorlevel 1 goto failed
+exit /b 0
+
+:failed
+echo.
+echo NUKTA could not start. Check the message above and README.md.
+echo First setup requires Python, Node.js with npm, and an internet connection.
+if not defined NUKTA_TEST_RUN pause
+exit /b 1

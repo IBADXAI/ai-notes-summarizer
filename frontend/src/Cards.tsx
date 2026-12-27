@@ -32,9 +32,7 @@ export default function Cards({ history, openBooks }: { history: History; openBo
   return (
     <section className="exam cards">
       <div className="heading-row">
-        <h1 className="page-title">
-          Flashcards<span>.</span>
-        </h1>
+        <h2 className="workspace-heading">Flashcards</h2>
         {book && (
           <select
             aria-label="Flashcard notebook"
@@ -55,7 +53,7 @@ export default function Cards({ history, openBooks }: { history: History; openBo
           <Layers size={42} className="mx-auto" />
           <h2>Keep your review schedule in a notebook</h2>
           <button className="primary-button mt-5" onClick={openBooks}>
-            Open My Notebooks
+            Open My Documents
           </button>
         </div>
       )}
@@ -200,7 +198,7 @@ function Collection({ book, history }: { book: Book; history: History }) {
         <h2 className="workspace-heading">Build your collection</h2>
         <p>
           Add quoted passages and terms to this notebook. Duplicates are skipped. Removing the
-          linked source, summary or quiz attempt removes its cards and ratings.
+          linked source or summary removes its cards and ratings.
         </p>
         {files.status}
         <form
@@ -222,16 +220,12 @@ function Collection({ book, history }: { book: Book; history: History }) {
                 </option>
               ))}
             </optgroup>
-            <optgroup label="My Library">
+            <optgroup label="Saved summaries">
               {history.notes?.map((n) => (
                 <option key={n.id} value={'summary:' + n.id}>
                   {n.title}
                 </option>
               ))}
-            </optgroup>
-            <optgroup label="Graded practice">
-              <option value="errors">Incorrect responses</option>
-              <option value="weak">Weak topics</option>
             </optgroup>
           </select>
           <button className="secondary-button" disabled={busy}>
@@ -239,8 +233,7 @@ function Collection({ book, history }: { book: Book; history: History }) {
           </button>
         </form>
         <p>
-          Uses up to 300 sentences from a file or summary, or the last 500 quiz responses. Check
-          generated cards before studying.
+          Uses up to 300 sentences from a file or summary. Check generated cards before studying.
         </p>
         {notice && <p role="status">{notice}</p>}
         {!editing && !confirm && problem}

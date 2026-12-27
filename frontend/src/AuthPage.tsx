@@ -58,7 +58,7 @@ export default function AuthPage({ mode, onSuccess }: AuthProps) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    document.title = action + ' | Nukta · AI Notes Summarizer'
+    document.title = action + ' | NUKTA Academic'
   }, [action])
 
   async function submit(event: FormEvent<HTMLFormElement>) {

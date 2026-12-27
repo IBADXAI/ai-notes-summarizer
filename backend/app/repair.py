@@ -1,30 +1,16 @@
-"""Explainable, extractive coverage analysis and budgeted repairs."""
-
+"""Sentence segmentation and evidence for adaptive summarization and quizzes."""
 import re
 from dataclasses import dataclass
-from typing import Annotated, Literal
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
-from pydantic import Field, StringConstraints
+from fastapi import HTTPException
+from pydantic import StringConstraints
 
-from .auth import CurrentUser
-from .extractive import SUBJECT, WORD, keywords, rank
-from .schemas import Content, Input
-from .summarizer import OUTCOME, heavy_slot
+from .extractive import SUBJECT, WORD, keywords
 
-router = APIRouter(prefix="/api/summarize", tags=["Source coverage"])
 Topic = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 FORMULA = re.compile(r"[A-Za-z]\w*(?:\([^)]{1,40}\))?\s*=\s*[-+\w(√∑]")
 SPLIT = re.compile(r"(?<=[.!?。！？])\s+")
-
-
-class Review(Input):
-    text: str = Field(min_length=1, max_length=2_000_000)
-    original: Content
-    topics: list[Topic] = Field(default_factory=list, max_length=40)
-    restore: list[Topic] | None = Field(default=None, max_length=80)
-    budget: int = Field(ge=1, le=10000)
-    mode: Literal["repair", "definitions", "formulas", "topic", "chapters", "executive", "exam"] = "repair"
 
 
 @dataclass(frozen=True)
@@ -99,66 +85,3 @@ def coverage(sentences: list[Sentence], original: str, topics: list[str]) -> lis
         report.append({"topic": topic, "state": state, "reason": reason,
                        "evidence": evidence(supporting) if supporting and state != "Uncertain" else None})
     return report
-
-
-def prose_words(original):
-    return len(re.sub(r"^(?:## [^\n]*|- )", "", original, flags=re.M).split())
-
-
-def review(data: Review):
-    sentences = segment(data.text)
-    if not sentences:
-        raise HTTPException(422, "No bounded, readable sentences to review.")
-    report = coverage(sentences, data.original, data.topics)
-    original_count = prose_words(data.original)
-    remaining = data.budget - (original_count if data.mode == "repair" else 0)
-    if remaining < 0:
-        raise HTTPException(422, f"Allow at least {original_count} words to keep the original.")
-    if data.mode == "repair":
-        eligible = {r["topic"]: r["evidence"] for r in report if r["state"] in (
-            "Partially covered", "Omitted from summary"
-        )}
-        order = list(eligible) if data.restore is None else data.restore
-        candidates = [eligible[topic] for topic in order if topic in eligible]
-    else:
-        order = rank([s.text for s in sentences], " ".join(data.topics))
-        ranked = [sentences[i] for i in order]
-        if data.mode == "definitions":
-            ranked = [s for s in ranked if s.subject]
-        elif data.mode == "formulas":
-            ranked = [s for s in ranked if FORMULA.search(s.text)]
-        elif data.mode == "topic":
-            ranked = [s for s in ranked if any(normalize(t) in normalize(s.text) for t in data.topics)]
-        elif data.mode == "chapters":
-            ranked = list({s.section: s for s in reversed(ranked)}.values())
-            ranked.sort(key=lambda s: s.line)
-        elif data.mode == "executive":
-            ranked.sort(key=lambda s: not OUTCOME.search(s.text))
-            ranked = ranked[:5]
-        elif data.mode == "exam":
-            ranked.sort(key=lambda s: (not any(normalize(t) in normalize(s.text) for t in data.topics),
-                                       not (s.subject or FORMULA.search(s.text))))
-        candidates = [evidence(s) for s in ranked if len(s.text.split()) >= 3 or FORMULA.search(s.text)]
-    chosen, seen = [], set()
-    for item in candidates:
-        quote = item["quote"]
-        size = len(quote.split())
-        if quote in seen or size > remaining:
-            continue
-        chosen.append(item)
-        seen.add(quote)
-        remaining -= size
-        if remaining == 0 or len(chosen) >= 100:
-            break
-    return {"concepts": report, "items": chosen, "original_words": original_count,
-            "words": data.budget - remaining}
-
-
-@router.post("/review")
-def analyze(data: Review, _user: CurrentUser):
-    if not heavy_slot.acquire(timeout=2):
-        raise HTTPException(409, "Another local task is active. Retry shortly.")
-    try:
-        return review(data)
-    finally:
-        heavy_slot.release()

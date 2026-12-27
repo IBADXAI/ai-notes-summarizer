@@ -77,7 +77,7 @@ export default function AudioNotes({ history }: { history: History }) {
               </select>
             </label>
             <p className="my-3">
-              Uses an installed English desktop voice. Download the MP3 to keep a copy.
+              English voice · Up to 6,000 characters. Download the MP3 before leaving this tab.
             </p>
             <button className="primary-button" disabled={pending || !selected}>
               Generate MP3

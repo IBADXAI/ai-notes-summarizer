@@ -5,12 +5,9 @@ import Modal from './Modal'
 import CopyButton from './CopyButton'
 import { sample } from './sample'
 import { readingTime } from './metrics'
-import { useReadingSpeed } from './Settings'
-import SummaryWorkspace from './SummaryWorkspace'
 import type { History } from './useSavedNotes'
 import type { TextPreview } from './useTextPreview'
 import './notebooks.css'
-import { showExperiments } from './features'
 
 export type Book = {
   id: number
@@ -137,7 +134,9 @@ function BookEditor({
           method: book ? 'PUT' : 'POST',
           body: JSON.stringify({
             ...Object.fromEntries(form),
-            pinned: form.has('pinned'),
+            color: book?.color,
+            cover: book?.cover,
+            pinned: book?.pinned,
             archived: form.has('archived'),
           }),
         })
@@ -151,22 +150,6 @@ function BookEditor({
         Subject
         <input name="subject" maxLength={100} defaultValue={book?.subject} />
       </label>
-      <label>
-        Cover inscription
-        <input name="cover" placeholder="ML 101" maxLength={8} defaultValue={book?.cover} />
-      </label>
-      <label>
-        Cover colour
-        <select name="color" defaultValue={book?.color ?? 'navy'}>
-          <option value="navy">Navy</option>
-          <option value="clay">Terracotta</option>
-          <option value="green">Pine</option>
-          <option value="ink">Ink</option>
-        </select>
-      </label>
-      <label>
-        <input type="checkbox" name="pinned" defaultChecked={book?.pinned} /> Pin to the top
-      </label>
       {book && (
         <label>
           <input type="checkbox" name="archived" defaultChecked={book.archived} /> Archive notebook
@@ -178,12 +161,12 @@ function BookEditor({
 
 export default function Notebooks({
   history,
-  onLogout,
   summarize,
+  onRemoved,
 }: {
   history: History
-  onLogout: () => void
-  summarize?: (preview: TextPreview, book: Book) => void
+  onRemoved: (id: number) => void
+  summarize: (preview: TextPreview, book: Book) => void
 }) {
   const books = useRows<Book>(base, history)
   const [query, setQuery] = useState('')
@@ -207,10 +190,9 @@ export default function Notebooks({
     return (
       <Binder
         book={open}
-        books={books.rows!}
         history={history}
-        onLogout={onLogout}
         summarize={summarize}
+        onRemoved={onRemoved}
         back={() => {
           setOpen(undefined)
           books.refresh()
@@ -221,7 +203,7 @@ export default function Notebooks({
     <section className="notebooks">
       <div className="heading-row">
         <h1 className="page-title">
-          {summarize ? 'My Documents' : 'My Notebooks'}
+          My Documents
           <span>.</span>
         </h1>
         <button className="primary-button" onClick={() => setEditing('new')}>
@@ -255,11 +237,13 @@ export default function Notebooks({
           <p>
             {query || archived
               ? 'Change your search or archive filter.'
-              : 'Create a notebook to keep lecture sources together on this computer.'}
+              : 'Create a notebook, then open it to upload your lecture.'}
           </p>
         </div>
       )}
-      {Boolean(visible?.length) && <p className="eyebrow">Pinned first · Recently opened</p>}
+      {Boolean(visible?.length) && (
+        <p className="eyebrow">Open a notebook to upload or select documents</p>
+      )}
       {visible?.map((book) => (
         <article key={book.id} className="book-line">
           <button onClick={() => enter(book)} className="book-open">
@@ -301,12 +285,14 @@ export default function Notebooks({
             setRemoving(undefined)
             books.refresh()
           }}
-          submit={() => api(base + '/' + removing.id, { method: 'DELETE' })}
+          submit={async () => {
+            await api(base + '/' + removing.id, { method: 'DELETE' })
+            onRemoved(removing.id)
+          }}
         >
           <p>
-            Delete “{removing.title}”, its sources, conversations, exam data, viva records, audio,
-            studio drafts, map reviews, imported packs and flashcards? Separately saved summaries,
-            approved contributions and jobs will remain.
+            Delete “{removing.title}” and all its documents, quiz results and flashcards? Separately
+            saved summaries will remain.
           </p>
         </Action>
       )}
@@ -341,9 +327,9 @@ function Importer({
   function choose(files: File[]) {
     if (busy || !files.length) return
     if (files.length > 20) return setError('Choose up to 20 files at once.')
-    if (!showExperiments && files.some((file) => /\.wav$/i.test(file.name))) {
+    if (files.some((file) => !/\.(pdf|docx|pptx|md|txt|csv)$/i.test(file.name))) {
       setBatch([])
-      return setError('Lecture transcription is unavailable in the academic edition.')
+      return setError('Choose PDF, DOCX, PPTX, TXT, Markdown or CSV documents.')
     }
     setAgreed(false)
     setError('')
@@ -391,10 +377,7 @@ function Importer({
         multiple
         ref={picker}
         aria-label="Source files"
-        accept={
-          '.pdf,.docx,.pptx,.md,.txt,.csv,.png,.jpg,.jpeg,.py,.js,.jsx,.ts,.tsx,.java,.c,.h,.cpp,.cs,.go,.rs,.rb,.sql' +
-          (showExperiments ? ',.wav' : '')
-        }
+        accept=".pdf,.docx,.pptx,.md,.txt,.csv"
         onChange={(e) => {
           choose(Array.from(e.target.files ?? []))
           e.target.value = ''
@@ -412,11 +395,7 @@ function Importer({
       >
         <Upload size={20} /> Drop files here or browse
       </button>
-      <p>
-        PDF, DOCX, PPTX, Markdown, TXT, CSV, PNG and JPEG · 10 MiB each. Images need Windows OCR.{' '}
-        {showExperiments && 'WAV needs local whisper.cpp. '}Python, JS, TS, Java, C, C++, C#, Go,
-        Rust, Ruby and SQL files are read as text only. Remove credentials before import.
-      </p>
+      <p>PDF with selectable text, DOCX, PPTX, TXT, Markdown or CSV · 10 MiB each</p>
       <button
         disabled={busy}
         className="workspace-action"
@@ -477,44 +456,17 @@ function Importer({
   )
 }
 
-function Reader({
-  preview,
-  path,
-  history,
-  close,
-}: {
-  preview: Preview
-  path: string
-  history: History
-  close: () => void
-}) {
-  const speed = useReadingSpeed()
+function Reader({ preview, close }: { preview: Preview; close: () => void }) {
   const [query, setQuery] = useState('')
   const { parts, source } = preview
   const text = parts.map((part) => part.text).join('\n')
-  const [draft, setDraft] = useState(text)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
-  async function correct() {
-    setPending(true)
-    try {
-      await api(path + '/' + source.id + '/ocr', {
-        method: 'PUT',
-        body: JSON.stringify({ text: draft }),
-      })
-      close()
-    } catch (err) {
-      setError(history.handleError(err))
-      setPending(false)
-    }
-  }
   const filtered = parts.filter((part) => matches(part.text, query))
   return (
-    <Modal title={source.filename} close={close} locked={pending}>
+    <Modal title={source.filename} close={close}>
       <div className="book-reader">
         <p>
           {source.word_count} words · {source.character_count} characters · {source.byte_count}{' '}
-          bytes · {readingTime(source.word_count, speed)} read
+          bytes · {readingTime(source.word_count)} read
         </p>
         <div className="book-tools">
           <input
@@ -526,36 +478,6 @@ function Reader({
           />
           <CopyButton text={text} />
         </div>
-        {source.ocr && (
-          <details>
-            <summary>
-              Review OCR · {source.corrected ? 'Manually edited' : 'Confidence unavailable'}
-            </summary>
-            <p>
-              Check the transcription against the image. Saving replaces the extracted text and
-              removes conversations, exam plans, quiz history, viva records, audio, studio drafts,
-              map reviews and flashcards that reference this source.
-            </p>
-            <textarea
-              aria-label="Correct transcription"
-              rows={8}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-            />
-            <button
-              className="secondary-button"
-              disabled={pending || draft === text}
-              onClick={correct}
-            >
-              Save correction
-            </button>
-            {error && (
-              <p role="alert" className="error">
-                {error}
-              </p>
-            )}
-          </details>
-        )}
         {filtered.length === 0 && <p>No matching passages.</p>}
         {filtered.map((part) => (
           <article key={part.id}>
@@ -570,32 +492,28 @@ function Reader({
 
 function Binder({
   book,
-  books,
   history,
   back,
-  onLogout,
   summarize,
+  onRemoved,
 }: {
   book: Book
-  books: Book[]
   history: History
   back: () => void
-  onLogout: () => void
-  summarize?: (preview: TextPreview, book: Book) => void
+  onRemoved: (id: number) => void
+  summarize: (preview: TextPreview, book: Book) => void
 }) {
   const path = base + '/' + book.id
   const files = useRows<Source>(path + '/sources', history)
   const [query, setQuery] = useState('')
   const [ids, setIds] = useState<number[]>([])
   const [preview, setPreview] = useState<Preview>()
-  const [combined, setCombined] = useState<TextPreview>()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [importing, setImporting] = useState(false)
-  const [action, setAction] = useState<'organize' | 'remove'>()
+  const [removing, setRemoving] = useState(false)
   const selected = files.rows?.filter((f) => ids.includes(f.id)) ?? []
   function select(next: number[]) {
-    setCombined(undefined)
     setIds(next)
     setError('')
   }
@@ -609,8 +527,7 @@ function Binder({
           method: 'POST',
           body: JSON.stringify({ ids }),
         })
-        if (summarize) summarize(source, book)
-        else setCombined(source)
+        summarize(source, book)
       }
     } catch (err) {
       setError(history.handleError(err))
@@ -693,110 +610,35 @@ function Binder({
             <button
               className="workspace-action"
               disabled={loading}
-              onClick={() => setAction('organize')}
-            >
-              Organize
-            </button>
-            <button
-              className="workspace-action"
-              disabled={loading}
-              onClick={() => setAction('remove')}
+              onClick={() => setRemoving(true)}
             >
               Remove
             </button>
-            <button className="secondary-button" disabled={loading} onClick={() => read()}>
+            <button className="primary-button" disabled={loading} onClick={() => read()}>
               Prepare summary
             </button>
           </div>
-          {combined && (
-            <SummaryWorkspace
-              preview={combined}
-              file={null}
-              history={history}
-              notebook={book.title}
-              notebookId={book.id}
-              onLogout={onLogout}
-            />
-          )}
         </>
       )}
-      {preview && (
-        <Reader
-          history={history}
-          preview={preview}
-          path={path + '/sources'}
-          close={() => {
-            setPreview(undefined)
-            files.refresh()
-            if (preview.source.ocr) setCombined(undefined)
-          }}
-        />
-      )}
-      {action && (
+      {preview && <Reader preview={preview} close={() => setPreview(undefined)} />}
+      {removing && (
         <Action
-          title={action === 'organize' ? 'Organize sources' : 'Remove sources?'}
-          confirm={action === 'organize' ? 'Apply changes' : 'Confirm removal'}
+          title="Remove sources?"
+          confirm="Confirm removal"
           history={history}
-          close={() => setAction(undefined)}
-          submit={async (form) => {
-            const body =
-              action === 'remove'
-                ? { ids }
-                : {
-                    ids,
-                    destination: Number(form.get('destination')),
-                    folder: form.get('folder'),
-                    tags: String(form.get('tags'))
-                      .split(',')
-                      .map((s) => s.trim())
-                      .filter(Boolean),
-                  }
-            await api(path + '/' + action, { method: 'POST', body: JSON.stringify(body) })
+          close={() => setRemoving(false)}
+          submit={async () => {
+            await api(path + '/remove', { method: 'POST', body: JSON.stringify({ ids }) })
             select([])
+            onRemoved(book.id)
             files.refresh()
           }}
         >
           <p>{selected.map((s) => s.filename).join(', ')}</p>
-          {action === 'remove' ? (
-            <p>
-              This deletes the selected sources, their extracted text, linked conversations, exam
-              plans, quiz history, viva records, audio, studio drafts, map reviews and flashcards.
-              Saved summaries and jobs stay separate.
-            </p>
-          ) : (
-            <>
-              <p>
-                Replace folder and tags on all selected sources. Moving to another notebook deletes
-                linked conversations, exam plans, quiz history, viva records, audio, studio drafts,
-                map reviews and flashcards.
-              </p>
-              <label>
-                Notebook
-                <select name="destination" defaultValue={book.id}>
-                  {books.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Folder
-                <input
-                  name="folder"
-                  maxLength={80}
-                  defaultValue={selected.length === 1 ? selected[0].folder : ''}
-                />
-              </label>
-              <label>
-                Tags, separated by commas
-                <input
-                  name="tags"
-                  defaultValue={selected.length === 1 ? selected[0].tags.join(', ') : ''}
-                />
-              </label>
-            </>
-          )}
+          <p>
+            Removing documents also deletes their linked quiz results and flashcards. Saved
+            summaries stay separate.
+          </p>
         </Action>
       )}
     </section>

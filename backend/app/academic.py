@@ -1,20 +1,15 @@
 """Small academic entry points over the existing owned study services."""
 import re
+from functools import lru_cache
 from threading import Event
-from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Response
-from pydantic import Field
 from sqlalchemy import func, select
 
-from . import narration, quiz
-from .adaptive import readable
+from . import narration
 from .auth import CurrentUser
 from .database import Database
-from .exam import Plan
 from .models import Notebook, Source, Summary
-from .notebooks import Book, Selection, combine
-from .repair import coverage
 from .summaries import OwnedSummary
 from .summarizer import heavy_slot
 
@@ -35,28 +30,18 @@ def dashboard(user: CurrentUser, db: Database):
     }
 
 
-class Practice(Selection):
-    retain: Literal[True]
-    limit: int = Field(default=5, ge=1, le=10)
-
-
-@router.post("/notebooks/{book_id}/learn/practice")
-def practice(data: Practice, book: Book, db: Database, user: CurrentUser):
-    raw = combine(Selection(ids=data.ids), book, db)
-    if len(raw["text"]) > 500_000:
-        raise HTTPException(413, "Select fewer documents for a quiz.")
-    topics = [row["topic"] for row in coverage(readable(raw["text"]), "", []) if row["evidence"]]
-    if len(topics) < 2:
-        raise HTTPException(422, "Choose notes that define at least two distinct study concepts.")
-    plan = Plan(lectures=data.ids, topics=topics, minutes=1, speed=200)
-    return quiz.start_quiz(quiz.Start(plan=plan, kind="choice", limit=data.limit,
-                                 delayed=True, retain=True), book, db, user)
-
-
+@lru_cache(maxsize=1)
 def english_voices():
-    narration.encoder()
-    return [v["name"] for v in narration.installed()
-            if re.match(r"en(?:-|$)", v["culture"], re.I)]
+    # Check the entire path once before exposing Audio Notes on this PC.
+    try:
+        narration.encoder()
+        for voice in narration.installed():
+            if re.match(r"en(?:-|$)", voice["culture"], re.I):
+                narration.render("Study notes.", voice["name"], Event())
+                return [voice["name"]]
+    except (HTTPException, OSError, ValueError):
+        pass
+    return []
 
 
 @router.get("/academic/narrators")
@@ -74,10 +59,9 @@ def speak_summary(summary: OwnedSummary):
             raise HTTPException(422, "Choose a summary with up to 6,000 characters of readable text.")
         voices = english_voices()
         if not voices:
-            raise HTTPException(503, "Install an English Windows desktop voice first.")
-        _, tracks = narration.render([{"text": text, "voice": voices[0], "chapter": "Summary"}],
-                                     0, 0, {}, Event())
-        return Response(tracks[0], media_type="audio/mpeg",
+            raise HTTPException(503, "Check the English Windows voice and MP3 encoder, then restart NUKTA.")
+        mp3 = narration.render(text, voices[0], Event())
+        return Response(mp3, media_type="audio/mpeg",
                         headers={"Content-Disposition": 'attachment; filename="nukta-summary.mp3"'})
     finally:
         heavy_slot.release()

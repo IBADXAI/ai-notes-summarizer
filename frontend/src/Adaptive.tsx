@@ -1,80 +1,62 @@
 import { useRef, useState } from 'react'
 import { api } from './api'
-import { Citation, type Quote } from './Repair'
+import { Citation, type Quote } from './Citation'
 import SummaryView from './SummaryView'
-import { useReadingSpeed } from './Settings'
 import type { History, Note } from './useSavedNotes'
 import type { TextPreview } from './useTextPreview'
 
 type Factors = 'syllabus' | 'gap' | 'weakness' | 'exam'
 type Weights = Record<Factors, number>
-type Scores = { topic: string; syllabus: string; weakness: string; exam: string }
+type Scores = { topic: string; syllabus: boolean; weakness: boolean }
 type Output = { items: Quote[]; words: number }
 type Run = {
-  algorithm: string
-  source_sha256: string
   budget: number
-  elapsed_ms: number
   priorities: {
     topic: string
     score: number | null
-    values: Record<Factors, number | null>
     contributions: Partial<Weights>
     coverage: string
   }[]
   baseline: Output
   adaptive: Output
 }
-const defaults = { syllabus: 0.3, gap: 0.25, weakness: 0.3, exam: 0.15 }
-const factors = Object.keys(defaults) as Factors[]
-const inputs = ['syllabus', 'weakness', 'exam'] as const
-const empty = (topic = ''): Scores => ({ topic, syllabus: '', weakness: '', exam: '' })
-const numberOrNull = (s: string) => (s.trim() === '' ? null : Number(s))
+const factors: Factors[] = ['syllabus', 'gap', 'weakness']
+const empty = (): Scores => ({ topic: '', syllabus: false, weakness: false })
 const format = (output: Output) => output.items.map((item) => '- ' + item.quote).join('\n')
 
 export default function Adaptive({
   note,
   preview,
   history,
-  simple = false,
 }: {
   note: Note
   preview: TextPreview
   history: History
-  simple?: boolean
 }) {
-  const speed = useReadingSpeed()
+  const speed = 200
   const [minutes, setMinutes] = useState(1)
-  const [practice, setPractice] = useState(0)
-  const [weights, setWeights] = useState<Weights>(defaults)
   const [rows, setRows] = useState<Scores[]>([empty()])
   const [run, setRun] = useState<Run>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [feedback, setFeedback] = useState('')
   const control = useRef<AbortController | null>(null)
-  const budget = Math.floor(
-    (Math.max(0, Math.round(minutes * 10) - Math.round(practice * 10)) * speed) / 10,
-  )
+  const budget = (Math.round(minutes * 10) * speed) / 10
   const signals = rows
     .filter((r) => r.topic.trim())
     .map((r) => ({
       topic: r.topic.trim(),
-      syllabus: numberOrNull(r.syllabus),
-      weakness: numberOrNull(r.weakness),
-      exam: numberOrNull(r.exam),
+      // Unchecked means unknown, so the server can normalize over available signals.
+      syllabus: r.syllabus ? 1 : null,
+      weakness: r.weakness ? 1 : null,
     }))
   const settings = {
     minutes,
-    practice,
     speed,
-    weights,
     signals,
     unverified_ocr_lines: preview.unverified_ocr_lines ?? [],
   }
   function clear() {
     setRun(undefined)
-    setFeedback('')
     setError('')
   }
   async function compare() {
@@ -100,18 +82,6 @@ export default function Adaptive({
     }
   }
 
-  function download() {
-    const blob = new Blob([JSON.stringify({ settings, feedback, run }, null, 2)], {
-      type: 'application/json',
-    })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'nukta-comparison.json'
-    link.click()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
-
   const draft: Note | undefined =
     run && run.adaptive.words
       ? {
@@ -129,26 +99,12 @@ export default function Adaptive({
           duration_ms: null,
         }
       : undefined
-  const Container = simple ? 'section' : 'details'
   return (
-    <Container
-      className="panel review"
-      aria-label={simple ? 'Smart Adaptive Summary settings' : undefined}
-    >
-      {simple ? (
-        <h2 className="workspace-heading">Smart Adaptive Summary</h2>
-      ) : (
-        <summary>Adaptive revision · Compare drafts</summary>
-      )}
+    <section className="panel review" aria-label="Smart Adaptive Summary settings">
+      <h2 className="workspace-heading">Smart Adaptive Summary</h2>
       <p>
-        {simple ? (
-          'Choose how long you have to read. Optionally name topics to emphasize or revisit. The comparison uses the same word limit for both drafts.'
-        ) : (
-          <>
-            Use the same word limit for both selections. Add your own topic scores from 0 to 1.
-            Leave unknown scores blank. Nukta estimates gaps from words missing in the baseline.
-          </>
-        )}
+        Set your reading time and optionally flag topics to revisit. Compare two selections from the
+        same document with the same word limit.
       </p>
       <form
         onSubmit={(e) => {
@@ -164,36 +120,16 @@ export default function Adaptive({
                 type="number"
                 required
                 min={0.1}
-                max={240}
+                max={50}
                 step={0.1}
                 value={minutes || ''}
                 onChange={(e) => setMinutes(Number(e.target.value))}
               />
             </label>
-            {!simple && (
-              <label>
-                Practice minutes
-                <input
-                  type="number"
-                  required
-                  min={0}
-                  max={240}
-                  step={0.1}
-                  value={practice}
-                  onChange={(e) => setPractice(Number(e.target.value))}
-                />
-              </label>
-            )}
             <strong>
               {budget} words at {speed} words/min
             </strong>
           </div>
-          {!simple && (
-            <p>
-              Use higher weakness for a topic you need to review. Exam frequency refers to past
-              papers only.
-            </p>
-          )}
           {rows.map((row, i) => (
             <div className="review-controls adaptive-row" key={i}>
               <label>
@@ -204,44 +140,21 @@ export default function Adaptive({
                   onChange={(e) =>
                     setRows(rows.map((r, n) => (i === n ? { ...r, topic: e.target.value } : r)))
                   }
-                  required={inputs.some((k) => row[k] !== '')}
+                  required={row.syllabus || row.weakness}
                 />
               </label>
-              {simple
-                ? (['syllabus', 'weakness'] as const).map((key) => (
-                    <label key={key} className="quiz-check">
-                      <input
-                        type="checkbox"
-                        checked={row[key] === '1'}
-                        onChange={(e) =>
-                          setRows(
-                            rows.map((r, n) =>
-                              i === n ? { ...r, [key]: e.target.checked ? '1' : '' } : r,
-                            ),
-                          )
-                        }
-                      />
-                      {key === 'syllabus' ? 'Important for my course' : 'I need to review this'}
-                    </label>
-                  ))
-                : inputs.map((key) => (
-                    <label key={key}>
-                      {key} {i + 1}
-                      <input
-                        type="number"
-                        min={0}
-                        max={1}
-                        step={0.01}
-                        placeholder="—"
-                        value={row[key]}
-                        onChange={(e) =>
-                          setRows(
-                            rows.map((r, n) => (i === n ? { ...r, [key]: e.target.value } : r)),
-                          )
-                        }
-                      />
-                    </label>
-                  ))}
+              {(['syllabus', 'weakness'] as const).map((key) => (
+                <label key={key} className="quiz-check">
+                  <input
+                    type="checkbox"
+                    checked={row[key]}
+                    onChange={(e) =>
+                      setRows(rows.map((r, n) => (i === n ? { ...r, [key]: e.target.checked } : r)))
+                    }
+                  />
+                  {key === 'syllabus' ? 'Important for my course' : 'I need to review this'}
+                </label>
+              ))}
               <button
                 className="workspace-action"
                 type="button"
@@ -262,44 +175,9 @@ export default function Adaptive({
           >
             Add topic
           </button>
-          {!simple && (
-            <details className="my-4">
-              <summary>Experimental weights</summary>
-              <div className="review-controls">
-                {factors.map((key) => (
-                  <label key={key}>
-                    {key} weight
-                    <input
-                      type="number"
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      required
-                      value={weights[key]}
-                      onChange={(e) => setWeights({ ...weights, [key]: Number(e.target.value) })}
-                    />
-                  </label>
-                ))}
-              </div>
-              <button
-                className="workspace-action"
-                type="button"
-                onClick={() => {
-                  clear()
-                  setWeights(defaults)
-                }}
-              >
-                Reset weights
-              </button>
-            </details>
-          )}
           {budget > 10000 && <p role="alert">Choose a reading budget of at most 10,000 words.</p>}
           <button className="primary-button" disabled={budget > 10000}>
-            {simple
-              ? 'Generate adaptive summary'
-              : run
-                ? 'Regenerate comparison'
-                : 'Compare drafts'}
+            Generate adaptive summary
           </button>
         </fieldset>
       </form>
@@ -318,52 +196,6 @@ export default function Adaptive({
       )}
       {run && run.budget === budget && (
         <>
-          <p>
-            Selection took {run.elapsed_ms} ms on the server. Each row shows the weighted
-            contributions after excluding unavailable signals. These are experimental priorities,
-            not grades.
-          </p>
-          {run.priorities.length === 0 ? (
-            <p>No topic signals found. Add a topic to personalize the selection.</p>
-          ) : (
-            <div className="coverage" tabIndex={0} role="region" aria-label="Topic priorities">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Topic</th>
-                    <th>Priority</th>
-                    <th>Contributions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {run.priorities.map((p) => (
-                    <tr key={p.topic}>
-                      <td>
-                        {p.topic}
-                        <p>{p.coverage}</p>
-                      </td>
-                      <td>{p.score?.toFixed(3) ?? 'Unknown'}</td>
-                      <td>
-                        {(simple
-                          ? factors.filter((k) => p.contributions[k] !== undefined)
-                          : factors
-                        ).map((k) => (
-                          <span key={k} className="block">
-                            {k}{' '}
-                            {p.values[k] === null
-                              ? 'unavailable'
-                              : p.contributions[k] === undefined
-                                ? 'disabled'
-                                : p.contributions[k]?.toFixed(3)}
-                          </span>
-                        ))}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
           <div className="comparison-columns">
             {(['baseline', 'adaptive'] as const).map((key) => (
               <section key={key}>
@@ -379,39 +211,50 @@ export default function Adaptive({
               </section>
             ))}
           </div>
-          {!simple && (
-            <>
-              <label>
-                Feedback on this comparison
-                <textarea
-                  rows={2}
-                  maxLength={2000}
-                  value={feedback}
-                  onChange={(e) => setFeedback(e.target.value)}
-                />
-              </label>
-              <p>
-                The local research log includes your scores, selected passages, settings and
-                feedback. Changes to the inputs start a new run.
-              </p>
-              <button className="secondary-button" onClick={download}>
-                Download comparison log
-              </button>
-            </>
+          <p>
+            The table shows what the TF-IDF baseline covered. Higher priority gives a topic more
+            weight during adaptive selection.
+          </p>
+          {run.priorities.length === 0 ? (
+            <p>No topic signals found. Add a topic to personalize the selection.</p>
+          ) : (
+            <div className="coverage" tabIndex={0} role="region" aria-label="Topic priorities">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Topic and baseline coverage</th>
+                    <th>Priority</th>
+                    <th>Contributions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {run.priorities.map((p) => (
+                    <tr key={p.topic}>
+                      <td>
+                        {p.topic}
+                        <p>{p.coverage}</p>
+                      </td>
+                      <td>{p.score?.toFixed(3) ?? 'Unknown'}</td>
+                      <td>
+                        {factors
+                          .filter((k) => p.contributions[k] !== undefined)
+                          .map((k) => (
+                            <span key={k} className="block">
+                              {k} {p.contributions[k]?.toFixed(3)}
+                            </span>
+                          ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           {draft && (
-            <details className="mt-4" open={simple || undefined}>
-              <summary>Save or export adaptive draft</summary>
-              <SummaryView
-                key={draft.content}
-                note={draft}
-                source={preview.text}
-                history={history}
-              />
-            </details>
+            <SummaryView key={draft.content} note={draft} source={preview.text} history={history} />
           )}
         </>
       )}
-    </Container>
+    </section>
   )
 }

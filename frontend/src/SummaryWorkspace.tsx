@@ -2,28 +2,22 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, List, ListTree, LoaderCircle } from 'lucide-react'
 import { api, ApiError, errorMessage } from './api'
 import SummaryView from './SummaryView'
-import JobQueue from './JobQueue'
-import Repair from './Repair'
 import Adaptive from './Adaptive'
 import type { TextPreview } from './useTextPreview'
 import type { History, Length, Note, Result, Style } from './useSavedNotes'
 
 export default function SummaryWorkspace({
   preview,
-  file,
   history,
   onLogout,
   notebook,
   notebookId,
-  academic = false,
 }: {
-  preview?: TextPreview
-  file: File | null
+  preview: TextPreview
   history: History
   onLogout: () => void
-  notebook?: string
-  notebookId?: number
-  academic?: boolean
+  notebook: string
+  notebookId: number
 }) {
   const [adaptive, setAdaptive] = useState(false)
   const [length, setLength] = useState<Length>('medium')
@@ -58,14 +52,14 @@ export default function SummaryWorkspace({
   }, [preview, length, style])
 
   async function generate() {
-    if (busy || !preview) return
+    if (busy) return
     const controller = new AbortController()
     current.current = controller
     setBusy(true)
     setError('')
     setResult(undefined)
     try {
-      const title = notebook ?? (file ? preview.filename.replace(/\.[^.]+$/, '').slice(0, 200) : '')
+      const title = notebook
       const started = performance.now()
       const data = await api<Result>('/summarize', {
         method: 'POST',
@@ -74,18 +68,17 @@ export default function SummaryWorkspace({
       })
       if (!controller.signal.aborted) {
         const { summary, ...details } = data
-        const firstLine = preview.text.split(/[\n.!?]/, 1)[0].trim()
         setResult({
           ...details,
           duration_ms: Math.round(performance.now() - started),
           content: summary,
           length,
           style,
-          title: title || Array.from(firstLine).slice(0, 75).join('') || 'Untitled notes',
-          source_type: notebook ? 'notebook' : file ? 'file' : 'paste',
+          title,
+          source_type: 'notebook',
           notebook_id: notebookId,
-          filename: file?.name ?? null,
-          file_size: file?.size ?? null,
+          filename: null,
+          file_size: null,
           source_snippet: Array.from(preview.text.slice(0, 1000)).slice(0, 500).join(''),
           source_word_count: preview.word_count,
           source_character_count: preview.character_count,
@@ -102,45 +95,38 @@ export default function SummaryWorkspace({
 
   return (
     <>
-      {academic && (
-        <div className="source-toggle my-4" role="group" aria-label="Summary mode">
-          <button aria-pressed={!adaptive} disabled={busy} onClick={() => setAdaptive(false)}>
-            Standard Summary
-          </button>
-          <button aria-pressed={adaptive} disabled={busy} onClick={() => setAdaptive(true)}>
-            Smart Adaptive Summary
-          </button>
-        </div>
-      )}
+      <div className="source-toggle my-4" role="group" aria-label="Summary mode">
+        <button aria-pressed={!adaptive} disabled={busy} onClick={() => setAdaptive(false)}>
+          Standard Summary
+        </button>
+        <button aria-pressed={adaptive} disabled={busy} onClick={() => setAdaptive(true)}>
+          Smart Adaptive Summary
+        </button>
+      </div>
       {adaptive ? (
-        preview ? (
-          <Adaptive
-            key={preview.text}
-            simple
-            preview={preview}
-            history={history}
-            note={{
-              title: notebook ?? preview.filename ?? 'Study notes',
-              content: '',
-              source_type: notebookId ? 'notebook' : file ? 'file' : 'paste',
-              notebook_id: notebookId,
-              filename: file?.name ?? null,
-              file_size: file?.size ?? null,
-              source_word_count: preview.word_count,
-              source_character_count: preview.character_count,
-              source_snippet: Array.from(preview.text.slice(0, 1000)).slice(0, 500).join(''),
-              style: 'bullet_points',
-              length: null,
-              engine_used: 'extractive',
-              chunk_count: null,
-              compression_ratio: null,
-              key_terms: [],
-              key_takeaways: [],
-            }}
-          />
-        ) : (
-          <p>Upload a document or paste text to start.</p>
-        )
+        <Adaptive
+          key={preview.text}
+          preview={preview}
+          history={history}
+          note={{
+            title: notebook,
+            content: '',
+            source_type: 'notebook',
+            notebook_id: notebookId,
+            filename: null,
+            file_size: null,
+            source_word_count: preview.word_count,
+            source_character_count: preview.character_count,
+            source_snippet: Array.from(preview.text.slice(0, 1000)).slice(0, 500).join(''),
+            style: 'bullet_points',
+            length: null,
+            engine_used: 'extractive',
+            chunk_count: null,
+            compression_ratio: null,
+            key_terms: [],
+            key_takeaways: [],
+          }}
+        />
       ) : (
         <>
           <section aria-label="Summary settings" className="settings panel">
@@ -182,7 +168,7 @@ export default function SummaryWorkspace({
               <button
                 type="button"
                 className="primary-button generate-button"
-                disabled={busy || !preview}
+                disabled={busy}
                 onClick={generate}
               >
                 {busy ? 'Generating…' : 'Generate Summary'}
@@ -218,21 +204,8 @@ export default function SummaryWorkspace({
                 Could not generate a summary. {error}
               </p>
             )}
-            {!academic && !notebook && (
-              <JobQueue
-                preview={preview}
-                file={file}
-                history={history}
-                length={length}
-                style={style}
-              />
-            )}
           </section>
-          {result && <SummaryView source={preview?.text} note={result} history={history} />}
-          {result && preview && <Repair note={result} preview={preview} history={history} />}
-          {!academic && result && preview && (
-            <Adaptive note={result} preview={preview} history={history} />
-          )}
+          {result && <SummaryView source={preview.text} note={result} history={history} />}
         </>
       )}
     </>

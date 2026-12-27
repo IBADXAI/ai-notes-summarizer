@@ -1,2 +1,2 @@
-# Optional Windows FFmpeg binary for the offline audio studio
+# Windows FFmpeg with libmp3lame for verified MP3 output
 imageio-ffmpeg==0.8.2

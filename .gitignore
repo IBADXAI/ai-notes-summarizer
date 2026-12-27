@@ -48,3 +48,6 @@ test-results/
 .vscode/
 .DS_Store
 Thumbs.db
+*.mp3
+*.wav
+*.zip

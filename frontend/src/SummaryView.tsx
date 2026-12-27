@@ -1,92 +1,23 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import {
   BookOpen,
   BookmarkPlus,
   Check,
   Columns2,
   Cpu,
-  Download,
   FileCheck2,
   Layers,
   LoaderCircle,
   PencilLine,
   ShieldAlert,
-  SquareStack,
 } from 'lucide-react'
-import { request } from './api'
 import CopyButton from './CopyButton'
 import Modal from './Modal'
 import { percent, readingTime, summaryWords } from './metrics'
-import { useExcerpt, useReadingSpeed } from './Settings'
 import type { History, Note, SavedNote } from './useSavedNotes'
 
-export const Flashcards = lazy(() => import('./Flashcards'))
-const formats = ['pdf', 'docx', 'txt'] as const
-type Format = (typeof formats)[number]
-
-async function download(note: Note, id: number | undefined, format: Format) {
-  const response = id
-    ? await request('/summaries/' + id + '/export/' + format)
-    : await request('/summaries/export/' + format, { method: 'POST', body: JSON.stringify(note) })
-  const name = response.headers.get('content-disposition')?.split("filename*=UTF-8''")[1]
-  const link = document.createElement('a')
-  link.download = name ? decodeURIComponent(name) : 'summary.' + format
-  link.href = URL.createObjectURL(await response.blob())
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(link.href), 30_000)
-}
-
-export function Exports({ note, id, history }: { note: Note; id?: number; history: History }) {
-  const [pending, setPending] = useState<Format>()
-  const [error, setError] = useState('')
-  async function exportNote(format: Format) {
-    if (pending) return
-    setPending(format)
-    setError('')
-    try {
-      await download(note, id, format)
-    } catch (err) {
-      setError('Could not export this summary. ' + history.handleError(err))
-    } finally {
-      setPending(undefined)
-    }
-  }
-  return (
-    <div>
-      <div className="export-actions" role="group" aria-label="Export summary">
-        <span>
-          <Download size={16} />
-          Export
-        </span>
-        {formats.map((format) => (
-          <button
-            type="button"
-            key={format}
-            disabled={Boolean(pending)}
-            aria-label={'Export ' + format.toUpperCase()}
-            onClick={() => exportNote(format)}
-          >
-            {pending === format ? (
-              <LoaderCircle size={15} className="animate-spin" />
-            ) : (
-              format.toUpperCase()
-            )}
-          </button>
-        ))}
-      </div>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
-
 function Analytics({ note }: { note: Note }) {
-  const speed = useReadingSpeed()
+  const speed = 200
   const source = note.source_word_count
   const output = summaryWords(note)
   const rate = note.compression_ratio
@@ -146,7 +77,7 @@ function Analytics({ note }: { note: Note }) {
         {note.engine_used ? (
           <span>
             <Cpu />
-            {note.engine_used === 'ollama' ? 'Local Ollama' : 'Local extractive'}
+            {note.engine_used === 'extractive' ? 'Local extractive' : 'Previously saved'}
           </span>
         ) : (
           'Engine not recorded'
@@ -199,26 +130,24 @@ export default function SummaryView({
 }) {
   const panel = useRef<HTMLElement>(null)
   const reopened = 'id' in note
-  const includeExcerpt = useExcerpt()
+  const comparisonVisible = !reopened && !!note.original_content
   const [title, setTitle] = useState(note.title)
-  const [annotation, setAnnotation] = useState(note.personal_notes ?? '')
   const [savedId, setSavedId] = useState<number>()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
-  const [tool, setTool] = useState<'study' | 'compare'>()
+  const [tool, setTool] = useState<'compare'>()
   const [editing, setEditing] = useState(false)
   const saved = reopened ? note : history.notes?.find((item) => item.id === savedId)
   const id = saved?.id
   const headingId = useId()
   const insightsId = useId()
-  const currentNote = saved ?? { ...note, title: title.trim() || note.title }
 
   useEffect(() => {
-    if (!reopened && panel.current?.offsetParent) {
+    if (!reopened && !comparisonVisible && panel.current?.offsetParent) {
       panel.current.focus({ preventScroll: true })
       panel.current.scrollIntoView({ block: 'start' })
     }
-  }, [reopened])
+  }, [reopened, comparisonVisible])
 
   async function save(event: FormEvent) {
     event.preventDefault()
@@ -228,13 +157,8 @@ export default function SummaryView({
     setPending(true)
     try {
       const row = id
-        ? await history.rename(id, title.trim(), annotation)
-        : await history.save({
-            ...note,
-            personal_notes: annotation,
-            title: title.trim(),
-            source_snippet: includeExcerpt ? note.source_snippet : '',
-          })
+        ? await history.rename(id, title.trim())
+        : await history.save({ ...note, title: title.trim() })
       setSavedId(row.id)
       setTitle(row.title)
       setEditing(false)
@@ -254,60 +178,40 @@ export default function SummaryView({
             {reopened
               ? 'Saved Summary'
               : note.original_content
-                ? 'Revision draft'
+                ? 'Adaptive summary'
                 : 'Generated Summary'}
           </h2>
           <CopyButton text={note.content} />
         </div>
-        <div className="result-columns">
-          <Prose note={note} />
-          <Analytics note={note} />
-        </div>
-        <aside className="fact-notice">
-          <ShieldAlert size={19} aria-hidden="true" />
-          <div>
-            <h3>AI Limitations &amp; Factuality Notice</h3>
-            <p>
-              AI can miss details or misstate facts. Check names, numbers, and claims against your
-              source notes before studying or citing them.
-            </p>
-          </div>
-        </aside>
+        {!comparisonVisible && (
+          <>
+            <div className="result-columns">
+              <Prose note={note} />
+              <Analytics note={note} />
+            </div>
+            <aside className="fact-notice">
+              <ShieldAlert size={19} aria-hidden="true" />
+              <div>
+                <h3>Check the source</h3>
+                <p>
+                  Selected sentences can lose context. Check names, numbers and claims against your
+                  lecture.
+                </p>
+              </div>
+            </aside>
+          </>
+        )}
         {note.duration_ms != null && (
           <p className="save-privacy">
             Generation request · {note.duration_ms.toLocaleString()} ms
           </p>
         )}
-        {note.original_content && (
+        {reopened && note.original_content && (
           <details className="source-details">
-            <summary>Original generated summary</summary>
+            <summary>TF-IDF baseline</summary>
             <p className="whitespace-pre-wrap">{note.original_content}</p>
           </details>
         )}
-        <details className="source-details">
-          <summary>Personal notes</summary>
-          <textarea
-            className="note-input"
-            aria-label="Personal notes"
-            maxLength={10000}
-            value={saved && !editing ? (saved.personal_notes ?? '') : annotation}
-            readOnly={Boolean(saved && !editing)}
-            onChange={(e) => setAnnotation(e.target.value)}
-          />
-          <p>Saved with the summary. Excluded from document exports.</p>
-          {saved && !editing && (
-            <button
-              className="workspace-action"
-              onClick={() => {
-                setTitle(saved.title)
-                setAnnotation(saved.personal_notes ?? '')
-                setEditing(true)
-              }}
-            >
-              Edit personal notes
-            </button>
-          )}
-        </details>
         <form className="save-row" onSubmit={save}>
           <label>
             Summary title
@@ -338,7 +242,6 @@ export default function SummaryView({
                 className="secondary-button"
                 onClick={() => {
                   setTitle(saved.title)
-                  setAnnotation(saved.personal_notes ?? '')
                   setEditing(true)
                 }}
               >
@@ -350,11 +253,7 @@ export default function SummaryView({
             <>
               <button type="submit" className="primary-button" disabled={pending}>
                 {pending ? <LoaderCircle className="animate-spin" /> : <BookmarkPlus />}
-                {editing
-                  ? annotation !== (saved?.personal_notes ?? '')
-                    ? 'Save changes'
-                    : 'Save title'
-                  : 'Save Summary'}
+                {editing ? 'Save title' : 'Save Summary'}
               </button>
               {editing && (
                 <button
@@ -374,9 +273,7 @@ export default function SummaryView({
         </form>
         {!saved && (
           <p className="save-privacy">
-            {includeExcerpt
-              ? 'Saving includes up to 500 source characters. Change this in Settings.'
-              : 'Saving without a separate source excerpt.'}
+            Saved summaries include up to 500 source characters for comparison.
           </p>
         )}
         <span className="sr-only" aria-live="polite">
@@ -388,50 +285,47 @@ export default function SummaryView({
           </p>
         )}
         <div className="result-actions">
-          <button className="secondary-button" onClick={() => setTool('study')}>
-            <SquareStack />
-            Study flashcards
-          </button>
           {(source || note.source_snippet) && (
             <button className="workspace-action" onClick={() => setTool('compare')}>
               <Columns2 />
               Compare with source
             </button>
           )}
-          <Exports note={currentNote} id={id} history={history} />
         </div>
       </section>
-      <section className="panel insights" aria-labelledby={insightsId}>
-        <h2 id={insightsId} className="workspace-heading">
-          <BookOpen />
-          Key Terms &amp; Important Points
-        </h2>
-        <div className="insight-columns">
-          <div>
-            <h3>Key Terms</h3>
-            <dl>
-              {note.key_terms.map(({ term, definition }, index) => (
-                <div key={index}>
-                  <dt dir="auto">{term}</dt>
-                  <dd dir="auto">{definition}</dd>
-                </div>
-              ))}
-            </dl>
-            {!note.key_terms.length && <p>No terms with enough context to define.</p>}
+      {(note.key_terms.length > 0 || note.key_takeaways.length > 0) && (
+        <section className="panel insights" aria-labelledby={insightsId}>
+          <h2 id={insightsId} className="workspace-heading">
+            <BookOpen />
+            Key Terms &amp; Important Points
+          </h2>
+          <div className="insight-columns">
+            <div>
+              <h3>Key Terms</h3>
+              <dl>
+                {note.key_terms.map(({ term, definition }, index) => (
+                  <div key={index}>
+                    <dt dir="auto">{term}</dt>
+                    <dd dir="auto">{definition}</dd>
+                  </div>
+                ))}
+              </dl>
+              {!note.key_terms.length && <p>No terms with enough context to define.</p>}
+            </div>
+            <div>
+              <h3>Important Points</h3>
+              {!note.key_takeaways.length && <p>No takeaways recorded for this note.</p>}
+              <ol>
+                {note.key_takeaways.map((point, index) => (
+                  <li key={index} dir="auto">
+                    {point}
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
-          <div>
-            <h3>Important Points</h3>
-            {!note.key_takeaways.length && <p>No takeaways recorded for this note.</p>}
-            <ol>
-              {note.key_takeaways.map((point, index) => (
-                <li key={index} dir="auto">
-                  {point}
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
       {tool === 'compare' && (
         <Modal title="Compare with source" close={() => setTool(undefined)}>
           <div className="compare">
@@ -449,11 +343,6 @@ export default function SummaryView({
             </section>
           </div>
         </Modal>
-      )}
-      {tool === 'study' && (
-        <Suspense fallback={<p role="status">Loading flashcards…</p>}>
-          <Flashcards note={currentNote} close={() => setTool(undefined)} />
-        </Suspense>
       )}
     </>
   )

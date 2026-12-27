@@ -52,3 +52,30 @@ def test_direct_prerequisite_and_decimal_minutes():
     assert [i["line"] for i in result["adaptive"]["items"]] == [1, 2]
     small = compare(data.model_copy(update={"minutes":1.1}))
     assert [i["line"] for i in small["adaptive"]["items"]] == [1]
+
+def test_equal_budget_lecture_cases():
+    """Replay the project's four annotated examples with a shared 30-word limit."""
+    from pathlib import Path
+    import json
+
+    path = Path(__file__).resolve().parents[2] / "evaluation/data/educational_cases.json"
+    cases = json.loads(path.read_text(encoding="utf-8"))
+    assert len(cases) == 4
+    for case in cases:
+        data = Experiment(text="\n".join(case["lines"]), minutes=0.5, speed=60,
+                          signals=[Signal(topic=name, syllabus=weight, weakness=weight)
+                                   for name, _, weight in case["concepts"]])
+        run = compare(data)
+        assert run["budget"] == 30
+        supported = [(name, refs, weight) for name, refs, weight in case["concepts"] if refs]
+        for method in ("baseline", "adaptive"):
+            output = run[method]
+            assert 0 < output["words"] <= 30
+            assert sum(len(item["quote"].split()) for item in output["items"]) == output["words"]
+            for item in output["items"]:
+                assert case["lines"][item["line"] - 1] == item["quote"]
+            chosen = {item["line"] for item in output["items"]}
+            covered = [w for _, refs, w in supported if chosen.intersection(refs)]
+            weighted = sum(covered) / sum(w for _, _, w in supported)
+            print(case["title"], method, output["words"], "words",
+                  f"{len(covered)}/{len(supported)} concepts", f"{weighted:.1%} weighted coverage")

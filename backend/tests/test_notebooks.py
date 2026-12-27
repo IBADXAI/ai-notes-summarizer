@@ -1,10 +1,8 @@
-import os
 import sqlite3
 from io import BytesIO
 from zipfile import ZipFile
 
 import pymupdf
-import pytest
 from docx import Document
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
@@ -18,7 +16,7 @@ BASE = "/api/notebooks"
 
 def test_upgrade_revision_one(tmp_path):
     path = tmp_path / "version1.db"
-    settings = Settings(database_path=path, jwt_secret="x" * 48, ollama_enabled=False)
+    settings = Settings(database_path=path, jwt_secret="x" * 48)
     with TestClient(create_app(settings)) as client:
         register(client)
     with sqlite3.connect(path) as db:
@@ -45,19 +43,30 @@ def add(client, book, filename, data, retain="true"):
     return client.post(book + "/sources", files={"file": (filename, data)}, data={"retain": retain})
 
 
-def test_word_at_chunk_boundary_can_be_retrieved(client):
+def test_selection_preserves_words_and_locations_at_chunk_boundaries(client):
     register(client)
     book = create(client)
     evidence = "Regression predicts a numerical outcome."
     source = add(client, book, "long.txt", ("A " * 1498 + evidence).encode())
     assert source.status_code == 201
     source_id = source.json()["id"]
-    response = client.post(book + "/conversations", json={
-        "ids": [source_id], "question": "What is regression?",
-    })
+    response = client.post(book + "/selection", json={"ids": [source_id]})
     assert response.status_code == 200
-    assert evidence in response.text
-    assert '"citation":' in response.text
+    selection = response.json()
+    assert selection["text"].splitlines() == [("A " * 1498).strip(), evidence]
+    assert [ref["line"] for ref in selection["references"]] == [1, 2]
+    assert all(ref["source_id"] == source_id for ref in selection["references"])
+
+
+def test_removed_routes_are_unavailable_for_an_owned_notebook(client):
+    register(client)
+    book = create(client)
+    path = book + "/conversations"
+    assert client.get(path).status_code == 404
+    assert client.post(path, json={}).status_code == 404
+    assert client.post(path + "/suggestions", json={}).status_code == 404
+    assert client.get(path + "/1").status_code == 404
+    assert client.delete(path + "/1").status_code == 404
 
 
 def test_notebooks_and_source_privacy(client):
@@ -130,24 +139,8 @@ def test_page_slide_and_paragraph_locators(client):
             archive.writestr(f"ppt/slides/slide{i}.xml", f"<sld><p><t>Part {i}</t></p></sld>")
     slides = parts("talk.pptx", file.getvalue())
     assert slides[0]["text"] == "Part 2" and slides[0]["locator"] == "Slide 1"
-    for name in ("corrupt.pptx", "corrupt.png", "blank.md"):
+    for name in ("corrupt.pptx", "blank.md"):
         assert add(client, book, name, b"  ").status_code == 422
     assert add(client, book, "test.exe", b"sample").status_code == 415
-    client.app.state.settings.whisper_model = None
-    assert add(client, book, "audio.wav", b"wrong").status_code == 503
-
-
-@pytest.mark.skipif(os.name != "nt", reason="Requires Windows with local English OCR")
-def test_real_local_ocr_and_correction(client):
-    register(client)
-    book = create(client)
-    with pymupdf.open() as pdf:
-        page = pdf.new_page(width=480, height=150)
-        page.insert_text((30, 75), "Learning from data", fontsize=36)
-        response = add(client, book, "scan.png", page.get_pixmap().tobytes("png"))
-    assert response.status_code == 201, response.text
-    assert response.json()["ocr"] is True
-    path = book + "/sources/" + str(response.json()["id"])
-    assert "learning from data" in client.get(path).json()["parts"][0]["text"].lower()
-    assert client.put(path + "/ocr", json={"text": "Updated lecture."}).json()["corrected"]
-    assert client.get(path).json()["parts"][0]["text"] == "Updated lecture."
+    for name in ("image.png", "audio.wav"):
+        assert add(client, book, name, b"wrong").status_code == 415
