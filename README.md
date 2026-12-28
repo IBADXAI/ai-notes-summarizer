@@ -1,121 +1,80 @@
-# TASK: Premium GitHub README Redesign and Publishing
+<p align="center"><img src="frontend/public/mark.svg" width="68" alt="NUKTA"></p>
 
-Transform the existing NUKTA README.md into a premium, visually appealing, professional open-source GitHub README, then commit and push it to my existing GitHub repository:
+# NUKTA Academic
 
-**Repository:** https://github.com/IBADXAI/ai-notes-summarizer
+**A local study assistant for turning lecture notes into a revision plan.** Import a document, choose a reading time, and inspect the source behind each adaptive selection. The application uses extractive NLP, local Windows speech and SQLite. No paid service or language model download is required.
 
-## 1. Visual presentation
+[Project report](docs/ACADEMIC.pdf) · [Roman Urdu viva guide](docs/ROMAN_URDU.pdf) · [Checklist](docs/REQUIREMENTS.md) · [Test report](docs/TEST_REPORT.md) · [Screenshots](docs/SCREENSHOTS.md)
 
-Create a modern GitHub README featuring:
+![Two selections under the same 40-word limit](docs/screenshots/adaptive.png)
 
-- Large centered original NUKTA logo.
-- Professional project title and tagline.
-- Tasteful animated typing banner with a static fallback.
-- Colorful Shields.io technology and project badges.
-- Technology stack icons using skillicons.dev or suitable local assets.
-- Centered navigation links.
-- Professional emoji-based section headings.
-- Clean horizontal separators.
-- Genuine application screenshots.
-- Mermaid architecture and workflow diagrams.
-- Collapsible technical sections.
-- Clean tables and formatted command blocks.
+## Start on Windows
 
-Use GitHub-compatible Markdown and HTML. Maintain consistent spacing, alignment and visual hierarchy.
+1. Use 64-bit Python 3.11–3.15 with pip and Node.js with npm (20.19+ on the 20.x line, or 22.12+). The tested pair was Python 3.15.0 and Node.js 24.21.0.
+2. Extract the whole ZIP, or use the existing checkout. Double-click **START_NUKTA.bat**. Allow internet access on first use. It prepares `backend/.venv`, installs dependencies from the requirements and npm lock files, creates a private signing secret if needed and builds the interface.
+3. Keep the launcher open. Use the dashboard URL it prints, usually `http://127.0.0.1:8765/dashboard`. If the port is busy it uses a free one. Sign up once in a fresh workspace. Use **Log in** for an existing account.
+4. Press **Ctrl+C** in that window to stop. Subsequent launches reuse the local environment and build. No internet is needed for normal study after setup.
 
-## 2. README structure
+Optional audio needs a working English desktop voice and the local FFmpeg encoder. The tab is hidden if its test fails. A missing optional dependency may trigger a setup retry. Audio failure does not block the other tools.
 
-Organize the README into the following sections:
+## Try the example
 
-- 🚀 Project Overview
-- 🎯 Problem Statement
-- ✨ Key Features
-- 📸 Application Showcase
-- 🧠 Custom Adaptive AI Algorithm
-- 🛠️ Technology Stack
-- 🏗️ System Architecture
-- ⚙️ Installation
-- 🚀 Quick Start
-- 📂 Project Structure
-- 📊 AI Evaluation and Results
-- 🧪 Testing
-- 🔒 Security and Privacy
-- 📴 Offline Functionality
-- 🗺️ Future Roadmap
-- 👨‍💻 Developer Information
-- ⭐ Support the Project
+- Open **My Documents**, create a notebook called **Applied ML**, import [Foundations.txt](examples/Foundations.txt) with consent and open the filename to inspect it. Select the file and click **Prepare summary**. For temporary input, paste directly in **AI Summarizer**.
+- Generate a short standard summary, compare it with the source and save it. Download **PDF**, **DOCX** or **TXT** from the result or a saved note.
+- In **Smart Adaptive Summary**, enter `Classification`, tick **Important for my course** and use `0.2` minutes. Both columns allow 40 words. Open the paragraph 3 citation to verify the definition.
+- In **Study Tools**, select the document for an MCQ quiz or generate flashcards. Rate a card after revealing its answer. In **Audio Notes**, choose a saved summary and generate an MP3.
 
-## 3. Project identity
+| Private workspace | Source-based practice |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Practice quiz](docs/screenshots/quiz.png) |
 
-Present NUKTA Academic v1.0 as a professional offline-first intelligent AI study assistant.
+## How the comparison works
 
-Highlight its custom adaptive summarization algorithm as the primary academic contribution.
+The standard summarizer ranks source sentences with TF-IDF, discounts repetition and merges long inputs. It supports three lengths, bullets, structured headings, important points and a glossary. The adaptive screen compares a fixed-budget TF-IDF baseline with a greedy selection that rewards high-priority topics, definitions and new coverage while penalising redundancy. The user marks course importance and difficulties. Optional exam scores are available to the algorithm and are unset in the interface.
 
-Inspect the current codebase and include only currently available and verified functionality.
+On the [four existing educational cases](evaluation/data/educational_cases.json) at 30 words per selection, mean weighted coverage was **43.19% baseline** and **59.70% adaptive**. Reference unigram F1 averaged 0.4610 and 0.5141. Adaptive coverage fell in the database case. The supplied priorities also enter the score. These results do not establish learning gains.
 
-Do not advertise Ask Nukta or any other removed features as functional.
+**Check every summary against the source.** Selection can omit qualifiers. Use selectable text for PDF. Files are limited to 10 MiB each. Adaptive input has stricter limits than standard input. MCQs need at least two suitable definitions. The academic edition has no chat or document question-answering service.
 
-Use actual technology versions, evaluation results and test outcomes. Do not fabricate statistics, licences, screenshots or achievements.
+## Accounts and recovery
 
-## 4. Application screenshots
+Each project copy normally uses its own `backend/notes.db`. Relative `DATABASE_PATH` values resolve from `backend`, independent of the launch directory. A clean distribution intentionally has no accounts. The sign-in code should match the workspace code printed in the launcher. The code is a path identifier, never a password.
 
-Capture genuine screenshots from the running application using a demonstration account and non-confidential sample documents.
+If login fails, check that path and the printed port first. Close stale tabs, allow local cookies and use the exact password including spaces. Email case and surrounding whitespace are normalised. If the launcher reports an invalid secret, check the original private `backend/.env` and any environment overrides. Preserve `JWT_SECRET` across restarts. A changed secret invalidates signed sessions.
 
-Include suitable screenshots of:
+These PowerShell examples run from the project root. Replace the sample database path with an existing local file. Selecting it affects only the current run.
 
-- Login page.
-- Main dashboard.
-- Document management.
-- Standard and adaptive summarization.
-- Quizzes and flashcards.
-- Audio Notes, if verified.
+```powershell
+.\START_NUKTA.bat --no-browser --port 8766
+.\START_NUKTA.bat --database "C:\Study\NUKTA\backend\notes.db"
+```
 
-Save optimized screenshots in an appropriate README assets directory.
+To recover a known database, make a separate verified copy before opening it. Use a fresh destination name each time. Never launch directly against the only backup. The following commands use the standard environment.
 
-Use valid repository-relative paths so that all screenshots render correctly on GitHub.
+```powershell
+Push-Location backend
+.\.venv\Scripts\python.exe -m app.backup backup notes.db backups\before-demo.db
+.\.venv\Scripts\python.exe -m app.backup restore backups\before-demo.db restored-demo.db
+Pop-Location
+.\START_NUKTA.bat --database "$PWD\backend\restored-demo.db"
+```
 
-Ensure screenshots do not expose real email addresses, private documents, credentials or sensitive information.
+Recovery preserves the old credentials. There is no email reset or administrator override. Use your own password manager or a verified earlier database whose password you know. Keep the original safe. A new registration creates a separate account.
 
-## 5. Developer information
+## Code and verification
 
-Display the developer name as Ibad Kashif.
+| Location | Purpose |
+|---|---|
+| [backend/app](backend/app) | FastAPI, SQLAlchemy, SQLite, parsers, local selection, practice and exports |
+| [frontend/src](frontend/src) | React, TypeScript, CSS and same-origin API requests |
+| [backend/tests](backend/tests) and [frontend/e2e](frontend/e2e) | Isolated pytest and Chrome journeys |
+| [evaluation](evaluation) | Annotated teaching examples and browser download checks |
+| [docs](docs) | [English source](docs/ACADEMIC.md), [Roman Urdu source](docs/ROMAN_URDU.md), evidence and screenshots |
 
-GitHub profile: https://github.com/IBADXAI
+**28 December 2026** · 44 backend tests and four Chrome tests passed on Windows. The production build passed. All 12 sampled downloads were reopened and compared. Follow [the repeatable test commands](docs/TEST_REPORT.md#repeat-on-windows) for details, limitations and the optional strict MP3 check.
 
-Academic background: BS Artificial Intelligence, City University of Science and Information Technology, Peshawar.
+In development, `npm.cmd run dev` in `frontend` proxies `/api` to port 8765. Set `API_TARGET` to the launcher's actual loopback origin if the port changed. The regular launcher needs no separate Vite server.
 
-Include appropriate professional profile links without inventing contact information or credentials.
+## Privacy
 
-## 6. Verification
-
-Before publishing:
-
-- Verify all README image paths.
-- Verify internal and external links.
-- Verify actual installation and startup commands.
-- Confirm that Markdown and GitHub-compatible HTML render properly.
-- Check repository status and staged changes.
-- Ensure no private information, databases, API keys, credentials, virtual environments or unnecessary large files are included.
-
-Do not change existing application functionality.
-
-## 7. Publish to existing GitHub repository
-
-- Inspect the existing Git remote and active branch.
-- Confirm that the remote is https://github.com/IBADXAI/ai-notes-summarizer.
-- Stage only README-related changes and necessary verified visual assets.
-- Create a commit with the following message:
-
-"docs: redesign NUKTA README with professional branding and project showcase"
-
-- Safely integrate the README changes into the existing default branch.
-- Push the changes to the existing GitHub repository.
-- Do not create a new repository.
-- Do not force-push or overwrite conflicting remote changes.
-- Verify that the latest commit exists on GitHub.
-
-Make the README visually impressive, similar in presentation quality to professionally maintained open-source repositories, without copying another project's branding or misrepresenting NUKTA's capabilities.
-
-Complete the work rather than merely suggesting changes.
-
-Finally, provide the GitHub repository URL, latest commit hash, updated files and confirmation of successful publishing.
+The server listens on loopback. Passwords use bcrypt. Signed HttpOnly cookies are checked against revocable sessions. Documents and summaries are scoped to their owners. SQLite contents, backups and exports are ordinary local files. Protect the computer account and keep `.env`, databases, private lectures, generated files and backups out of Git. Use sample data for demonstrations.

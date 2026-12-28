@@ -1,45 +1,75 @@
-# NUKTA Academic | Verification and evaluation
+﻿# Verification and evaluation
 
-Windows x64 · Python 3.15.0 · Node.js 24.21.0 · Chrome · 27 December 2026
+**28 December 2026 · Windows x64 · Python 3.15.0 · Node.js 24.21.0 · Chrome 159.0.8154.58**
 
-## Release checks
+## Release results
 
-**38 Python tests and 2 Chrome tests passed.** No tests were skipped on this PC. The tests use isolated databases. PyMuPDF emitted one Python typing deprecation warning.
+**44 backend tests passed in 32.27 seconds. Four Chrome tests passed in 50.9 seconds. No tests in these runs were skipped.** PyMuPDF emitted a typing deprecation warning. The first paste test located three copies of the same title. Selecting the visible dashboard button resolved the test ambiguity. The complete browser rerun passed.
 
-| Check | Observed result |
+| Area | Observed evidence |
 |---|---|
-| Startup | The Windows launcher served the interface and API from the same address. Chrome ran on port 8766 with a temporary database and verified sign-up, reload, sign-out and login. |
-| Navigation | Chrome checked Dashboard, My Documents, AI Summarizer, Study Tools and Audio Notes. Without audio support, only the first four tabs appeared. |
-| Upload | Tested TXT, PDF, DOCX, PPTX slide order, Markdown and CSV extraction. Checked malformed or oversized files, unsupported formats, duplicate text, user isolation and deletion. |
-| Summaries | Generated and saved both modes. Verified that the 40-word adaptive selection included the definition of classification omitted by the equal-budget baseline. Reopened the adaptive summary. Checked different lengths and styles, chunk merging, priorities, repeatability, prerequisites, citations and reading limits. |
-| Quiz and cards | Correct choices produced a full score. API tests checked incorrect answers, replay rejection and history. Chrome generated cards from the lecture, created a manual card, flipped and rated it. Tests checked review intervals after restart. |
-| MP3 | Windows speech and the local encoder produced playable audio from both summary types. Chrome played, paused and downloaded the standard summary. FFmpeg decoded that download as 13.34 s, 24 kHz mono, 64 kb/s, peak −2.3 dB. Each generation checks for nonzero samples and a duration difference no greater than 0.1 s from the source WAV. |
-| Failure handling | Tested a simulated session failure followed by retry, a failing speech renderer and a missing voice list. Audio Notes stayed hidden when unavailable. The main browser journey attempted no external requests. |
+| Setup | A clean Git archive in a folder with spaces created a virtual environment, installed pinned Python packages and locked npm dependencies, generated a private local secret and built with TypeScript and Vite 8.4.5. Package caches were available. `pip check` found no broken requirements. |
+| Launcher | A missing explicit database was rejected without creating it. With 8765 occupied, three launches used free ports 8980, 8994 and 9005. The first two shared a newly created database. The third reopened the completed browser journey database. The session and sign-in worked after process restarts. |
+| Browser | Production UI and API shared a loopback URL. Chrome registered, reloaded, logged out, rejected a wrong password, logged in with an uppercased email and a password ending in a space, and exercised recovery from an interrupted session check. The main journey recorded no page errors or outside requests. |
+| Privacy | Anonymous private requests failed. Another account could not access saved summaries, documents, quizzes, flashcards, audio or exports by ID. Tests also covered expiration, invalid cookies, logout revocation, cross-origin writes, duplicate email and legacy migration. |
+| Documents | API tests parsed PDF, DOCX, TXT, PPTX, CSV and Markdown. Cases included two-page PDF, table order, damaged ZIP, renamed binary, locked and image-only PDF, unsupported type, oversized input, blank and empty files. Chrome imported two TXT samples and exercised the separate temporary paste path. |
+| Summaries | Three length presets, two styles, one-sentence input, overlapping chunks, duplicate reduction and empty input were checked. A 260-sentence fixture formed three chunks. Browser checks covered preview, comparison, save, reopen, source highlighting and both summary modes. |
+| Downloads | Four Chrome outputs were reopened in three formats each. The standard note had 3 summary lines, adaptive 5, reopened adaptive 5 and the structured paste draft 4 including headings. All 12 files agreed after whitespace and Unicode normalisation. PDF used PyMuPDF, DOCX used python-docx and TXT used UTF-8. Separate tests covered long tokens, multipage output, owner checks and private field exclusion. |
+| Revision | Chrome answered all four sample MCQs correctly, reviewed a manual card and generated source cards. Backend tests covered wrong answers, replay, ownership, scheduling, lapse and restart. |
+| Audio | The strict Chrome run required audio. Both summary types played. FFmpeg decoded the downloaded standard MP3 at 24 kHz mono, 64 kb/s, duration 13.34 s and peak −2.3 dB. Tests also hid the tab when speech failed or no voice was available. |
+| Layout | Chrome checked 375 × 812 navigation and horizontal width, dark mode, and a 1280 × 720 desktop. [See the screenshots](SCREENSHOTS.md). |
 
-## What the adaptive comparison measures
+The release rehearsal ran with package index access disabled for pip and npm in offline mode after setup. The browser was restricted to loopback. This tests local operation with installed dependencies. A completely uncached installation, other operating systems, other browsers, a physical network disconnection and opening in desktop Microsoft Word were not tested. Browser automation used `--no-browser` and followed the ready URL. A separate test intercepted the operating system browser call to verify its destination.
 
-The standard summarizer uses length presets. The **baseline inside Smart Adaptive Summary** uses the same word limit as the adaptive draft for a controlled comparison. Both select source sentences.
+## Login diagnosis
 
-1. Start with a TF-IDF ranking. Check each topic's supporting sentence against the baseline. A full match gives a gap of 0, partial coverage 0.5 and omission 1.
-2. Compute a weighted mean over available signals only. Default weights are course importance 0.30, gap 0.25, weakness 0.30 and exam signal 0.15. The academic interface leaves the exam signal unset. It sends 1 for a checked box and leaves unchecked signals unknown.
-3. Greedily choose eligible sentences within the budget. The gain gives 0.50 to the highest uncovered topic priority, 0.25 to rank relevance, 0.15 to a definition or formula, and 0.10 to new coverage. It subtracts 0.30 times maximum keyword Jaccard similarity to prior selections. Divide by sentence word count raised to 0.3. Unverified legacy OCR lines have a 0.65 multiplier. Return selected sentences in source order. When no topic has usable evidence, return the baseline.
+A previous checkout and an extracted submission each contained a separate registration for the same address. The databases passed integrity checks and had valid bcrypt record formats. Salts make hash comparison unsuitable for proving whether the passwords are different. No personal password was obtained or tried.
 
-The existing [four annotated cases](../evaluation/data/educational_cases.json) use **30 words maximum** per method. The test gives the algorithm each annotated concept's weight as both course importance and weakness. Weighted coverage is the fraction of total supported concept weight represented by selected evidence lines.
+Before the fix, a controlled two-database test returned HTTP 200 for the intended password in one workspace and 401 for that same input in the other, where a different password was deliberately registered. With both apps on one host, copying the second cookie over the first caused a 401 on the first session. This reproduced two distinct failure modes. The evidence cannot establish which caused the reported personal rejection.
 
-| Case | Baseline words | Adaptive words | Baseline coverage | Adaptive coverage |
-|---|---:|---:|---:|---:|
-| Model evaluation | 29 | 30 | 60.0% | 78.6% |
-| Relational databases | 25 | 30 | 48.1% | 34.6% |
-| Descriptive statistics | 24 | 27 | 14.0% | 60.2% |
-| Search and traversal | 30 | 27 | 50.6% | 65.4% |
+The launcher now prints the resolved path and a matching login-screen code. `--database` opens an existing workspace explicitly. It rejects missing files. New cookie names depend on the database path. Previously signed cookies still need a valid signature and live session. The client checks the session after login and ignores outdated background responses. The normal password check remains mandatory. Controlled returning users passed. Personal sign-in remains for the owner to verify locally.
 
-Adaptive selection covered more priority weight in three examples and less in one. The small fixture supplies priorities to the algorithm and uses those priorities for scoring. This measures fit to supplied preferences. It cannot establish general accuracy or learning gains. Wording changes can defeat lexical search, and extracted sentences can lose context.
+## Evaluation source
+
+We used the four pre-existing [educational evaluation documents](../evaluation/data/educational_cases.json), introduced in commit `7972392`. The file still has Git blob ID `14cc50efd0682891b4f389ec3580abbc5dc4188e`. This is the complete set of four English lessons and 32 lines. There was no sampling, model training or removal of weak results.
+
+- `title` identifies the case. `lines` is the ordered input. `reference` is the stored comparison summary. The references were not generated for this run. Independent human authorship has not been established.
+- Each `concepts` entry contains a topic, one-based support lines and a supplied priority. `queries` belongs to an older retrieval experiment and is unused here.
+- No separate dataset licence is recorded for these project examples. No third-party licence or fresh permission for redistribution is claimed. The edition uses the existing educational-document option in the brief.
+- [Previous evaluation evidence](VERIFICATION_2026-12-27.md) is retained. The older 300-record research benchmark and five stored predictions remain in Git history at `c193c02`. No results for those papers are presented as a new run or included in these four-case means.
+
+## Equal-budget experiment
+
+We set reading speed to 60 words/minute and time to 0.5 minutes for a **30-word maximum per method**. The baseline uses the standard TF-IDF ranking inside the comparison. The everyday length presets use a different size rule. The experiment supplies each concept weight as both course importance and weakness. Whole sentences may leave spare words.
+
+Weighted coverage divides the weight of supported concepts hit by the total supported weight. Any one annotated supporting line counts once for that concept. Unsupported topics are excluded. Reference unigram F1 equals twice the multiset overlap divided by the total number of tokens across output and reference. We case-fold and use word tokens without stemming. Means give each lesson equal weight.
+
+| Lesson | Words B / A | Baseline lines | Adaptive lines | Coverage B / A | Reference F1 B / A |
+|---|---|---|---|---|---|
+| Model evaluation | 29 / 30 | 1, 6, 7 | 4, 6, 7 | 60.00% / 78.57% | 0.3478 / 0.4681 |
+| Relational databases | 25 / 30 | 3, 8 | 1, 5, 8 | 48.15% / 34.57% | 0.6087 / 0.3922 |
+| Descriptive statistics | 24 / 27 | 3, 4 | 5, 6, 8 | 13.98% / 60.22% | 0.2667 / 0.5417 |
+| Search and traversal | 30 / 27 | 1, 5, 8 | 3, 5, 7 | 50.62% / 65.43% | 0.6207 / 0.6545 |
+| **Mean** | **27 / 28.5** | | | **43.19% / 59.70%** | **0.4610 / 0.5141** |
+
+B means baseline and A means adaptive. All 22 returned sentence instances matched their cited source lines. This confirms extraction fidelity. A quotation can still omit context. The adaptive selector benefits from knowing the evaluation weights. Its weighted coverage improved in three cases and fell in the database lesson, where it dropped the foreign-key definition. There is no basis here for a general claim about grades, factual accuracy or learning gains.
+
+### Checklist for a future human review
+
+Use the source, reference and anonymised pair of summaries. Record pass, partial or fail with a source line and reason for each question. No human scores have been collected.
+
+| Criterion | Review question |
+|---|---|
+| Factual consistency | Do names, values, negations and necessary conditions still agree with the source? |
+| Coverage | Does the summary include the concepts needed to explain the reference? |
+| Readability | Can the sentences be read in order without missing antecedents or unexplained transitions? |
+| Conciseness | Does every sentence add information within the limit? |
 
 ## Repeat on Windows
 
-Run the launcher once, then stop it. From PowerShell at the project root, with Chrome and an English Windows desktop voice installed, run the following commands.
+Run the launcher once and close it. From the repository root use PowerShell with Chrome installed and port 8766 free.
 
-~~~powershell
+```powershell
 Push-Location backend
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pip check
@@ -47,9 +77,12 @@ Push-Location backend
 .\.venv\Scripts\python.exe -m pytest -q -s tests/test_adaptive.py
 Pop-Location
 Push-Location frontend
+npm.cmd run build
 $env:NUKTA_VERIFY_AUDIO = '1'
 npm.cmd run test:e2e
+Remove-Item Env:NUKTA_VERIFY_AUDIO
 Pop-Location
-~~~
+.\backend\.venv\Scripts\python.exe evaluation\check_downloads.py
+```
 
-The strict browser run requires audio. If speech support is missing, the regular app still provides the other study tools. Browser screenshots and the sample download go to the ignored `frontend/test-results` directory.
+The strict browser run requires an English Windows desktop voice and the optional encoder. Omit the environment variable on unsupported machines and record audio as unverified. Test databases are separate from personal records. Generated downloads and screenshots stay in the ignored `frontend/test-results` folder.
