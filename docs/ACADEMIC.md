@@ -1,6 +1,6 @@
 # NUKTA Academic
 
-**Final project report · 28 December 2026**
+**Ibad Kashif · BS Artificial Intelligence · CUSIT Peshawar · 28 December 2026**
 
 ## 1. Problem and objectives
 
@@ -44,11 +44,12 @@ Vite and TypeScript build the interface. Node.js is needed for a build. The laun
 
 ### Database design
 
-The active data model uses SQLite schema version 14. Primary keys identify rows. Foreign keys tie records to their owner directly or through a notebook. The database also retains older tables so upgrades can preserve previous work.
+The active data model uses SQLite schema version 15. Primary keys identify rows. Foreign keys tie records to their owner directly or through a notebook. The database also retains older tables so upgrades can preserve previous work.
 
 | Table or relationship | What it represents |
 |---|---|
 | `users` → `login_sessions` | A unique email, name and bcrypt hash. Each session stores a token ID, user ID and expiry. |
+| `users` → `recovery_codes` | One code digest per enrolled account. The administrator’s temporary code has a 15-minute expiry. |
 | `users` → `notebooks` → `sources` | Private collections and file metadata. A fingerprint prevents identical text in one notebook. |
 | `sources` → `passages` | Ordered text with file locations, such as page or paragraph. |
 | `users` → `summaries` | Title, selected text, settings, study points and short excerpt. The notebook link is optional. Adaptive notes can keep their baseline. |
@@ -57,7 +58,7 @@ The active data model uses SQLite schema version 14. Primary keys identify rows.
 
 ### Application workflow
 
-Sign up or log in → create a notebook → import with consent → inspect extracted text → select sources → generate and compare → save or export → practise → log out. A direct paste takes a shorter path through **AI Summarizer**. It creates a temporary preview without a notebook. Saved summaries include up to 500 source characters. Use a retained notebook document to generate a quiz.
+Sign up and store the recovery code, or log in → create a notebook → import with consent → inspect extracted text → select sources → generate and compare → save or export → practise → log out. A direct paste takes a shorter path through **AI Summarizer**. It creates a temporary preview without a notebook. Saved summaries include up to 500 source characters. Use a retained notebook document to generate a quiz.
 
 ## 3. Standard extractive summarization
 
@@ -136,7 +137,7 @@ Drafts and owner-checked saved summaries can be downloaded as PDF, DOCX or UTF-8
 
 Emails are lowercased and trimmed. Passwords retain their exact characters. Registration requires at least eight characters and at most 72 UTF-8 bytes. bcrypt hashes include a random salt. A signed JWT in an HttpOnly, SameSite Strict cookie identifies a server-side session. Sessions last up to 12 hours or 30 days with Remember me. Logout revokes the session. Database-specific cookie names prevent two running copies overwriting one another's new sessions.
 
-The app checks resource ownership and rejects cross-origin browser writes. It binds to loopback and uses local HTTP. SQLite documents, copied databases and downloaded files are readable by people with filesystem access. Keep those files private. [Recovery instructions](../README.md#accounts-and-recovery) explain how to open the intended workspace without changing credentials.
+The app checks resource ownership and rejects cross-origin browser writes. It binds to loopback and uses local HTTP. SQLite documents, copied databases and downloaded files are readable by people with filesystem access. Keep those files private. [Account recovery](RECOVERY.md) requires a one-use code. Students save one at registration or generate one after confirming their current password. If a code is lost or missing, a Windows administrator checks ownership before issuing a temporary one. A reset changes the bcrypt hash, rotates the code and revokes that user’s sessions.
 
 ## 6. Evaluation and conclusion
 

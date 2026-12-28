@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="158" height="24" role="img" aria-label="Windows local-first">
+  <title>Windows local-first</title>
+  <clipPath id="shape"><rect width="158" height="24" rx="5"/></clipPath>
+  <g clip-path="url(#shape)">
+    <rect width="158" height="24" fill="#142D2B"/>
+    <rect x="78" width="80" height="24" fill="#D6A354"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif" font-size="12" text-anchor="middle" font-weight="600">
+    <text x="39" y="16" fill="#F6F3EB">Windows</text>
+    <text x="118" y="16" fill="#192321">local-first</text>
+  </g>
+</svg>

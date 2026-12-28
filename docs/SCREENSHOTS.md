@@ -6,7 +6,13 @@ Captured from the production build on 28 December 2026. A disposable Demo Studen
 
 ![Login screen with the local workspace code](screenshots/login.png)
 
+![Sign up form before any credentials are entered](screenshots/signup.png)
+
+![Offline password reset with one-use code and password confirmation](screenshots/reset.png)
+
 ![Dashboard with the two sample documents and saved summaries](screenshots/dashboard.png)
+
+![The same dashboard in dark mode](screenshots/dark-dashboard.png)
 
 ![Applied ML notebook and imported lecture files](screenshots/documents.png)
 

@@ -8,6 +8,7 @@ The scope below follows the supplied final university brief. The evidence is in 
 |---|---|---|
 | Existing educational documents, fields, sample count, licence status, references and subset | Four unchanged cases in `evaluation/data/educational_cases.json`. The report documents all fields and the absence of a separate licence. | Documented |
 | Registration, login and logout | `auth.py`, `AuthPage.tsx`, `test_api.py` and Chrome. Correct and incorrect credentials, duplicate email and logout revocation. | Pass |
+| Offline recovery | Single-use codes, password confirmation, concurrent resets, expiry, session revocation, data preservation and Chrome reset. Administrator console and elevation simulated in tests. See [recovery guide](RECOVERY.md). | Pass in tests |
 | Password protection and sessions | bcrypt, signed cookie, session table, legacy cookie check, email trimming and exact password preservation. `test_api.py` and `test_desktop.py`. | Pass |
 | Private dashboard and per-user data | Authenticated routes and ownership checks. Dashboard, source, history, audio, export and review tests. | Pass |
 | PDF, DOCX and TXT extraction | `documents.py`, `ingestion.py`, `test_documents.py` and `test_notebooks.py`. Pages, paragraphs and tables. | Pass |
@@ -26,7 +27,7 @@ The scope below follows the supplied final university brief. The evidence is in 
 | Requirement | Evidence | Result |
 |---|---|---|
 | Adaptive algorithm preserved | `adaptive.py` unchanged. `test_adaptive.py` covers gaps, available weights, exam input, prerequisites, decimal budgets, repeatability, citations and fallback. | Pass |
-| Dashboard, notebooks and responsive tabs | Chrome desktop and mobile viewport checks, sample imports and removal. | Pass |
+| Dashboard, notebooks and responsive tabs | Chrome desktop and mobile viewport checks, both themes, imports, recent file preview and removal. | Pass |
 | Automatic MCQs | Quiz grading, wrong answers, source quotations, consent, history and replay rejection. | Pass |
 | Flashcards and spaced repetition | Automatic and manual creation, duplicate checks, ratings, due dates, lapse and restart. | Pass |
 | Optional MP3 | Local voice probe, real generation and decode, Chrome playback and missing-voice behavior. | Pass on test PC |

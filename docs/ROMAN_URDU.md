@@ -11,8 +11,14 @@ NUKTA aap ke lecture se zaroori jumlay chunta hai. Aap apne waqt ke mutabiq summ
 1. ZIP par right-click karke **Extract All** karein. Windows par Python 3.15 aur Node.js 24 ke saath is project ko test kiya gaya hai.
 2. Extract kiye hue folder mein **START_NUKTA.bat** par double-click karein. Pehli dafa internet on rakhein. Packages install hone mein chand minute lag sakte hain.
 3. Jab window mein **NUKTA Academic ready** likha aaye, browser khul jayega. Agar khud na khule to wahi address browser mein likhein. Aam tor par yeh `http://127.0.0.1:8765` hai.
-4. **Sign up** par click karein. Apna naam, email aur kam az kam 8 characters ka password dein. Password ki had 72 UTF-8 bytes hai. Agli dafa isi folder se app chala kar **Log in** karein.
+4. **Sign up** par click karein. Apna naam, email aur kam az kam 8 characters ka password dein. Password ki had 72 UTF-8 bytes hai. Recovery code ko password manager mein mehfooz karke **I’ve saved my code** dabayein. Agli dafa isi folder se **Log in** karein.
 5. **Dashboard** par aap ko apni recent files aur saved summaries milengi. Upar chaand ya sooraj ka button theme badalta hai. Kaam khatam ho to **Log out** dabayein. Sirf apne computer par **Remember me for 30 days** use karein.
+
+### Agar password yaad na rahe
+
+**Forgot password?** khol kar email, apna recovery code aur naya password do baar dein. **Reset password** ke baad naya code sambhalein. Purana code aur pehle ke sessions khatam ho jayenge. Dobara login karein.
+
+Purane account mein login ho raha hai to **Recovery code** se apna maujooda password de kar code banayein. Agar dono cheezein kho gayi hain to [Windows administrator](RECOVERY.md) pehchan ki tasdeeq ke baad 15 minute ka code de sakta hai. Sirf email kaafi nahi hai.
 
 ### Pehla lecture upload karein
 
@@ -147,7 +153,7 @@ Backend cookie ka signature aur database ka session check karta hai. Phir notebo
 
 ## 6. Live demo ka order
 
-1. Launcher khol kar workspace code dikhayein. Demo account banayein, logout karein aur phir login karein.
+1. Launcher khol kar workspace code dikhayein. Demo account pehle se bana kar code private rakhein. Login page par **Forgot password?** dikhayein, phir **Back to login** se sign in karein.
 2. **My Documents** mein **Applied ML** banayein. Sirf **Foundations.txt** import karein aur file ka preview dikhayein.
 3. File select karein aur **Prepare summary** dabayein. Short aur Bullet Points ke saath summary banayein. Source se milayein aur save karein.
 4. Smart Adaptive mein **Classification**, **Important for my course** aur **0.2** minute rakhein. Dono 40-word columns aur paragraph 3 ki citation dikhayein. Adaptive summary save karein.

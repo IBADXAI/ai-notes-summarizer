@@ -1,25 +1,27 @@
-﻿# Verification and evaluation
+# Verification and evaluation
 
 **28 December 2026 · Windows x64 · Python 3.15.0 · Node.js 24.21.0 · Chrome 159.0.8154.58**
 
 ## Release results
 
-**44 backend tests passed in 32.27 seconds. Four Chrome tests passed in 50.9 seconds. No tests in these runs were skipped.** PyMuPDF emitted a typing deprecation warning. The first paste test located three copies of the same title. Selecting the visible dashboard button resolved the test ambiguity. The complete browser rerun passed.
+**48 backend tests passed in 39.42 seconds. Six Chrome tests passed in 54.5 seconds with audio required. No tests were skipped.** PyMuPDF emitted a typing deprecation warning. The production TypeScript and Vite build passed. The four-case evaluation was replayed separately.
 
 | Area | Observed evidence |
 |---|---|
 | Setup | A clean Git archive in a folder with spaces created a virtual environment, installed pinned Python packages and locked npm dependencies, generated a private local secret and built with TypeScript and Vite 8.4.5. Package caches were available. `pip check` found no broken requirements. |
-| Launcher | A missing explicit database was rejected without creating it. With 8765 occupied, three launches used free ports 8980, 8994 and 9005. The first two shared a newly created database. The third reopened the completed browser journey database. The session and sign-in worked after process restarts. |
+| Launcher | A missing explicit database was rejected. A clean archive at `e5e05bc` ran on ports 33170, 33188 and 33202 while 8765 was busy. A new account saved a pasted summary. A remembered session survived the first restart. After logout and another restart, a fresh login reopened that note. |
 | Browser | Production UI and API shared a loopback URL. Chrome registered, reloaded, logged out, rejected a wrong password, logged in with an uppercased email and a password ending in a space, and exercised recovery from an interrupted session check. The main journey recorded no page errors or outside requests. |
 | Privacy | Anonymous private requests failed. Another account could not access saved summaries, documents, quizzes, flashcards, audio or exports by ID. Tests also covered expiration, invalid cookies, logout revocation, cross-origin writes, duplicate email and legacy migration. |
+| Recovery | Chrome replaced a code, checked password confirmation, rejected a stale code, reset the password in a second browser context and verified sign-out. Only the new password worked. Backend tests covered simultaneous redemption, expiry, invalid email/code pairs, session revocation and data preservation. The administrator test used SQLite with simulated elevation and terminal I/O. No live administrator reset was performed. |
+| Migration | Two independent version 14 database copies were initialised twice. Each made one validated snapshot. All rows in all 25 existing tables matched the originals and the new code table was empty. Personal databases stayed unchanged. |
 | Documents | API tests parsed PDF, DOCX, TXT, PPTX, CSV and Markdown. Cases included two-page PDF, table order, damaged ZIP, renamed binary, locked and image-only PDF, unsupported type, oversized input, blank and empty files. Chrome imported two TXT samples and exercised the separate temporary paste path. |
 | Summaries | Three length presets, two styles, one-sentence input, overlapping chunks, duplicate reduction and empty input were checked. A 260-sentence fixture formed three chunks. Browser checks covered preview, comparison, save, reopen, source highlighting and both summary modes. |
 | Downloads | Four Chrome outputs were reopened in three formats each. The standard note had 3 summary lines, adaptive 5, reopened adaptive 5 and the structured paste draft 4 including headings. All 12 files agreed after whitespace and Unicode normalisation. PDF used PyMuPDF, DOCX used python-docx and TXT used UTF-8. Separate tests covered long tokens, multipage output, owner checks and private field exclusion. |
 | Revision | Chrome answered all four sample MCQs correctly, reviewed a manual card and generated source cards. Backend tests covered wrong answers, replay, ownership, scheduling, lapse and restart. |
 | Audio | The strict Chrome run required audio. Both summary types played. FFmpeg decoded the downloaded standard MP3 at 24 kHz mono, 64 kb/s, duration 13.34 s and peak −2.3 dB. Tests also hid the tab when speech failed or no voice was available. |
-| Layout | Chrome checked 375 × 812 navigation and horizontal width, dark mode, and a 1280 × 720 desktop. [See the screenshots](SCREENSHOTS.md). |
+| Layout | Chrome checked navigation at 375 × 812, authentication at 360 × 800 and desktop captures at 1280 × 720 and 1280 × 1024. A separate axe-core 4.14.1 scan found no violations in 17 page and theme checks. The scan covered the three authentication pages, code display, dashboard and workspace tabs. It was a spot check. [See the screenshots](SCREENSHOTS.md). |
 
-The release rehearsal ran with package index access disabled for pip and npm in offline mode after setup. The browser was restricted to loopback. This tests local operation with installed dependencies. A completely uncached installation, other operating systems, other browsers, a physical network disconnection and opening in desktop Microsoft Word were not tested. Browser automation used `--no-browser` and followed the ready URL. A separate test intercepted the operating system browser call to verify its destination.
+The two restarts and final Chrome suite ran with pip index access disabled and npm in offline mode. The browser was restricted to loopback. This tests local operation with installed dependencies. A completely uncached installation, other operating systems, other browsers, a physical network disconnection and opening in desktop Microsoft Word were not tested. Browser automation used `--no-browser` and followed the ready URL. A separate test intercepted the operating system browser call to verify its destination.
 
 ## Login diagnosis
 
@@ -27,7 +29,7 @@ A previous checkout and an extracted submission each contained a separate regist
 
 Before the fix, a controlled two-database test returned HTTP 200 for the intended password in one workspace and 401 for that same input in the other, where a different password was deliberately registered. With both apps on one host, copying the second cookie over the first caused a 401 on the first session. This reproduced two distinct failure modes. The evidence cannot establish which caused the reported personal rejection.
 
-The launcher now prints the resolved path and a matching login-screen code. `--database` opens an existing workspace explicitly. It rejects missing files. New cookie names depend on the database path. Previously signed cookies still need a valid signature and live session. The client checks the session after login and ignores outdated background responses. The normal password check remains mandatory. Controlled returning users passed. Personal sign-in remains for the owner to verify locally.
+The launcher now prints the resolved path and a matching login-screen code. `--database` opens an existing workspace explicitly. It rejects missing files. New cookie names depend on the database path. Previously signed cookies still need a valid signature and live session. The client checks the session after login and ignores outdated background responses. The normal password check remains mandatory. Controlled returning users passed. Personal sign-in remains for the owner to verify locally. Existing users can enrol with their current password or follow the [administrator-assisted recovery procedure](RECOVERY.md).
 
 ## Evaluation source
 

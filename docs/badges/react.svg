@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="115" height="24" role="img" aria-label="React 19.3.1">
+  <title>React 19.3.1</title>
+  <clipPath id="shape"><rect width="115" height="24" rx="5"/></clipPath>
+  <g clip-path="url(#shape)">
+    <rect width="115" height="24" fill="#142D2B"/>
+    <rect x="57" width="58" height="24" fill="#A8BDB0"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif" font-size="12" text-anchor="middle" font-weight="600">
+    <text x="28.5" y="16" fill="#F6F3EB">React</text>
+    <text x="86" y="16" fill="#192321">19.3.1</text>
+  </g>
+</svg>
