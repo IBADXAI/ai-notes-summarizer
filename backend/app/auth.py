@@ -1,3 +1,4 @@
+from secrets import compare_digest
 from time import time
 from typing import Annotated
 from uuid import uuid4
@@ -11,8 +12,9 @@ from sqlalchemy.orm import Session
 
 from .config import Settings
 from .database import Database
-from .models import LoginSession, User
-from .schemas import Login, Register, UserOut
+from .models import LoginSession, RecoveryCode, User
+from .recovery import digest, issue
+from .schemas import ConfirmPassword, Login, Register, RegistrationOut, ResetPassword, UserOut
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -85,7 +87,7 @@ def current_user(user: Annotated[User | None, Depends(session_user)]) -> User:
 CurrentUser = Annotated[User, Depends(current_user)]
 
 
-@router.post("/register", status_code=201, response_model=UserOut)
+@router.post("/register", status_code=201, response_model=RegistrationOut)
 def register(data: Register, request: Request, response: Response, db: Database):
     password_hash = bcrypt.hashpw(
         data.password.get_secret_value().encode(), bcrypt.gensalt()
@@ -103,12 +105,15 @@ def register(data: Register, request: Request, response: Response, db: Database)
     except IntegrityError:
         db.rollback()
         raise HTTPException(409, "An account with this email already exists.") from None
+    code = issue(db, user.id)
     start_session(db, user, response, request.app.state.settings)
-    return user
+    return RegistrationOut(**UserOut.model_validate(user).model_dump(), recovery_code=code)
 
 
 @router.post("/login", response_model=UserOut)
 def login(data: Login, request: Request, response: Response, db: Database):
+    # Serialize verification and session creation against a concurrent password reset.
+    db.connection().exec_driver_sql("BEGIN IMMEDIATE")
     user = db.scalar(select(User).where(User.email == data.email))
     expected = user.password_hash.encode() if user else DUMMY_HASH
     matches = bcrypt.checkpw(data.password.get_secret_value().encode(), expected)
@@ -116,6 +121,39 @@ def login(data: Login, request: Request, response: Response, db: Database):
         raise HTTPException(401, "Incorrect email or password.")
     start_session(db, user, response, request.app.state.settings, data.remember_me)
     return user
+
+
+@router.post("/recovery-code")
+def rotate_code(data: ConfirmPassword, user: CurrentUser, db: Database):
+    db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+    db.refresh(user)
+    if not bcrypt.checkpw(data.password.get_secret_value().encode(), user.password_hash.encode()):
+        raise HTTPException(403, "Check your current password.")
+    code = issue(db, user.id)
+    db.commit()
+    return {"recovery_code": code}
+
+
+@router.post("/reset-password")
+def reset_password(data: ResetPassword, db: Database):
+    # Match and replace in one write transaction so two requests cannot redeem the same code.
+    db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+    row = db.execute(select(User, RecoveryCode).join(RecoveryCode)
+                     .where(User.email == data.email)).first()
+    expected = row[1].digest if row else "0" * 64
+    matches = compare_digest(digest(data.code.get_secret_value()), expected)
+    if (not row or not matches or
+            (row[1].expires_at is not None and row[1].expires_at <= int(time()))):
+        raise HTTPException(400, "Check the email and recovery code. The code may have expired or been used.")
+    user = row[0]
+    password = data.password.get_secret_value().encode()
+    if bcrypt.checkpw(password, user.password_hash.encode()):
+        raise HTTPException(422, "Choose a different password.")
+    user.password_hash = bcrypt.hashpw(password, bcrypt.gensalt()).decode()
+    replacement = issue(db, user.id)
+    db.execute(delete(LoginSession).where(LoginSession.user_id == user.id))
+    db.commit()
+    return {"recovery_code": replacement}
 
 
 @router.get("/me", response_model=UserOut)

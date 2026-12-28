@@ -57,6 +57,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         message = first["msg"].removeprefix("Value error, ")
         if first["loc"][-1] == "email":
             message = "Enter a valid email address."
+        elif first["loc"][-1] == "code":
+            message = "Enter your offline recovery code."
         elif first["loc"][-1] == "file":
             message = "Choose a PDF, DOCX, or TXT file to upload."
         return JSONResponse({"detail": message}, status_code=422)

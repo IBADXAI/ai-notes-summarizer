@@ -27,6 +27,7 @@ def desktop_app(settings, dist=DIST):
     @app.get("/", include_in_schema=False)
     @app.get("/login", include_in_schema=False)
     @app.get("/signup", include_in_schema=False)
+    @app.get("/forgot-password", include_in_schema=False)
     @app.get("/dashboard", include_in_schema=False)
     def ui():
         return FileResponse(page, headers={"Content-Security-Policy": (

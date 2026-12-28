@@ -169,6 +169,8 @@ def initialize_database(engine: Engine) -> None:
             connection.exec_driver_sql(
                 "INSERT OR IGNORE INTO account_counter SELECT 1, COALESCE(MAX(id), 0) FROM users"
             )
+        if version < 15:
+            Base.metadata.tables["recovery_codes"].create(connection, checkfirst=True)
         for table in Base.metadata.sorted_tables:
             actual = {c["name"] for c in inspect(connection).get_columns(table.name)}
             if set(table.c.keys()) - actual:

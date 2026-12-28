@@ -41,6 +41,7 @@ test('workspace login rejects a wrong password and confirms the session', async 
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
   await click(page, 'Create account')
+  await click(page, 'I’ve saved my code')
   await click(page, 'Log out')
   await page.getByLabel('Email address').fill(email.toUpperCase())
   await page.getByLabel('Password', { exact: true }).fill(password.trim())
@@ -54,6 +55,67 @@ test('workspace login rejects a wrong password and confirms the session', async 
   await expect(tab(page, 'Dashboard')).toBeVisible()
   await click(page, 'Log out')
   await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeVisible()
+})
+
+test('offline recovery rotates the code and signs out the old session', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(60_000)
+  const email = randomUUID() + '@example.com'
+  const oldPassword = randomUUID()
+  const newPassword = randomUUID()
+  await page.goto('/signup')
+  await expect(page.getByLabel('Full name')).toBeVisible()
+  await capture(page, 'signup')
+  await page.getByLabel('Full name').fill('Demo Student')
+  await page.getByLabel('Email address').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(oldPassword)
+  await click(page, 'Create account')
+  const original = await page.getByLabel('Your recovery code', { exact: true }).innerText()
+  await click(page, 'I’ve saved my code')
+  await click(page, 'Recovery code')
+  await page.getByLabel('Current password').fill('wrong')
+  await click(page, 'Generate recovery code')
+  await expect(page.getByRole('alert')).toContainText('current password')
+  await page.getByLabel('Current password').fill(oldPassword)
+  await click(page, 'Generate recovery code')
+  const code = await page.getByLabel('Your recovery code', { exact: true }).innerText()
+  await click(page, 'I’ve saved my code')
+  const guest = await browser.newPage({ baseURL, reducedMotion: 'reduce' })
+  try {
+    await guest.goto('/login')
+    await guest.getByRole('link', { name: 'Forgot password?' }).click()
+    await guest.reload()
+    await expect(guest.getByLabel('Recovery code')).toBeVisible()
+    await capture(guest, 'reset')
+    await guest.getByLabel('Email address').fill(email)
+    await guest.getByLabel('Recovery code').fill(original)
+    await guest.getByLabel('New password', { exact: true }).fill(newPassword)
+    await guest.getByLabel('Confirm new password').fill(oldPassword)
+    await click(guest, 'Reset password')
+    await expect(guest.getByRole('alert')).toContainText('don’t match')
+    await guest.getByLabel('Confirm new password').fill(newPassword)
+    await click(guest, 'Reset password')
+    await expect(guest.getByRole('alert')).toContainText('recovery code')
+    await guest.getByLabel('Recovery code').fill(code)
+    await click(guest, 'Reset password')
+    await expect(guest.getByRole('heading', { name: /Password changed/ })).toBeVisible()
+    await expect(guest.getByLabel('Your recovery code', { exact: true })).toBeVisible()
+    await click(guest, 'Continue to login')
+    await page.reload()
+    await expect(page.getByRole('link', { name: 'Forgot password?' })).toBeVisible()
+    await guest.getByLabel('Email address').fill(email)
+    await guest.getByLabel('Password', { exact: true }).fill(oldPassword)
+    await click(guest, 'Log in')
+    await expect(guest.getByRole('alert')).toContainText('Incorrect email or password')
+    await guest.getByLabel('Password', { exact: true }).fill(newPassword)
+    await click(guest, 'Log in')
+    await expect(tab(guest, 'Dashboard')).toBeVisible()
+  } finally {
+    await guest.close()
+  }
 })
 
 test('academic study journey on a loopback-only browser', async ({ page, baseURL }) => {
@@ -77,6 +139,7 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
   await click(page, 'Create account')
+  await click(page, 'I’ve saved my code')
   await expect(tab(page, 'Dashboard')).toBeVisible()
   await page.reload()
   await expect(tab(page, 'Dashboard')).toBeVisible()
@@ -115,7 +178,9 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await expect(page.getByRole('heading', { name: 'Generated Summary' })).toBeVisible()
   await expect(page.getByText('Key Terms & Important Points')).toBeVisible()
   await click(page, 'Compare with source')
-  await expect(page.getByRole('dialog')).toContainText('Regression is a way to predict a numerical value.')
+  await expect(page.getByRole('dialog')).toContainText(
+    'Regression is a way to predict a numerical value.',
+  )
   await page.keyboard.press('Escape')
   await click(page, 'Save Summary')
   await expect(page.getByRole('button', { name: 'Saved to history' })).toBeVisible()
@@ -273,17 +338,25 @@ test('paste, clean, preview, compare and download without saving the source', as
   await page.getByLabel('Email address').fill(randomUUID() + '@example.com')
   await page.getByLabel('Password', { exact: true }).fill(randomUUID())
   await click(page, 'Create account')
+  await click(page, 'I’ve saved my code')
   await tab(page, 'AI Summarizer').click()
   await click(page, 'Preview text')
   await expect(page.getByRole('alert')).toContainText('readable text')
-  await page.getByLabel('Or paste text').fill('   Regression   is a way to predict a number.\n\n\nA label is a target value.   ')
+  await page
+    .getByLabel('Or paste text')
+    .fill('   Regression   is a way to predict a number.\n\n\nA label is a target value.   ')
   await click(page, 'Preview text')
-  await expect(page.locator('.source-details .reader')).toHaveText('Regression is a way to predict a number. A label is a target value.')
+  await expect(page.locator('.source-details .reader')).toHaveText(
+    'Regression is a way to predict a number. A label is a target value.',
+  )
   await click(page, 'Structured Headings')
   await click(page, 'Long')
   await click(page, 'Generate Summary')
   await expect(page.locator('.result .prose')).toContainText('Overview')
-  await exportsFor(page, 'draft', ['Regression is a way to predict a number.', 'A label is a target value.'])
+  await exportsFor(page, 'draft', [
+    'Regression is a way to predict a number.',
+    'A label is a target value.',
+  ])
   await click(page, 'Save Summary')
   await expect(page.getByRole('button', { name: 'Saved to history' })).toBeVisible()
   await click(page, 'Smart Adaptive Summary')
@@ -309,6 +382,7 @@ test('session retry recovers and an unavailable voice stays hidden', async ({ pa
   await page.getByLabel('Email address').fill(randomUUID() + '@example.com')
   await page.getByLabel('Password', { exact: true }).fill('Another test password')
   await click(page, 'Create account')
+  await click(page, 'I’ve saved my code')
   await voices
   await expect(page.getByRole('tab')).toHaveText([
     'Dashboard',

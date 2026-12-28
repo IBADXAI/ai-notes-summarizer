@@ -12,11 +12,13 @@ function App() {
   const [user, setUser] = useState<User | null>()
   const [unavailable, setUnavailable] = useState(false)
   const [workspace, setWorkspace] = useState('')
+  const [signupCode, setSignupCode] = useState<string>()
   const revision = useRef(0)
-  const changeUser = useCallback((next: User | null) => {
+  const changeUser = useCallback((next: User | null, code?: string) => {
     // A focus check started before login/logout must not undo the newer result.
     revision.current++
     setUnavailable(false)
+    setSignupCode(code)
     setUser(next)
   }, [])
   const clearUser = useCallback(() => changeUser(null), [changeUser])
@@ -31,6 +33,7 @@ function App() {
         const next: User | null = await response.json()
         if (controller.signal.aborted || revision.current !== check) return
         setWorkspace(response.headers.get('X-Nukta-Workspace') ?? '')
+        if (next?.id !== user?.id) setSignupCode(undefined)
         setUser(next)
         setUnavailable(false)
       } catch {
@@ -48,7 +51,7 @@ function App() {
       controller.abort()
       window.removeEventListener('focus', checkSession)
     }
-  }, [])
+  }, [user?.id])
 
   if (unavailable) {
     return (
@@ -80,15 +83,49 @@ function App() {
     <Routes>
       <Route
         path="/login"
-        element={user ? home : <AuthPage key="login" mode="login" workspace={workspace} onSuccess={changeUser} />}
+        element={
+          user ? (
+            home
+          ) : (
+            <AuthPage key="login" mode="login" workspace={workspace} onSuccess={changeUser} />
+          )
+        }
       />
       <Route
         path="/signup"
-        element={user ? home : <AuthPage key="signup" mode="signup" workspace={workspace} onSuccess={changeUser} />}
+        element={
+          user ? (
+            home
+          ) : (
+            <AuthPage key="signup" mode="signup" workspace={workspace} onSuccess={changeUser} />
+          )
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          user ? (
+            home
+          ) : (
+            <AuthPage key="forgot" mode="reset" workspace={workspace} onSuccess={changeUser} />
+          )
+        }
       />
       <Route
         path="/dashboard"
-        element={user ? <Dashboard key={user.id} user={user} onLogout={clearUser} /> : home}
+        element={
+          user ? (
+            <Dashboard
+              key={user.id}
+              user={user}
+              onLogout={clearUser}
+              signupCode={signupCode}
+              clearCode={() => setSignupCode(undefined)}
+            />
+          ) : (
+            home
+          )
+        }
       />
       <Route path="*" element={home} />
     </Routes>

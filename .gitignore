@@ -35,6 +35,8 @@ private/
 *.p12
 *.env.bak
 *.db.bak
+*recovery-code*.txt
+*.token
 *.parquet
 .cache/
 .huggingface/

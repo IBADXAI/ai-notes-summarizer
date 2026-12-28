@@ -57,6 +57,15 @@ class Summary(Base):
     updated_at: Mapped[datetime] = mapped_column(default=utc_now, onupdate=utc_now)
 
 
+class RecoveryCode(Base):
+    """At most one offline key per account. Only administrator keys have a time limit."""
+    __tablename__ = "recovery_codes"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    digest: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[int | None]
+
+
 class LoginSession(Base):
     """An active JWT ID. Deleting this row revokes only that device's login."""
 

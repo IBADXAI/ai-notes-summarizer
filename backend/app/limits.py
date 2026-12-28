@@ -17,7 +17,7 @@ class RequestLimits:
             return await self.app(scope, receive, send)
         headers = Headers(scope=scope)
         path = scope["path"].rstrip("/")
-        sensitive = path in {"/api/auth/register", "/api/auth/login", "/api/privacy"}
+        sensitive = path.startswith("/api/auth/") and path != "/api/auth/logout"
         multipart = headers.get("content-type", "").lower().startswith("multipart/")
         limit = 8192 if sensitive else (11 if multipart else 64) * 1024**2
         try:

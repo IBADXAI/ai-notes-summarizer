@@ -16,7 +16,9 @@ SUMMARY = {"title": "Biology", "content": "My notes on photosynthesis."}
 def register(client, email=ACCOUNT["email"]):
     response = client.post("/api/auth/register", json={**ACCOUNT, "email": email})
     assert response.status_code == 201, response.text
-    return response.json()
+    data = response.json()
+    assert data.pop("recovery_code")
+    return data
 
 
 def test_academic_endpoints_only(client):

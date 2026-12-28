@@ -41,15 +41,30 @@ class Credentials(Input):
         return value
 
 
-class Register(Credentials):
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] | None = None
-
+class NewPassword(Credentials):
     @field_validator("password")
     @classmethod
     def check_length(cls, value: SecretStr) -> SecretStr:
         if len(value.get_secret_value()) < 8:
             raise ValueError("Use at least 8 characters for your password.")
         return value
+
+
+class Register(NewPassword):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] | None = None
+
+
+class ResetPassword(NewPassword):
+    code: SecretStr = Field(min_length=1, max_length=64)
+
+
+class ConfirmPassword(Input):
+    password: SecretStr = Field(min_length=1, max_length=72)
+
+    @field_validator("password")
+    @classmethod
+    def check_length(cls, value: SecretStr) -> SecretStr:
+        return Credentials.check_bcrypt_limit(value)
 
 
 class Login(Credentials):
@@ -62,6 +77,10 @@ class UserOut(BaseModel):
     id: int
     name: str | None
     email: str
+
+
+class RegistrationOut(UserOut):
+    recovery_code: str
 
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]

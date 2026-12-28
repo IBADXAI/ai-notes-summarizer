@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, FileText, GraduationCap, Headphones, House, LogOut } from 'lucide-react'
+import {
+  BookOpen,
+  FileText,
+  GraduationCap,
+  Headphones,
+  House,
+  KeyRound,
+  LogOut,
+} from 'lucide-react'
+import Recovery from './Recovery'
 import { api, type User } from './api'
 import { Brand, ThemeToggle } from './Brand'
 import Notebooks, { type Book } from './Notebooks'
@@ -131,10 +140,15 @@ function OverviewPanel({
 export default function AcademicDashboard({
   user,
   onLogout,
+  signupCode,
+  clearCode,
 }: {
   user: User
   onLogout: () => void
+  signupCode?: string
+  clearCode: () => void
 }) {
+  const [recovery, setRecovery] = useState(false)
   const history = useSavedNotes(onLogout)
   const [active, setActive] = useState<Section>('home')
   const [opened, setOpened] = useState(false)
@@ -228,6 +242,9 @@ export default function AcademicDashboard({
         </aside>
         <main className="work-area">
           <div className="academic-top">
+            <button className="workspace-action" onClick={() => setRecovery(true)}>
+              <KeyRound /> Recovery code
+            </button>
             <ThemeToggle />
             <button
               className="icon-button"
@@ -287,9 +304,16 @@ export default function AcademicDashboard({
                       <button className="text-link my-3" onClick={() => setInput(undefined)}>
                         {input.book ? 'Change source' : 'Edit pasted text'}
                       </button>
-                      <details className="source-details" open={!input.book} key={input.source.filename}>
+                      <details
+                        className="source-details"
+                        open={!input.book}
+                        key={input.source.filename}
+                      >
                         <summary>Extracted text preview</summary>
-                        <div className="reader whitespace-pre-wrap wrap-anywhere max-h-60 overflow-auto" tabIndex={0}>
+                        <div
+                          className="reader whitespace-pre-wrap wrap-anywhere max-h-60 overflow-auto"
+                          tabIndex={0}
+                        >
                           {input.source.text}
                         </div>
                       </details>
@@ -311,11 +335,17 @@ export default function AcademicDashboard({
                         Select a lecture in My Documents and click <strong>Prepare summary</strong>.
                         Choose Standard Summary or set a reading time with Smart Adaptive Summary.
                       </p>
-                      <button className="primary-button" disabled={reading} onClick={() => navigate('documents')}>
+                      <button
+                        className="primary-button"
+                        disabled={reading}
+                        onClick={() => navigate('documents')}
+                      >
                         Choose documents
                       </button>
                       <section className="panel academic-card mt-5 book-reader">
-                        <label htmlFor="paste" className="workspace-heading">Or paste text</label>
+                        <label htmlFor="paste" className="workspace-heading">
+                          Or paste text
+                        </label>
                         <textarea
                           id="paste"
                           rows={7}
@@ -327,11 +357,21 @@ export default function AcademicDashboard({
                           }}
                           placeholder="Paste your lecture notes here…"
                         />
-                        <p className="academic-subtitle">Preview only. Use My Documents to keep a source for quizzes.</p>
-                        <button className="primary-button" disabled={reading} onClick={previewPaste}>
+                        <p className="academic-subtitle">
+                          Preview only. Use My Documents to keep a source for quizzes.
+                        </p>
+                        <button
+                          className="primary-button"
+                          disabled={reading}
+                          onClick={previewPaste}
+                        >
                           {reading ? 'Reading…' : 'Preview text'}
                         </button>
-                        {pasteError && <p role="alert" className="error mt-3">{pasteError}</p>}
+                        {pasteError && (
+                          <p role="alert" className="error mt-3">
+                            {pasteError}
+                          </p>
+                        )}
                       </section>
                     </section>
                   )}
@@ -349,6 +389,15 @@ export default function AcademicDashboard({
           ))}
         </main>
       </div>
+      {(signupCode || recovery) && (
+        <Recovery
+          initialCode={signupCode}
+          close={() => {
+            clearCode()
+            setRecovery(false)
+          }}
+        />
+      )}
       {saved && (
         <HistoryDialog selection={saved} history={history} close={() => setSaved(undefined)} />
       )}
