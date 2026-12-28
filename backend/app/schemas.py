@@ -23,6 +23,11 @@ class Credentials(Input):
     email: EmailStr
     password: SecretStr = Field(min_length=1, max_length=72)
 
+    @field_validator("email", mode="before")
+    @classmethod
+    def trim_email(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
     @field_validator("email")
     @classmethod
     def normalize_email(cls, value: str) -> str:

@@ -1,8 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { LoaderCircle } from 'lucide-react'
-import { api, type User } from './api'
+import { request, type User } from './api'
 import AuthPage from './AuthPage'
 import './styles.css'
 
@@ -11,17 +11,30 @@ const Dashboard = lazy(() => import('./AcademicDashboard'))
 function App() {
   const [user, setUser] = useState<User | null>()
   const [unavailable, setUnavailable] = useState(false)
-  const clearUser = useCallback(() => setUser(null), [])
+  const [workspace, setWorkspace] = useState('')
+  const revision = useRef(0)
+  const changeUser = useCallback((next: User | null) => {
+    // A focus check started before login/logout must not undo the newer result.
+    revision.current++
+    setUnavailable(false)
+    setUser(next)
+  }, [])
+  const clearUser = useCallback(() => changeUser(null), [changeUser])
 
   useEffect(() => {
     const controller = new AbortController()
 
     async function checkSession() {
+      const check = ++revision.current
       try {
-        setUser(await api<User | null>('/auth/session', { signal: controller.signal }))
+        const response = await request('/auth/session', { signal: controller.signal })
+        const next: User | null = await response.json()
+        if (controller.signal.aborted || revision.current !== check) return
+        setWorkspace(response.headers.get('X-Nukta-Workspace') ?? '')
+        setUser(next)
         setUnavailable(false)
       } catch {
-        if (!controller.signal.aborted) setUnavailable(true)
+        if (!controller.signal.aborted && revision.current === check) setUnavailable(true)
       }
     }
 
@@ -67,11 +80,11 @@ function App() {
     <Routes>
       <Route
         path="/login"
-        element={user ? home : <AuthPage key="login" mode="login" onSuccess={setUser} />}
+        element={user ? home : <AuthPage key="login" mode="login" workspace={workspace} onSuccess={changeUser} />}
       />
       <Route
         path="/signup"
-        element={user ? home : <AuthPage key="signup" mode="signup" onSuccess={setUser} />}
+        element={user ? home : <AuthPage key="signup" mode="signup" workspace={workspace} onSuccess={changeUser} />}
       />
       <Route
         path="/dashboard"

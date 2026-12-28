@@ -10,7 +10,7 @@ import {
   Mail,
   UserRound,
 } from 'lucide-react'
-import { api, errorMessage, type User } from './api'
+import { api, ApiError, errorMessage, type User } from './api'
 import { Brand, ThemeToggle } from './Brand'
 
 import StudyScene from './StudyScene'
@@ -47,10 +47,11 @@ function Bookplate() {
 
 type AuthProps = {
   mode: 'login' | 'signup'
+  workspace: string
   onSuccess: (user: User) => void
 }
 
-export default function AuthPage({ mode, onSuccess }: AuthProps) {
+export default function AuthPage({ mode, workspace, onSuccess }: AuthProps) {
   const signup = mode === 'signup'
   const action = signup ? 'Create account' : 'Log in'
   const [showPassword, setShowPassword] = useState(false)
@@ -84,9 +85,16 @@ export default function AuthPage({ mode, onSuccess }: AuthProps) {
           ...(signup ? { name } : { remember_me: fields.has('remember') }),
         }),
       })
-      onSuccess(user)
+      const session = await api<User | null>('/auth/session')
+      if (!session || session.id !== user.id) {
+        setError('Account verified, but the session was lost. Allow cookies and use the address printed by START_NUKTA.bat.')
+        return
+      }
+      onSuccess(session)
     } catch (err) {
-      setError(errorMessage(err))
+      setError(err instanceof ApiError && err.status === 401
+        ? 'Incorrect email or password for this workspace. Check the project folder and workspace code in the launcher.'
+        : errorMessage(err))
     } finally {
       setPending(false)
     }
@@ -108,6 +116,7 @@ export default function AuthPage({ mode, onSuccess }: AuthProps) {
         </h1>
         <p className="auth-intro">
           {signup ? 'Sign up for a personal study workspace.' : 'Log in to your Nukta workspace.'}
+          {workspace && <small className="block mt-1">Local workspace · {workspace}</small>}
         </p>
 
         <form className="credentials" onSubmit={submit} onChange={() => setError('')}>

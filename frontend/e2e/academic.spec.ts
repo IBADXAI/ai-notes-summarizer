@@ -7,6 +7,32 @@ const click = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: true }).click()
 const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true })
 
+test('workspace login rejects a wrong password and confirms the session', async ({ page }) => {
+  const email = randomUUID() + '@example.com'
+  const password = randomUUID() + ' '
+  await page.goto('/dashboard')
+  await expect(page.getByText(/Local workspace · [a-f0-9]{12}/)).toBeVisible()
+  await page.screenshot({ path: test.info().outputPath('login.png'), animations: 'disabled' })
+  await page.getByRole('link', { name: 'Sign up' }).click()
+  await page.getByLabel('Full name').fill('Demo Student')
+  await page.getByLabel('Email address').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await click(page, 'Create account')
+  await click(page, 'Log out')
+  await page.getByLabel('Email address').fill(email.toUpperCase())
+  await page.getByLabel('Password', { exact: true }).fill(password.trim())
+  await click(page, 'Log in')
+  await expect(page.getByRole('alert')).toContainText('Incorrect email or password')
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel(/Remember me/).check()
+  await click(page, 'Log in')
+  await expect(tab(page, 'Dashboard')).toBeVisible()
+  await page.reload()
+  await expect(tab(page, 'Dashboard')).toBeVisible()
+  await click(page, 'Log out')
+  await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeVisible()
+})
+
 test('academic study journey on a loopback-only browser', async ({ page, baseURL }) => {
   test.setTimeout(120_000)
   page.setDefaultTimeout(12_000)

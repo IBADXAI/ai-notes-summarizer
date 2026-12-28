@@ -44,3 +44,33 @@ def test_owned_server_restart_conflict(tmp_path):
         assert call(second, "/api/auth/me", cookie=cookie)[0] == 200
     finally:
         second.stop()
+
+
+def test_two_local_workspaces_keep_independent_accounts_and_cookies(tmp_path):
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+
+    a = Settings(_env_file=None, database_path=tmp_path/"a.db", jwt_secret="a"*48)
+    b = Settings(_env_file=None, database_path=tmp_path/"b.db", jwt_secret="b"*48)
+    user = {"email": "student@example.com", "password": "first-test-password"}
+    with TestClient(create_app(a)) as first, TestClient(create_app(b)) as second:
+        assert first.post("/api/auth/register", json=user).status_code == 201
+        assert second.post("/api/auth/register", json={**user, "password": "second-test-password"}).status_code == 201
+        assert a.workspace != b.workspace
+        first.cookies.update(second.cookies)
+        assert first.get("/api/auth/me").status_code == 200
+        assert first.get("/api/auth/session").headers["X-Nukta-Workspace"] == a.workspace
+        assert second.post("/api/auth/login", json=user).status_code == 401
+        assert first.post("/api/auth/login", json=user).status_code == 200
+        first.post("/api/auth/logout")
+        assert b.session_cookie in first.cookies
+        assert first.get("/api/auth/me").status_code == 401
+
+
+def test_existing_database_selector_prevents_accidental_empty_workspace(tmp_path):
+    from app.academic_start import select_database
+    settings = Settings(_env_file=None, jwt_secret="a"*48)
+    missing = tmp_path / "wrong.db"
+    with pytest.raises(ValueError, match="not found"):
+        select_database(settings, missing)
+    assert not missing.exists()

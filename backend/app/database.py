@@ -9,13 +9,13 @@ from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateColumn
 
 from .backup import SCHEMA_VERSION, snapshot, validate
-from .config import ROOT, Settings
+from .config import Settings
 from .models import Base, Passage, Summary
 from .retrieval import vectorize
 
 
 def make_engine(settings: Settings) -> Engine:
-    path = ROOT / settings.database_path
+    path = settings.database_file
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     engine = create_engine(
         URL.create("sqlite", database=str(path)),

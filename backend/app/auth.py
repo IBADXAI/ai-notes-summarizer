@@ -16,7 +16,7 @@ from .schemas import Login, Register, UserOut
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
-COOKIE = "notes_session"
+LEGACY_COOKIE = "notes_session"
 SESSION_SECONDS = 12 * 60 * 60
 REMEMBER_SECONDS = 30 * 24 * 60 * 60
 ALGORITHM = "HS256"
@@ -39,13 +39,13 @@ def start_session(
     )
     db.commit()
     response.set_cookie(
-        COOKIE, token, httponly=True, secure=settings.cookie_secure, samesite="strict",
+        settings.session_cookie, token, httponly=True, secure=settings.cookie_secure, samesite="strict",
         path="/api", max_age=ttl if remember else None,
     )
 
 
-def read_claims(request: Request) -> dict | None:
-    token = request.cookies.get(COOKIE)
+def read_claims(request: Request, name: str) -> dict | None:
+    token = request.cookies.get(name)
     if not token:
         return None
     try:
@@ -60,8 +60,11 @@ def read_claims(request: Request) -> dict | None:
 
 
 @router.get("/session", response_model=UserOut | None)
-def session_user(request: Request, db: Database) -> User | None:
-    claims = read_claims(request)
+def session_user(request: Request, response: Response, db: Database) -> User | None:
+    settings = request.app.state.settings
+    response.headers["X-Nukta-Workspace"] = settings.workspace
+    name = settings.session_cookie
+    claims = read_claims(request, name if name in request.cookies else LEGACY_COOKIE)
     if not claims:
         return None
     return db.scalar(
@@ -122,11 +125,12 @@ def me(user: CurrentUser):
 
 @router.post("/logout", status_code=204)
 def logout(request: Request, response: Response, db: Database):
-    claims = read_claims(request)
-    if claims:
-        db.execute(delete(LoginSession).where(LoginSession.id == claims["jti"]))
-        db.commit()
-    response.delete_cookie(
-        COOKIE, path="/api", httponly=True, secure=request.app.state.settings.cookie_secure,
-        samesite="strict",
-    )
+    settings = request.app.state.settings
+    for name in (settings.session_cookie, LEGACY_COOKIE):
+        claims = read_claims(request, name)
+        if claims:
+            db.execute(delete(LoginSession).where(LoginSession.id == claims["jti"]))
+        if claims or name == settings.session_cookie:
+            response.delete_cookie(name, path="/api", httponly=True,
+                                   secure=settings.cookie_secure, samesite="strict")
+    db.commit()

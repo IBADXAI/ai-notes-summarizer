@@ -5,7 +5,7 @@ import jwt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth import COOKIE
+from app.auth import LEGACY_COOKIE
 from app.models import User
 
 
@@ -40,10 +40,11 @@ def test_authentication_and_logout_revocation(client):
     duplicate = client.post("/api/auth/register", json={**ACCOUNT, "email": user["email"]})
     assert duplicate.status_code == 409
 
-    token = client.cookies[COOKIE]
+    cookie_name = client.app.state.settings.session_cookie
+    token = client.cookies[cookie_name]
     assert client.post("/api/auth/logout").status_code == 204
-    assert COOKIE not in client.cookies
-    assert client.get("/api/auth/me", headers={"Cookie": f"{COOKIE}={token}"}).status_code == 401
+    assert cookie_name not in client.cookies
+    assert client.get("/api/auth/me", headers={"Cookie": f"{cookie_name}={token}"}).status_code == 401
     assert client.post("/api/auth/logout").status_code == 204
 
     login = {"email": user["email"], "password": ACCOUNT["password"]}
@@ -57,12 +58,28 @@ def test_authentication_and_logout_revocation(client):
 
 def test_expired_or_invalid_cookie(client):
     register(client)
-    claims = jwt.decode(client.cookies[COOKIE], "a" * 48, algorithms=["HS256"])
+    cookie_name = client.app.state.settings.session_cookie
+    claims = jwt.decode(client.cookies[cookie_name], "a" * 48, algorithms=["HS256"])
     expired = jwt.encode({**claims, "exp": int(time.time()) - 1}, "a" * 48, algorithm="HS256")
     client.cookies.clear()
     for token in ("invalid", expired):
-        result = client.get("/api/auth/me", headers={"Cookie": f"{COOKIE}={token}"})
+        result = client.get("/api/auth/me", headers={"Cookie": f"{cookie_name}={token}"})
         assert result.status_code == 401
+
+
+def test_legacy_cookie_and_email_whitespace(client):
+    user = register(client)
+    name = client.app.state.settings.session_cookie
+    token = client.cookies[name]
+    client.cookies.clear()
+    header = {"Cookie": f"{LEGACY_COOKIE}={token}"}
+    assert client.get("/api/auth/me", headers=header).json() == user
+    client.post("/api/auth/logout", headers=header)
+    assert client.get("/api/auth/me", headers=header).status_code == 401
+    credentials = {"email": "  SAM@Example.com\t", "password": ACCOUNT["password"]}
+    assert client.post("/api/auth/login", json=credentials).json() == user
+    credentials["password"] += " "
+    assert client.post("/api/auth/login", json=credentials).status_code == 401
 
 
 def test_inputs_and_origin(client):
