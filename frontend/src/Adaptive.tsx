@@ -106,6 +106,24 @@ export default function Adaptive({
         Set your reading time and optionally flag topics to revisit. Compare two selections from the
         same document with the same word limit.
       </p>
+      <details className="source-details">
+        <summary>How does the selection work?</summary>
+        <p>
+          The baseline ranks sentences using TF-IDF and keeps those that fit. We check each
+          named topic and up to 15 detected definitions against this baseline. Missing evidence
+          in the baseline scores a gap of 1, partial coverage 0.5 and full coverage 0.
+        </p>
+        <p>
+          Priority averages the available signals using weights of 30% for course importance,
+          25% for the gap and 30% for a self-reported weakness. A tick counts as 1. Unchecked
+          signals and the optional exam input (15%, unused here) are left out of the average.
+        </p>
+        <p>
+          Each step favours new high-priority topics, highly ranked sentences, definitions and
+          formulas. Long or repetitive sentences score lower. The result follows source order.
+          Without a supported priority, the baseline is reused. Check each quote in context.
+        </p>
+      </details>
       <form
         onSubmit={(e) => {
           e.preventDefault()

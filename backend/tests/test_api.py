@@ -24,7 +24,7 @@ def test_academic_endpoints_only(client):
     for path in ("/docs", "/redoc", "/api/exchange", "/api/insights", "/api/jobs", "/api/privacy"):
         assert client.get(path).status_code == 404
     assert client.post("/api/summarize/review", json={}).status_code == 404
-    assert client.post("/api/summaries/export/pdf", json={}).status_code == 404
+    assert client.post("/api/summaries/export/pdf", json={}).status_code == 422
 
 
 def test_authentication_and_logout_revocation(client):

@@ -142,7 +142,25 @@ export default function AcademicDashboard({
   const [error, setError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
   const [saved, setSaved] = useState<Selection>()
-  const [input, setInput] = useState<{ source: TextPreview; book: Book }>()
+  const [input, setInput] = useState<{ source: TextPreview; book?: Book }>()
+  const [paste, setPaste] = useState('')
+  const [reading, setReading] = useState(false)
+  const [pasteError, setPasteError] = useState('')
+  async function previewPaste() {
+    setPasteError('')
+    if (!paste.trim()) return setPasteError('Paste some readable text first.')
+    const data = new FormData()
+    data.append('file', new File([paste], 'Pasted notes.txt', { type: 'text/plain' }))
+    setReading(true)
+    try {
+      const source = await api<TextPreview>('/documents/upload', { method: 'POST', body: data })
+      setInput({ source })
+    } catch (err) {
+      setPasteError(history.handleError(err))
+    } finally {
+      setReading(false)
+    }
+  }
   const visible = sections.filter(([id]) => id !== 'audio' || audio)
   useEffect(() => {
     document.title = 'NUKTA Academic · Study Assistant'
@@ -246,7 +264,7 @@ export default function AcademicDashboard({
                 <Notebooks
                   history={history}
                   onRemoved={(id) => {
-                    if (input?.book.id === id) setInput(undefined)
+                    if (input?.book?.id === id) setInput(undefined)
                     history.refresh()
                   }}
                   summarize={(source, book) => {
@@ -263,16 +281,23 @@ export default function AcademicDashboard({
                         AI Summarizer<span>.</span>
                       </h1>
                       <p>
-                        Selected documents from <strong>{input.book.title}</strong> ·{' '}
+                        <strong>{input.book?.title ?? 'Pasted notes'}</strong> ·{' '}
                         {input.source.word_count} words
                       </p>
-                      <button className="text-link my-3" onClick={() => navigate('documents')}>
-                        Choose another document
+                      <button className="text-link my-3" onClick={() => setInput(undefined)}>
+                        {input.book ? 'Change source' : 'Edit pasted text'}
                       </button>
+                      <details className="source-details" open={!input.book} key={input.source.filename}>
+                        <summary>Extracted text preview</summary>
+                        <div className="reader whitespace-pre-wrap wrap-anywhere max-h-60 overflow-auto" tabIndex={0}>
+                          {input.source.text}
+                        </div>
+                      </details>
                       <SummaryWorkspace
+                        key={input.book?.id ?? 'paste'}
                         preview={input.source}
-                        notebook={input.book.title}
-                        notebookId={input.book.id}
+                        notebook={input.book?.title ?? 'Pasted notes'}
+                        notebookId={input.book?.id}
                         history={history}
                         onLogout={onLogout}
                       />
@@ -286,9 +311,28 @@ export default function AcademicDashboard({
                         Select a lecture in My Documents and click <strong>Prepare summary</strong>.
                         Choose Standard Summary or set a reading time with Smart Adaptive Summary.
                       </p>
-                      <button className="primary-button" onClick={() => navigate('documents')}>
+                      <button className="primary-button" disabled={reading} onClick={() => navigate('documents')}>
                         Choose documents
                       </button>
+                      <section className="panel academic-card mt-5 book-reader">
+                        <label htmlFor="paste" className="workspace-heading">Or paste text</label>
+                        <textarea
+                          id="paste"
+                          rows={7}
+                          value={paste}
+                          disabled={reading}
+                          onChange={(event) => {
+                            setPaste(event.target.value)
+                            setPasteError('')
+                          }}
+                          placeholder="Paste your lecture notes here…"
+                        />
+                        <p className="academic-subtitle">Preview only. Use My Documents to keep a source for quizzes.</p>
+                        <button className="primary-button" disabled={reading} onClick={previewPaste}>
+                          {reading ? 'Reading…' : 'Preview text'}
+                        </button>
+                        {pasteError && <p role="alert" className="error mt-3">{pasteError}</p>}
+                      </section>
                     </section>
                   )}
                   <details className="panel academic-card mt-5">

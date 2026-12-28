@@ -17,7 +17,7 @@ export default function SummaryWorkspace({
   history: History
   onLogout: () => void
   notebook: string
-  notebookId: number
+  notebookId?: number
 }) {
   const [adaptive, setAdaptive] = useState(false)
   const [length, setLength] = useState<Length>('medium')
@@ -75,7 +75,7 @@ export default function SummaryWorkspace({
           length,
           style,
           title,
-          source_type: 'notebook',
+          source_type: notebookId ? 'notebook' : 'paste',
           notebook_id: notebookId,
           filename: null,
           file_size: null,
@@ -111,7 +111,7 @@ export default function SummaryWorkspace({
           note={{
             title: notebook,
             content: '',
-            source_type: 'notebook',
+            source_type: notebookId ? 'notebook' : 'paste',
             notebook_id: notebookId,
             filename: null,
             file_size: null,

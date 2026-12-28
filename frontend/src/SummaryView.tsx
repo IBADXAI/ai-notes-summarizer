@@ -5,16 +5,82 @@ import {
   Check,
   Columns2,
   Cpu,
+  Download,
   FileCheck2,
   Layers,
   LoaderCircle,
   PencilLine,
   ShieldAlert,
 } from 'lucide-react'
+import { request } from './api'
 import CopyButton from './CopyButton'
 import Modal from './Modal'
 import { percent, readingTime, summaryWords } from './metrics'
 import type { History, Note, SavedNote } from './useSavedNotes'
+
+const formats = ['pdf', 'docx', 'txt'] as const
+type Format = (typeof formats)[number]
+
+async function download(note: Note, id: number | undefined, format: Format) {
+  const response = id
+    ? await request('/summaries/' + id + '/export/' + format)
+    : await request('/summaries/export/' + format, { method: 'POST', body: JSON.stringify(note) })
+  const name = response.headers.get('content-disposition')?.split("filename*=UTF-8''")[1]
+  const link = document.createElement('a')
+  link.download = name ? decodeURIComponent(name) : 'summary.' + format
+  link.href = URL.createObjectURL(await response.blob())
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 30_000)
+}
+
+export function Exports({ note, id, history }: { note: Note; id?: number; history: History }) {
+  const [pending, setPending] = useState<Format>()
+  const [error, setError] = useState('')
+  async function exportNote(format: Format) {
+    if (pending) return
+    setPending(format)
+    setError('')
+    try {
+      await download(note, id, format)
+    } catch (err) {
+      setError('Could not export this summary. ' + history.handleError(err))
+    } finally {
+      setPending(undefined)
+    }
+  }
+  return (
+    <div>
+      <div className="export-actions" role="group" aria-label="Export summary">
+        <span>
+          <Download size={16} />
+          Export
+        </span>
+        {formats.map((format) => (
+          <button
+            type="button"
+            key={format}
+            disabled={Boolean(pending)}
+            aria-label={'Export ' + format.toUpperCase()}
+            onClick={() => exportNote(format)}
+          >
+            {pending === format ? (
+              <LoaderCircle size={15} className="animate-spin" />
+            ) : (
+              format.toUpperCase()
+            )}
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
 
 function Analytics({ note }: { note: Note }) {
   const speed = 200
@@ -184,23 +250,21 @@ export default function SummaryView({
           <CopyButton text={note.content} />
         </div>
         {!comparisonVisible && (
-          <>
-            <div className="result-columns">
-              <Prose note={note} />
-              <Analytics note={note} />
-            </div>
-            <aside className="fact-notice">
-              <ShieldAlert size={19} aria-hidden="true" />
-              <div>
-                <h3>Check the source</h3>
-                <p>
-                  Selected sentences can lose context. Check names, numbers and claims against your
-                  lecture.
-                </p>
-              </div>
-            </aside>
-          </>
+          <div className="result-columns">
+            <Prose note={note} />
+            <Analytics note={note} />
+          </div>
         )}
+        <aside className="fact-notice">
+          <ShieldAlert size={19} aria-hidden="true" />
+          <div>
+            <h3>Check the source</h3>
+            <p>
+              Selected sentences can lose context. Check names, numbers and claims against your
+              lecture.
+            </p>
+          </div>
+        </aside>
         {note.duration_ms != null && (
           <p className="save-privacy">
             Generation request · {note.duration_ms.toLocaleString()} ms
@@ -291,6 +355,7 @@ export default function SummaryView({
               Compare with source
             </button>
           )}
+          <Exports note={{ ...note, title: title.trim() || note.title }} id={id} history={history} />
         </div>
       </section>
       {(note.key_terms.length > 0 || note.key_takeaways.length > 0) && (

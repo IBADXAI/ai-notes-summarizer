@@ -7,6 +7,29 @@ const click = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: true }).click()
 const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true })
 
+async function capture(page: Page, name: string) {
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: test.info().outputPath(name + '.png'), animations: 'disabled' })
+}
+
+async function exportsFor(page: Page, mode: string, lines: string[]) {
+  expect(lines.length).toBeGreaterThan(0)
+  for (const format of ['pdf', 'docx', 'txt']) {
+    const event = page.waitForEvent('download')
+    await click(page, 'Export ' + format.toUpperCase())
+    const download = await event
+    expect(download.suggestedFilename()).toMatch(new RegExp('[.]' + format + '$'))
+    const file = test.info().outputPath(mode + '.' + format)
+    await download.saveAs(file)
+    const content = await readFile(file)
+    if (format === 'txt') {
+      for (const line of lines) expect(content.toString()).toContain(line)
+    } else {
+      expect(content.subarray(0, 2).toString()).toBe(format === 'pdf' ? '%P' : 'PK')
+    }
+  }
+}
+
 test('workspace login rejects a wrong password and confirms the session', async ({ page }) => {
   const email = randomUUID() + '@example.com'
   const password = randomUUID() + ' '
@@ -78,6 +101,7 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await click(page, 'Import sources')
   await expect(page.getByText(/· Imported/)).toHaveCount(2)
   await click(page, 'Dismiss')
+  await capture(page, 'documents')
   await click(page, /^Foundations\.txt/)
   await expect(page.getByRole('dialog')).toContainText(
     'Regression is a way to predict a numerical value.',
@@ -89,10 +113,16 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await click(page, 'Short')
   await click(page, 'Generate Summary')
   await expect(page.getByRole('heading', { name: 'Generated Summary' })).toBeVisible()
+  await expect(page.getByText('Key Terms & Important Points')).toBeVisible()
+  await click(page, 'Compare with source')
+  await expect(page.getByRole('dialog')).toContainText('Regression is a way to predict a numerical value.')
+  await page.keyboard.press('Escape')
   await click(page, 'Save Summary')
   await expect(page.getByRole('button', { name: 'Saved to history' })).toBeVisible()
   await expect(page.getByText('Review coverage & repair summary')).toHaveCount(0)
-  await expect(page.getByText('Export PDF')).toHaveCount(0)
+  await exportsFor(page, 'standard', await page.locator('.result .prose li').allInnerTexts())
+  await page.locator('.result').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+  await capture(page, 'standard')
   await expect(page.getByText('Evaluation results')).toHaveCount(0)
   await click(page, 'Smart Adaptive Summary')
   await page.getByLabel('Topic 1', { exact: true }).fill('Classification')
@@ -114,11 +144,9 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await page.keyboard.press('Escape')
   await click(page, 'Save Summary')
   await expect(page.getByRole('button', { name: 'Saved to history' })).toBeVisible()
-  await page.screenshot({
-    path: test.info().outputPath('adaptive.png'),
-    fullPage: true,
-    animations: 'disabled',
-  })
+  await exportsFor(page, 'adaptive', ['Classification is a way to predict a category.'])
+  await page.locator('.comparison-columns').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+  await capture(page, 'adaptive')
 
   await page.setViewportSize({ width: 375, height: 812 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
@@ -132,6 +160,7 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await expect(progress).toBeVisible()
   const total = Number(await progress.getAttribute('max'))
   expect(total).toBeGreaterThan(1)
+  await capture(page, 'quiz')
   for (let i = 0; i < total; i++) {
     await expect(progress).toHaveAttribute('value', String(i))
     const prompt = await quiz.locator('h3').innerText()
@@ -157,6 +186,8 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   const card = page.getByRole('dialog').locator('.card-flip')
   await expect(card).toBeVisible()
   await card.click()
+  await expect(page.getByRole('button', { name: 'Good', exact: true })).toBeVisible()
+  await capture(page, 'cards')
   await click(page, 'Good')
   await expect(page.getByText('Session complete')).toBeVisible()
   await page.keyboard.press('Escape')
@@ -188,6 +219,7 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
     expect(bytes.length).toBeGreaterThan(1000)
     expect(await audio.evaluate((el) => (el as HTMLAudioElement).duration)).toBeGreaterThan(1)
     await download.saveAs(test.info().outputPath('nukta-summary.mp3'))
+    await capture(page, 'audio')
     await page.getByLabel('Saved summary').selectOption({ label: 'Applied ML · Adaptive revision' })
     await click(page, 'Generate MP3')
     await expect(audio).toBeVisible({ timeout: 45000 })
@@ -223,6 +255,7 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await expect(page.getByRole('dialog')).toContainText(
     'Classification is a way to predict a category.',
   )
+  await exportsFor(page, 'reopened', ['Classification is a way to predict a category.'])
   await page.keyboard.press('Escape')
   await tab(page, 'My Documents').click()
   await click(page, /^Open .*Applied ML/)
@@ -232,6 +265,35 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await expect(page.getByLabel('Select Syllabus.txt')).toHaveCount(0)
   expect(outside).toEqual([])
   expect(pageErrors).toEqual([])
+})
+
+test('paste, clean, preview, compare and download without saving the source', async ({ page }) => {
+  await page.goto('/signup')
+  await page.getByLabel('Full name').fill('Demo Student')
+  await page.getByLabel('Email address').fill(randomUUID() + '@example.com')
+  await page.getByLabel('Password', { exact: true }).fill(randomUUID())
+  await click(page, 'Create account')
+  await tab(page, 'AI Summarizer').click()
+  await click(page, 'Preview text')
+  await expect(page.getByRole('alert')).toContainText('readable text')
+  await page.getByLabel('Or paste text').fill('   Regression   is a way to predict a number.\n\n\nA label is a target value.   ')
+  await click(page, 'Preview text')
+  await expect(page.locator('.source-details .reader')).toHaveText('Regression is a way to predict a number. A label is a target value.')
+  await click(page, 'Structured Headings')
+  await click(page, 'Long')
+  await click(page, 'Generate Summary')
+  await expect(page.locator('.result .prose')).toContainText('Overview')
+  await exportsFor(page, 'draft', ['Regression is a way to predict a number.', 'A label is a target value.'])
+  await click(page, 'Save Summary')
+  await expect(page.getByRole('button', { name: 'Saved to history' })).toBeVisible()
+  await click(page, 'Smart Adaptive Summary')
+  await page.getByLabel('Topic 1', { exact: true }).fill('Regression')
+  await page.getByLabel('I need to review this').check()
+  await click(page, 'Generate adaptive summary')
+  await expect(page.locator('.comparison-columns')).toContainText('Source line 1')
+  await tab(page, 'Dashboard').click()
+  await expect(page.getByRole('button', { name: 'Pasted notes', exact: true })).toBeVisible()
+  await expect(page.getByText('Upload a lecture to start.')).toBeVisible()
 })
 
 test('session retry recovers and an unavailable voice stays hidden', async ({ page }) => {
