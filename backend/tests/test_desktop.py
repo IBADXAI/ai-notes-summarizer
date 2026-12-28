@@ -42,6 +42,9 @@ def test_owned_server_restart_conflict(tmp_path):
     second.start()
     try:
         assert call(second, "/api/auth/me", cookie=cookie)[0] == 200
+        assert call(second, "/api/auth/logout", {}, cookie)[0] == 204
+        assert call(second, "/api/auth/me", cookie=cookie)[0] == 401
+        assert call(second, "/api/auth/login", creds)[0] == 200
     finally:
         second.stop()
 

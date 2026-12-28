@@ -6,6 +6,7 @@
 
 # Python
 .venv/
+.venv-*/
 venv/
 env/
 __pycache__/
@@ -21,10 +22,19 @@ htmlcov/
 *.db
 *.db-*
 *.sqlite
+*.sqlite-*
 *.sqlite3
 *.sqlite3-*
 *.worker.lock
 backups/
+uploads/
+private/
+*.pem
+*.key
+*.pfx
+*.p12
+*.env.bak
+*.db.bak
 *.parquet
 .cache/
 .huggingface/

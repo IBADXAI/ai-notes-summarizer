@@ -10,8 +10,8 @@ import subprocess
 import sys
 import time
 import webbrowser
-from importlib import metadata
 from contextlib import closing
+from importlib import metadata
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -74,6 +74,7 @@ def prepare():
     modules = FRONTEND / "node_modules"
     locked = json.loads((FRONTEND / "package-lock.json").read_text(encoding="utf-8"))["packages"]
     direct = {**locked[""]["dependencies"], **locked[""]["devDependencies"]}
+
     def installed(name):
         package = modules / name / "package.json"
         return (package.is_file() and json.loads(package.read_text(encoding="utf-8"))["version"]
@@ -118,7 +119,7 @@ def main():
         prepare()
         from .config import Settings
         from .desktop import DesktopServer
-    except (OSError, RuntimeError, ImportError, subprocess.CalledProcessError, json.JSONDecodeError) as error:
+    except (OSError, RuntimeError, ImportError, subprocess.CalledProcessError, ValueError, KeyError) as error:
         parser.exit(1, f"Setup failed. {error}\n")
     try:
         settings = Settings(cookie_secure=False)  # Launcher uses loopback HTTP.
