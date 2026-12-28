@@ -97,9 +97,9 @@ def _pdf(note: SummaryCreate) -> bytes:
         text = escape(wrapped).replace("\n", "<br>")
         blocks.append(f"<{tag}>{bullet}{text}</{tag}>")
     css = """
-        body { font: 11pt sans-serif; line-height: 1.45; color: #202b38; }
-        strong, em { color: #a64831; }
-        h1, h2, h3 { color: #183153; page-break-after: avoid; }
+        body { font: 11pt sans-serif; line-height: 1.45; color: #192321; }
+        strong, em { color: #805115; }
+        h1, h2, h3 { color: #142D2B; page-break-after: avoid; }
         h1 { font-size: 21pt; } h2 { font-size: 15pt; } h3 { font-size: 12pt; }
         p { margin: 0 0 8pt; overflow-wrap: anywhere; }
     """

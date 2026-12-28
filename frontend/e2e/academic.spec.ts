@@ -210,12 +210,14 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await click(page, 'Save Summary')
   await expect(page.getByRole('button', { name: 'Saved to history' })).toBeVisible()
   await exportsFor(page, 'adaptive', ['Classification is a way to predict a category.'])
-  await page.locator('.comparison-columns').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+  await comparison.evaluate((el) =>
+    window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 20),
+  )
   await capture(page, 'adaptive')
 
   await page.setViewportSize({ width: 375, height: 812 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
-  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.setViewportSize({ width: 1280, height: 1024 })
   await tab(page, 'Study Tools').click()
   await page.getByLabel('Foundations.txt', { exact: true }).check()
   await page.getByLabel(/Save this quiz/).check()
@@ -225,6 +227,7 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await expect(progress).toBeVisible()
   const total = Number(await progress.getAttribute('max'))
   expect(total).toBeGreaterThan(1)
+  await page.evaluate(() => window.scrollTo(0, 0))
   await capture(page, 'quiz')
   for (let i = 0; i < total; i++) {
     await expect(progress).toHaveAttribute('value', String(i))
@@ -242,6 +245,7 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
   await expect(
     quiz.getByText(new RegExp(total + ' correct from ' + total + ' attempts')),
   ).toBeVisible()
+  await page.setViewportSize({ width: 1280, height: 720 })
   await click(page, 'Flashcards')
   await click(page, 'Create a card')
   await page.getByLabel('Front', { exact: true }).fill('Feature')
@@ -299,12 +303,18 @@ test('academic study journey on a loopback-only browser', async ({ page, baseURL
     .getByRole('listitem')
     .filter({ hasText: 'Foundations.txt' })
   await expect(recent).toBeVisible()
+  await recent.getByRole('button').click()
+  await expect(page.getByRole('dialog')).toContainText(
+    'Classification is a way to predict a category.',
+  )
+  await page.keyboard.press('Escape')
   await page.screenshot({
     path: test.info().outputPath('academic-v1-desktop.png'),
     animations: 'disabled',
   })
-  await page.setViewportSize({ width: 375, height: 812 })
   await click(page, 'Switch to dark mode')
+  await capture(page, 'dark-dashboard')
+  await page.setViewportSize({ width: 375, height: 812 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
   for (const control of await page.getByRole('tab').all()) await expect(control).toBeInViewport()
   await page.screenshot({
@@ -367,6 +377,22 @@ test('paste, clean, preview, compare and download without saving the source', as
   await tab(page, 'Dashboard').click()
   await expect(page.getByRole('button', { name: 'Pasted notes', exact: true })).toBeVisible()
   await expect(page.getByText('Upload a lecture to start.')).toBeVisible()
+})
+
+test('narrow auth pages fit both themes and preserve keyboard navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const url of ['/login', '/signup', '/forgot-password']) {
+    await page.goto(url)
+    await expect(page.getByLabel('Email address')).toBeVisible()
+    for (const mode of ['dark', 'light']) {
+      await click(page, 'Switch to ' + mode + ' mode')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+      await page.getByLabel('Email address').focus()
+      await page.keyboard.press('Tab')
+      expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY')
+    }
+  }
 })
 
 test('session retry recovers and an unavailable voice stays hidden', async ({ page }) => {

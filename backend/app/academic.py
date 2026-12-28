@@ -23,7 +23,8 @@ def dashboard(user: CurrentUser, db: Database):
     return {
         "documents": db.scalar(select(func.count()).select_from(Source).join(Notebook)
                                .where(Notebook.user_id == user.id)),
-        "recent": [{"id": src.id, "filename": src.filename, "notebook": title}
+        "recent": [{"id": src.id, "filename": src.filename, "notebook": title,
+                    "notebook_id": src.notebook_id}
                    for src, title in sources],
         "generated": db.scalar(select(func.count()).select_from(Summary).where(
             Summary.user_id == user.id, Summary.engine_used.is_not(None))),

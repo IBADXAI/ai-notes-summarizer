@@ -456,7 +456,7 @@ function Importer({
   )
 }
 
-function Reader({ preview, close }: { preview: Preview; close: () => void }) {
+export function Reader({ preview, close }: { preview: Preview; close: () => void }) {
   const [query, setQuery] = useState('')
   const { parts, source } = preview
   const text = parts.map((part) => part.text).join('\n')

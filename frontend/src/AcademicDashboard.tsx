@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react'
 import {
+  ArrowUpRight,
   BookOpen,
+  Bookmark,
+  CalendarDays,
+  ChevronRight,
   FileText,
   GraduationCap,
   Headphones,
   House,
   KeyRound,
   LogOut,
+  Upload,
 } from 'lucide-react'
 import Recovery from './Recovery'
 import { api, type User } from './api'
 import { Brand, ThemeToggle } from './Brand'
-import Notebooks, { type Book } from './Notebooks'
+import Notebooks, { Reader, type Book, type Preview } from './Notebooks'
 import SummaryWorkspace from './SummaryWorkspace'
 import SavedHistory, { HistoryDialog, type Selection } from './SavedHistory'
 import StudyTools from './StudyTools'
@@ -33,7 +38,7 @@ type Section = (typeof sections)[number][0]
 type Overview = {
   documents: number
   generated: number
-  recent: { id: number; filename: string; notebook: string }[]
+  recent: { id: number; filename: string; notebook: string; notebook_id: number }[]
 }
 
 function OverviewPanel({
@@ -48,9 +53,22 @@ function OverviewPanel({
   name: string
 }) {
   const [data, setData] = useState<Overview>()
+  const [preview, setPreview] = useState<Preview>()
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
   const { handleError } = history
+  async function readDocument(doc: Overview['recent'][number]) {
+    setError('')
+    setLoading(true)
+    try {
+      setPreview(await api<Preview>('/notebooks/' + doc.notebook_id + '/sources/' + doc.id))
+    } catch (err) {
+      setError(handleError(err))
+    } finally {
+      setLoading(false)
+    }
+  }
   useEffect(() => {
     const request = new AbortController()
     setError('')
@@ -65,18 +83,26 @@ function OverviewPanel({
     <section>
       <header className="academic-welcome">
         <div>
+          <p className="eyebrow">Study dashboard</p>
           <h1 className="page-title">
             Welcome, {name}
             <span>.</span>
           </h1>
           <p className="academic-subtitle">
-            Upload a lecture to create summaries, practise with quizzes and review flashcards.
+            Turn your lecture notes into summaries, quizzes and flashcards.
           </p>
-          <button className="primary-button" onClick={() => navigate('documents')}>
-            Upload documents
-          </button>
+          <div className="welcome-actions">
+            <button className="primary-button" onClick={() => navigate('documents')}>
+              <Upload /> Upload documents
+            </button>
+            <button className="workspace-action" onClick={() => navigate('summary')}>
+              Open summarizer <ArrowUpRight />
+            </button>
+          </div>
         </div>
-        <img src="/books.svg" alt="" />
+        <div className="welcome-art">
+          <img src="/books.svg" alt="" />
+        </div>
       </header>
       {error ? (
         <p role="alert" className="error">
@@ -97,14 +123,25 @@ function OverviewPanel({
             <ul>
               {data.recent.map((doc) => (
                 <li key={doc.id}>
-                  {doc.filename}
-                  <small>{doc.notebook}</small>
+                  <button
+                    className="overview-row"
+                    onClick={() => readDocument(doc)}
+                    disabled={loading}
+                  >
+                    <FileText />
+                    <span>
+                      {doc.filename}
+                      <small>{doc.notebook}</small>
+                    </span>
+                    <ChevronRight />
+                  </button>
                 </li>
               ))}
             </ul>
           ) : (
             data && <p>Upload a lecture to start.</p>
           )}
+          {loading && <p role="status">Opening document…</p>}
         </section>
         <section className="panel academic-card">
           <h2 className="workspace-heading">
@@ -121,10 +158,23 @@ function OverviewPanel({
                 .slice(0, 5)
                 .map((note) => (
                   <li key={note.id}>
-                    <button className="text-link" onClick={() => openNote(note)}>
-                      {note.title}
+                    <button
+                      className="overview-row"
+                      aria-label={note.title}
+                      onClick={() => openNote(note)}
+                    >
+                      <Bookmark />
+                      <span>
+                        {note.title}
+                        <small>
+                          Saved{' '}
+                          {new Date(note.created_at).toLocaleDateString(undefined, {
+                            dateStyle: 'medium',
+                          })}
+                        </small>
+                      </span>
+                      <ChevronRight />
                     </button>
-                    <small>Saved {new Date(note.created_at).toLocaleDateString()}</small>
                   </li>
                 ))}
             </ul>
@@ -133,6 +183,7 @@ function OverviewPanel({
           )}
         </section>
       </div>
+      {preview && <Reader preview={preview} close={() => setPreview(undefined)} />}
     </section>
   )
 }
@@ -204,6 +255,7 @@ export default function AcademicDashboard({
       <div className="dashboard academic">
         <aside className="side">
           <Brand />
+          <p className="nav-label">Workspace</p>
           <nav role="tablist" aria-label="Study workspace">
             {visible.map(([id, label, Icon], index) => (
               <button
@@ -239,9 +291,31 @@ export default function AcademicDashboard({
               </button>
             ))}
           </nav>
+          <div className="profile">
+            <span className="initial" aria-hidden="true">
+              {(user.name || 'Student')
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((part) => Array.from(part)[0])
+                .join('')
+                .toUpperCase()}
+            </span>
+            <div className="identity">
+              <strong>{user.name || 'Student'}</strong>
+              <span>Local account</span>
+            </div>
+          </div>
         </aside>
         <main className="work-area">
           <div className="academic-top">
+            <span className="workspace-date">
+              <CalendarDays size={16} />
+              {new Date().toLocaleDateString(undefined, {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+              })}
+            </span>
             <button className="workspace-action" onClick={() => setRecovery(true)}>
               <KeyRound /> Recovery code
             </button>

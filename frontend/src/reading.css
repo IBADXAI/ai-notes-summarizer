@@ -323,7 +323,7 @@ body:has(dialog[open]) {
   animation: enter var(--reveal) var(--ease);
 }
 .modal::backdrop {
-  background: #08172a8f;
+  background: #081c19a6;
   animation: shade var(--feedback);
 }
 @keyframes shade {
@@ -379,8 +379,8 @@ body:has(dialog[open]) {
   white-space: pre-wrap;
 }
 .primary-button.danger {
-  background: var(--color-accent);
-  color: var(--on-primary);
+  background: #9d3928;
+  color: white;
 }
 .primary-button.danger:hover {
   background: #942b17;

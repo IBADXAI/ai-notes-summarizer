@@ -1,9 +1,82 @@
+.academic .side {
+  background: var(--pine);
+  border-color: #36504a;
+}
+.academic .side .brand {
+  color: var(--ivory);
+}
+.academic .side .brand span,
+.academic .identity span {
+  color: #bcd1c6;
+}
+.nav-label {
+  margin: 52px 14px 12px;
+  color: var(--sage);
+  font-size: 0.67rem;
+  letter-spacing: 0.16em;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+.academic .side nav {
+  margin-top: 0;
+}
+.academic .side nav button {
+  color: #e0ebe4;
+  border-radius: 9px;
+}
+.academic .side nav button svg {
+  color: var(--sage);
+}
+.academic .side nav button:hover {
+  background-color: #22413b;
+}
+.academic .side nav button[aria-selected='true'] {
+  color: var(--pine);
+  background: var(--gold);
+  font-weight: 660;
+}
+.academic .side nav button[aria-selected='true'] svg {
+  color: var(--pine);
+}
+.academic .side button:focus-visible {
+  outline-color: var(--ivory);
+}
+.academic .profile {
+  margin-top: auto;
+  border-color: #3b5550;
+  color: var(--ivory);
+  padding-bottom: 6px;
+}
+.academic .initial {
+  background: #2a4941;
+  color: #f6d698;
+  font-size: 0.83rem;
+}
+.workspace-date {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-muted);
+  font-size: 0.84rem;
+}
 .academic .academic-top {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 14px;
-  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: 26px;
+}
+.academic-top .icon-button {
+  border-radius: 50%;
+  min-width: 40px;
+  height: 40px;
+  width: 40px;
+}
+.academic-top .workspace-action {
+  color: var(--color-secondary);
 }
 .academic-subtitle {
   margin-block: 10px;
@@ -14,41 +87,155 @@
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  padding-block: 12px 26px;
-  border-bottom: 1px solid var(--color-line);
+  padding: clamp(24px, 3.2vw, 52px);
+  background: #e4ebe1;
+  border: 1px solid #d1dfd2;
+  border-radius: 19px;
+  overflow-wrap: anywhere;
 }
-.academic-welcome img {
-  width: min(28%, 210px);
+.dark .academic-welcome {
+  background: #223f37;
+  border-color: #3c5e50;
+}
+.academic-welcome .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: var(--color-secondary);
+  letter-spacing: 0.13em;
+  font-size: 0.69rem;
+}
+.academic-welcome .eyebrow::before {
+  content: '';
+  width: 25px;
+  border-top: 2px solid var(--color-clay);
+}
+.academic-welcome .page-title {
+  font-size: clamp(2.3rem, 3.45vw, 3.9rem);
+}
+.welcome-art {
+  position: relative;
+  flex: 0 0 min(32%, 279px);
+  isolation: isolate;
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+}
+.welcome-art::before {
+  position: absolute;
+  content: '';
+  width: 68%;
+  aspect-ratio: 1;
+  justify-self: center;
+  z-index: -1;
+  background: #ccdccc;
+  border-radius: 50%;
+  outline: 1px solid #9db7a5;
+  outline-offset: 7px;
+}
+.dark .welcome-art::before {
+  background: var(--sage);
+}
+.welcome-art img {
+  width: 100%;
+}
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 15px;
 }
 .academic-welcome .academic-subtitle {
-  max-width: 52ch;
-  margin: 12px 0 22px;
+  max-width: 46ch;
+  color: var(--color-secondary);
+  margin: 9px 0 23px;
   line-height: 1.65;
 }
 .academic-card h2 small {
   margin-left: auto;
-  font: 500 0.8rem var(--font-sans);
+  font: 550 0.74rem var(--font-sans);
+  background: var(--color-canvas);
+  border-radius: 7px;
+  padding: 5px 9px;
+  white-space: nowrap;
+  letter-spacing: normal;
 }
 .academic-card li:last-child {
   border: 0;
 }
+@media (max-width: 1050px) {
+  .nav-label {
+    display: none;
+  }
+  .academic .side nav {
+    margin-top: 26px;
+  }
+}
 @media (max-width: 880px) {
-  .academic-welcome img {
+  .welcome-art {
     display: none;
   }
 }
 .academic-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 22px;
 }
 .academic-card {
   padding: var(--pad);
   overflow-wrap: anywhere;
 }
-.academic-card li {
-  padding-block: 8px;
+.academic-grid .academic-card h2 {
   border-bottom: 1px solid var(--color-line);
+  padding-bottom: 16px;
+  margin-bottom: 3px;
+}
+.academic-grid .academic-card > p {
+  padding-top: 20px;
+  color: var(--color-muted);
+}
+.academic-grid .academic-card li:not(:last-child) {
+  border-bottom: 1px solid var(--color-line);
+}
+.academic-grid .academic-card li:last-child {
+  border: none;
+}
+.overview-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 100%;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  font-weight: 590;
+  font-size: 0.91rem;
+  color: var(--color-primary);
+  padding: 15px 0;
+}
+.overview-row:hover {
+  color: var(--color-accent);
+}
+.overview-row svg:first-child {
+  background: var(--color-soft);
+  color: var(--color-secondary);
+  width: 39px;
+  height: 43px;
+  border-radius: 9px;
+  padding: 9px;
+}
+.academic-grid section:last-child .overview-row svg:first-child {
+  background: var(--wash);
+  color: var(--color-accent);
+}
+.overview-row svg:last-child {
+  width: 16px;
+  color: var(--color-muted);
+}
+.overview-row small {
+  font-size: 0.78rem;
+  font-weight: 430;
+  margin-top: 4px;
 }
 .academic-card small {
   display: block;
@@ -66,7 +253,27 @@
   animation: none;
 }
 @media (max-width: 760px) {
+  .academic .profile,
+  .workspace-date {
+    display: none;
+  }
+  .academic .side {
+    padding-bottom: 10px;
+  }
+  .academic .academic-top {
+    gap: 6px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .academic-top .workspace-action {
+    margin-right: auto;
+    padding: 0;
+  }
+  .academic .work-area {
+    padding-top: 12px;
+  }
   .academic .side nav {
+    margin-top: 12px;
     display: flex;
     flex-wrap: wrap;
     gap: 2px 6px;
@@ -87,15 +294,12 @@
     display: inline;
   }
 }
-@media (max-width: 540px) {
+@media (max-width: 680px) {
   .academic-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.comparison-columns section:last-child {
-  border-color: var(--color-primary);
-}
 .comparison-columns .text-link {
   display: block;
 }

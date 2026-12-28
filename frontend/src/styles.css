@@ -10,45 +10,52 @@
   --font-sans: 'Inter Variable', sans-serif;
   --font-display: 'Newsreader Variable', Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', monospace;
-  --color-canvas: #f6f4ee;
-  --color-surface: #fffefa;
-  --color-elevated: #fffefa;
-  --color-primary: #183153;
-  --color-secondary: #29486d;
-  --color-ink: #202b38;
-  --color-muted: #626b72;
-  --color-line: #dcd9d0;
-  --color-check: #898d91;
-  --color-accent: #ae4328;
-  --color-clay: #c65336;
-  --color-soft: #e4ecf4;
-  --color-success: #35765a;
+  --color-canvas: #f6f3eb;
+  --color-surface: #fffef9;
+  --color-elevated: #fffefb;
+  --color-primary: #142d2b;
+  --color-secondary: #28534b;
+  --color-ink: #192321;
+  --color-muted: #53645f;
+  --color-line: #d8dcd1;
+  --color-check: #75847e;
+  --color-accent: #805115;
+  --color-clay: #9c661b;
+  --color-soft: #e5ede6;
+  --color-success: #23624b;
 }
 :root {
+  --pine: #142d2b;
+  --gold: #d6a354;
+  --sage: #a8bdb0;
+  --ivory: #f6f3eb;
+  --danger: #9d3928;
+  --pad: 24px;
   --feedback: 180ms;
   --reveal: 320ms;
   --fold: 800ms;
   --on-primary: #fffefa;
   --ease: cubic-bezier(0.22, 0.7, 0.22, 1);
-  --shadow: 0 1px 2px #39290008, 0 5px 15px -8px #3929000e;
-  --wash: color-mix(in srgb, var(--color-clay) 9%, var(--color-surface));
+  --shadow: 0 2px 3px #142d2b04, 0 7px 24px -12px #142d2b18;
+  --wash: color-mix(in srgb, var(--gold) 12%, var(--color-surface));
 }
 :root.dark {
   color-scheme: dark;
-  --color-canvas: #111820;
-  --color-surface: #19232e;
-  --color-elevated: #222f3d;
-  --color-primary: #f2efe7;
-  --color-secondary: #cddbeb;
-  --color-ink: #f2efe7;
-  --color-muted: #aab5c0;
-  --color-line: #344250;
-  --color-check: #9aabbc;
-  --color-accent: #f18b68;
-  --color-clay: #f18b68;
-  --color-soft: #2c4058;
-  --color-success: #87d3ab;
-  --on-primary: #162233;
+  --color-canvas: #101c1a;
+  --color-surface: #192b28;
+  --color-elevated: #203632;
+  --color-primary: var(--ivory);
+  --color-secondary: #d0e3d9;
+  --color-ink: #f1f4eb;
+  --color-muted: #b4c8be;
+  --color-line: #36504a;
+  --color-check: #849f96;
+  --color-accent: #eec27e;
+  --color-clay: var(--gold);
+  --color-soft: #29443d;
+  --color-success: #95dbb9;
+  --on-primary: var(--pine);
+  --danger: #ffaa93;
 }
 @layer base {
   body {
@@ -109,7 +116,7 @@
     color: var(--color-primary);
   }
   ::selection {
-    background: #da815655;
+    background: #d6a35459;
   }
   svg.lucide {
     flex-shrink: 0;
@@ -139,7 +146,7 @@
     width: 42px;
   }
   .brand .mark circle {
-    fill: var(--color-clay);
+    fill: var(--gold);
   }
   .brand strong {
     font: 630 2.3rem/1 var(--font-display);
@@ -156,11 +163,11 @@
   }
   .page-title,
   .workspace-heading {
-    font: 510 clamp(2.1rem, 3vw, 3rem)/1.12 var(--font-display);
-    letter-spacing: -0.038em;
+    font: 540 clamp(2.2rem, 3.25vw, 3.35rem)/1.1 var(--font-display);
+    letter-spacing: -0.035em;
   }
   .page-title > span {
-    color: var(--color-clay);
+    color: var(--gold);
   }
   .workspace-heading {
     font-size: 1.55rem;
@@ -183,7 +190,7 @@
     justify-content: center;
     align-items: center;
     gap: 8px;
-    border-radius: 6px;
+    border-radius: 9px;
     min-height: 44px;
     padding: 0 18px;
     font-size: 0.89rem;
@@ -195,7 +202,10 @@
   .primary-button {
     color: var(--on-primary);
     background: var(--color-primary);
-    box-shadow: var(--shadow);
+    box-shadow:
+      inset 0 1px 0 #ffffff19,
+      0 2px 5px #142d2b12;
+    font-weight: 600;
   }
   .primary-button:hover:enabled {
     background: var(--color-secondary);
@@ -247,16 +257,17 @@
   }
   .error {
     padding: 12px 16px;
-    background: var(--wash);
-    border-left: 3px solid var(--color-clay);
-    color: var(--color-accent);
+    background: color-mix(in srgb, var(--danger) 7%, var(--color-surface));
+    border-left: 3px solid var(--danger);
+    color: var(--danger);
+    border-radius: 5px;
     font-size: 0.875rem;
   }
   .field,
   .note-input,
   .source-editor {
-    border: 1px solid color-mix(in srgb, var(--color-line) 77%, var(--color-check));
-    border-radius: 6px;
+    border: 1px solid var(--color-check);
+    border-radius: 9px;
     background: var(--color-elevated);
     width: 100%;
     color: var(--color-ink);
@@ -270,7 +281,7 @@
   .source-editor:focus {
     border-color: var(--color-secondary);
     outline: 0;
-    box-shadow: 0 0 0 3px var(--color-soft);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 34%, transparent);
   }
   .field input::placeholder,
   .note-input::placeholder,
@@ -327,7 +338,7 @@
     width: 77px;
   }
   .bookplate .sun {
-    color: var(--color-clay);
+    color: var(--gold);
   }
   .auth-intro,
   .auth-switch {
@@ -476,8 +487,95 @@
     font-size: 1rem;
   }
 }
-.animate-spin {
-  animation-iteration-count: 2;
+.auth-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  font-size: 0.835rem;
+}
+.auth-intro small {
+  margin-top: 10px;
+  font: 500 0.715rem var(--font-mono);
+}
+.auth-reset .credentials {
+  gap: 13px;
+  margin-top: 22px;
+}
+.auth-reset .bookplate {
+  display: none;
+}
+.auth-reset .field {
+  margin-top: 5px;
+  height: 46px;
+}
+.code-sheet {
+  display: grid;
+  gap: 16px;
+  margin-block: 4px;
+  line-height: 1.6;
+  font-size: 0.94rem;
+}
+.auth-form .code-sheet {
+  margin-top: 26px;
+}
+.code-sheet .field {
+  margin-top: -10px;
+}
+.code-sheet code {
+  font: 560 1.02rem/1.8 var(--font-mono);
+  background: var(--color-soft);
+  color: var(--color-primary);
+  border-radius: 10px;
+  padding: 14px 18px;
+  text-align: center;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.reset-help,
+.code-hint {
+  margin-top: 15px;
+  color: var(--color-muted);
+  line-height: 1.6;
+  font-size: 0.86rem;
+}
+.code-hint {
+  margin-top: 0;
+}
+.reset-help summary {
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+.reset-help p {
+  margin-top: 6px;
+}
+.code-sheet > svg {
+  color: var(--color-clay);
+}
+.modal:has(.code-sheet code) > header button:disabled {
+  display: none;
+}
+.dark .credentials input:checked + svg {
+  color: var(--pine);
+}
+@media (max-width: 840px) {
+  .auth-layout:has(.auth-reset) .desk {
+    display: none;
+  }
+  .auth-reset {
+    padding-top: 92px;
+  }
+  .auth-header .brand span {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  .auth-label {
+    flex-wrap: wrap;
+  }
+  .code-sheet code {
+    font-size: 0.9rem;
+  }
 }
 .saved svg,
 [data-copied='true'] svg,

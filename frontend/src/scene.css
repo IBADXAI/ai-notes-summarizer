@@ -1,7 +1,7 @@
 /* One em is one hundredth of the stage width. Perspective scales with it. */
 .desk {
-  --grid: #71623b11;
-  --desk: #eeeade;
+  --grid: #36504812;
+  --desk: #e7ebe0;
   position: relative;
   display: grid;
   justify-items: center;
@@ -45,12 +45,12 @@
   );
 }
 .dark .desk {
-  --grid: #aecff00c;
-  --desk: #172332;
+  --grid: #bbd9b90e;
+  --desk: #152c29;
   background-image:
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px),
-    radial-gradient(ellipse, #354554, transparent 80%);
+    radial-gradient(ellipse, #355449, transparent 80%);
 }
 .dark .desk::before {
   opacity: 0.065;
@@ -105,12 +105,12 @@
   height: 73%;
   transform: rotateZ(-13deg) rotateX(8deg) rotateY(-5deg);
   border-radius: 1em 2.3em 2.3em 1.5em;
-  background: #10233b;
+  background: #102c28;
   box-shadow:
     0 0.45em 0.3em #150f0c5c,
     0.4em 1.1em 1em #36261257,
     1.1em 3.3em 3.8em -1em #35240f66,
-    inset 0 -0.4em 0.4em #020b16;
+    inset 0 -0.4em 0.4em #05140f;
   transition: transform var(--fold) var(--ease);
 }
 .dark .book {
@@ -146,19 +146,19 @@
   background:
     linear-gradient(
       91deg,
-      #061526,
-      #234162 2.8%,
-      #152c49 7%,
-      #07192de0 8.2%,
-      #5f789b6b 9%,
+      #051a17,
+      #31594e 2.8%,
+      #173832 7%,
+      #091e19e0 8.2%,
+      #82ab926b 9%,
       transparent 10%
     ),
-    linear-gradient(128deg, #314e70, #1a3759 45%, #102744 98%);
+    linear-gradient(128deg, #355c51, #183c35 45%, #102d29 98%);
   box-shadow:
     inset 0 0.29em 0.32em #ffffff42,
-    inset -0.3em -0.48em 0.45em #030f208f,
-    inset 0.12em 0 0.3em #081c33,
-    0.16em 0.38em 0.2em #020c19a6,
+    inset -0.3em -0.48em 0.45em #0418128f,
+    inset 0.12em 0 0.3em #081d18,
+    0.16em 0.38em 0.2em #03140ea6,
     0 1em 1.2em #2b272242;
   transform: translateZ(0.05em);
 }
@@ -196,11 +196,11 @@
   inset: 0 9% 0 auto;
   width: 2.45em;
   background:
-    linear-gradient(90deg, #050f1f70, #a0bbde25 20%, transparent 76%, #06112180),
-    repeating-linear-gradient(0deg, #192d45 0 0.13em, #243d5c 0.15em 0.24em);
+    linear-gradient(90deg, #06160f70, #95c3a925 20%, transparent 76%, #08191480),
+    repeating-linear-gradient(0deg, #112e26 0 0.13em, #23453c 0.15em 0.24em);
   box-shadow:
-    -0.12em 0 0.3em #020d1a55,
-    0.42em 0.1em 0.55em #030c1b99,
+    -0.12em 0 0.3em #031b0e55,
+    0.42em 0.1em 0.55em #04171099,
     inset 0 0 0.28em #0009;
 }
 .ribbon {
@@ -210,7 +210,7 @@
   width: 3.45em;
   height: 11em;
   transform: rotate(-3deg) translateZ(0.1em);
-  background: linear-gradient(#8b341b, #df663f 37%, #bf4526 88%);
+  background: linear-gradient(#87591d, #e3b969 37%, #b67c2f 88%);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
 }
 .paper-tabs {
@@ -225,16 +225,16 @@
   width: 5em;
   margin-bottom: 2em;
   border-radius: 0.25em 0.65em 0.65em 0.25em;
-  background: linear-gradient(90deg, #37210b66, transparent 60%), #e3835c;
+  background: linear-gradient(90deg, #37210b66, transparent 60%), #c4944f;
   box-shadow:
     0.25em 0.42em 0.4em #38281f36,
     inset -0.1em 0 0.2em #220d0726;
 }
 .paper-tabs i:nth-child(2) {
-  background-color: #e9b953;
+  background-color: #ddb66d;
 }
 .paper-tabs i:last-child {
-  background-color: #88aeb0;
+  background-color: #85a695;
 }
 .pencil {
   position: absolute;
@@ -244,12 +244,12 @@
   height: 55%;
   background: linear-gradient(
     90deg,
-    #ae371b 1%,
-    #ed7650 8%,
-    #fb9469 27%,
-    #de5d35 29% 64%,
-    #aa3816 66%,
-    #752409
+    #935f1a 1%,
+    #e5b556 8%,
+    #fbd985 27%,
+    #ce903a 29% 64%,
+    #a36e21 66%,
+    #745019
   );
   transform: rotate(14deg) translateZ(1em);
   box-shadow:
@@ -305,7 +305,7 @@
   transform: rotate(9deg) translateZ(4em);
   transition: transform 0.6s;
   background: linear-gradient(158deg, #ffea9e, #fff3ba 58%, #f6de8d);
-  color: #243b52;
+  color: #274340;
   padding: 0.5em 0.55em;
   text-align: left;
   font:
@@ -340,7 +340,7 @@
   );
 }
 .sticky b {
-  border-bottom: 0.065em solid #c65336;
+  border-bottom: 0.065em solid #946022;
   margin-bottom: 0.3em;
   display: inline-block;
   font-weight: 650;
@@ -363,7 +363,7 @@
   content: '✓';
   position: absolute;
   font: 1em/0.5 sans-serif;
-  color: #c65336;
+  color: #946022;
   transform: translateY(-0.15em);
 }
 .hint {
@@ -388,7 +388,7 @@
 }
 .lining {
   background: #e6dac0;
-  box-shadow: inset 0 0 0 0.6em #152d49;
+  box-shadow: inset 0 0 0 0.6em #142d2b;
   transform: rotateY(180deg);
 }
 .turn {
@@ -403,7 +403,7 @@
   font:
     530 3.25em/1.21 'Caveat Variable',
     cursive;
-  color: #142c44;
+  color: #142d2b;
   text-align: left;
   padding: 1.2em 1.1em;
   background:
@@ -419,7 +419,7 @@
 .leaf small {
   font: 500 0.55em var(--font-mono);
   text-transform: uppercase;
-  color: #ad4224;
+  color: #775018;
 }
 .leaf b {
   display: block;
@@ -446,10 +446,10 @@
 }
 .brief span::before {
   content: '• ';
-  color: #c65336;
+  color: #946022;
 }
 .brief em {
-  color: #ad4224;
+  color: #775018;
   transform: rotate(-5deg);
 }
 .scene[data-open='true'] .objects {

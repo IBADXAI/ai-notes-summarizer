@@ -35,7 +35,7 @@
   inset: 0;
   border: 1px solid var(--color-line);
   border-radius: 9px;
-  box-shadow: 0 3px 10px #08193214;
+  box-shadow: 0 3px 10px #142d2b14;
   background-color: var(--color-surface);
 }
 .stack::before,
@@ -72,8 +72,8 @@
   padding: 28px;
   overflow-wrap: anywhere;
   background-image:
-    linear-gradient(90deg, transparent 6%, #cf603e33 6% calc(6% + 1px), transparent 0),
-    repeating-linear-gradient(transparent 0 31px, #7099b52b 31px 32px);
+    linear-gradient(90deg, transparent 6%, #c58b2c33 6% calc(6% + 1px), transparent 0),
+    repeating-linear-gradient(transparent 0 31px, #55796c2b 31px 32px);
 }
 .card-face small {
   color: var(--color-accent);

@@ -1,5 +1,5 @@
 .dashboard {
-  --rail: 244px;
+  --rail: 248px;
   --gap: clamp(20px, 2.05vw, 34px);
   --pad: clamp(20px, 2vw, 32px);
   display: grid;
@@ -75,10 +75,10 @@
   color: var(--on-primary);
 }
 .side nav button[aria-selected='true'] svg {
-  color: #f99c78;
+  color: var(--gold);
 }
 .dark .side nav button[aria-selected='true'] svg {
-  color: #ad4326;
+  color: var(--gold);
 }
 .recent {
   border-top: 1px solid var(--color-line);
@@ -285,7 +285,7 @@
   min-width: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-line);
-  border-radius: 9px;
+  border-radius: 15px;
   box-shadow: var(--shadow);
 }
 .folio {
@@ -334,7 +334,7 @@
   background: var(--color-elevated);
   color: var(--color-primary);
   box-shadow:
-    0 1px 3px #18273f1c,
+    0 1px 3px #142d2b1c,
     0 0 0 1px var(--color-line);
 }
 .source-toggle button[aria-pressed='true'] svg {
@@ -393,7 +393,7 @@
   width: 84px;
   height: 55px;
   border-radius: 6px;
-  background: linear-gradient(145deg, #a34223, #c05730);
+  background: linear-gradient(145deg, #85551d, #b78133);
   transform: rotate(-6deg);
   perspective: 240px;
   margin: 12px 0 17px;
@@ -407,7 +407,7 @@
   border-radius: 5px 9px 0 0;
   width: 40%;
   height: 12px;
-  background: #a94525;
+  background: #9e6b25;
 }
 .folder .insert {
   position: absolute;
@@ -425,7 +425,7 @@
     2px 1px 2px #82422636;
   transition: transform 0.35s var(--ease);
   padding-top: 6px;
-  color: #405877;
+  color: #25594c;
 }
 .folder .insert svg {
   width: 20px;
@@ -436,7 +436,7 @@
   inset: 10px 0 0;
   border-radius: 5px;
   transform-origin: center bottom;
-  background: linear-gradient(150deg, #f08a5b, #ce5730);
+  background: linear-gradient(150deg, #e7bb69, #b57b30);
   box-shadow:
     inset 0 1px 1px #ffeba699,
     0 -1px 2px #5c201540;
@@ -482,7 +482,7 @@
 .ruled {
   --rule: color-mix(in srgb, var(--color-secondary) 10%, transparent);
   background:
-    linear-gradient(90deg, transparent 24px, #c653362b 24px 25px, transparent 25px),
+    linear-gradient(90deg, transparent 24px, #b57c242b 24px 25px, transparent 25px),
     repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px);
   background-attachment: local;
 }

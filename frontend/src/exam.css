@@ -18,14 +18,14 @@
 .quiz input[type='text'] {
   width: 100%;
 }
-.quiz .quiz-check {
+:is(.quiz, .exam-sheet) .quiz-check {
   display: flex;
   gap: 10px;
   align-items: center;
   line-height: 1.55;
   margin-block: 18px;
 }
-.quiz .quiz-check input {
+:is(.quiz, .exam-sheet) .quiz-check input {
   margin: 0;
   width: 17px;
   height: 17px;
@@ -72,6 +72,21 @@
   padding: var(--pad);
   margin: 20px 0;
 }
+.exam-sheet .quiz-check {
+  margin-block: 8px;
+}
+.quiz progress {
+  height: 8px;
+  accent-color: var(--color-primary);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.quiz progress::-webkit-progress-bar {
+  background: var(--color-line);
+}
+.quiz progress::-webkit-progress-value {
+  background: var(--color-primary);
+}
 .exam-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -102,7 +117,7 @@
   font-size: 0.9rem;
   display: block;
 }
-.exam label :is(input, select) {
+.exam label :is(input:not([type='checkbox']):not([type='radio']), select) {
   margin-top: 6px;
 }
 .exam textarea,
