@@ -55,12 +55,19 @@ def test_direct_prerequisite_and_decimal_minutes():
 
 def test_equal_budget_lecture_cases():
     """Replay the project's four annotated examples with a shared 30-word limit."""
+    from collections import Counter
     from pathlib import Path
     import json
+    import re
+    from statistics import mean
+
+    def tokens(text):
+        return Counter(re.findall(r"\w+", text.casefold()))
 
     path = Path(__file__).resolve().parents[2] / "evaluation/data/educational_cases.json"
     cases = json.loads(path.read_text(encoding="utf-8"))
     assert len(cases) == 4
+    scores = {"baseline": [], "adaptive": []}
     for case in cases:
         data = Experiment(text="\n".join(case["lines"]), minutes=0.5, speed=60,
                           signals=[Signal(topic=name, syllabus=weight, weakness=weight)
@@ -77,5 +84,13 @@ def test_equal_budget_lecture_cases():
             chosen = {item["line"] for item in output["items"]}
             covered = [w for _, refs, w in supported if chosen.intersection(refs)]
             weighted = sum(covered) / sum(w for _, _, w in supported)
+            reference = tokens(case["reference"])
+            selected = tokens(" ".join(item["quote"] for item in output["items"]))
+            overlap = 2 * (reference & selected).total() / (reference.total() + selected.total())
+            scores[method].append((weighted, overlap))
             print(case["title"], method, output["words"], "words",
-                  f"{len(covered)}/{len(supported)} concepts", f"{weighted:.1%} weighted coverage")
+                  f"{len(covered)}/{len(supported)} concepts", f"{weighted:.2%} weighted coverage",
+                  f"{overlap:.4f} reference unigram F1", sorted(chosen))
+    for method, pairs in scores.items():
+        coverage, f1 = zip(*pairs)
+        print(method, "macro averages", f"{mean(coverage):.2%} coverage, {mean(f1):.4f} unigram F1")

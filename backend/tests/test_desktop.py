@@ -77,3 +77,38 @@ def test_existing_database_selector_prevents_accidental_empty_workspace(tmp_path
     with pytest.raises(ValueError, match="not found"):
         select_database(settings, missing)
     assert not missing.exists()
+
+
+def test_launcher_opens_the_healthy_dashboard_on_port_conflict(tmp_path, monkeypatch):
+    import socket
+    from urllib.parse import urlsplit
+    from app import academic_start, desktop
+
+    (tmp_path / "index.html").write_text("Test UI")
+    monkeypatch.setenv("NUKTA_TEST_RUN", "1")
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "launch.db"))
+    monkeypatch.setenv("JWT_SECRET", "a" * 48)
+    monkeypatch.setattr(academic_start, "prepare", lambda: None)
+    monkeypatch.setattr(desktop, "DesktopServer",
+                        lambda settings, port: DesktopServer(settings, port, tmp_path))
+    opened = []
+
+    def browser(url):
+        address = urlsplit(url)
+        assert address.hostname == "127.0.0.1" and address.path == "/dashboard"
+        assert address.port != occupied
+        connection = HTTPConnection(address.hostname, address.port, timeout=5)
+        connection.request("GET", address.path)
+        assert connection.getresponse().read() == b"Test UI"
+        connection.close()
+        opened.append(url)
+        raise KeyboardInterrupt  # End this launch after intercepting the OS browser call.
+
+    monkeypatch.setattr(academic_start.webbrowser, "open", browser)
+    with socket.socket() as reserved:
+        reserved.bind(("127.0.0.1", 0))
+        reserved.listen()
+        occupied = reserved.getsockname()[1]
+        monkeypatch.setattr("sys.argv", ["academic_start", "--port", str(occupied)])
+        academic_start.main()
+    assert len(opened) == 1
